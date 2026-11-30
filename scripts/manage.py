@@ -274,6 +274,7 @@ def run_tui_regressions(options, cwd, env):
         "update_prompt::tests",
         "codux_daemon_statusline_",
         "codux_reset_statusline_",
+        "chatwidget::tests::usage::",
         "bottom_pane::status_line_setup::tests",
         "bottom_pane::status_surface_preview::tests",
         "bottom_pane::status_line_style::tests",

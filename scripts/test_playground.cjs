@@ -71,6 +71,7 @@ assert.equal(M.targetLabel(['reply','answer'],'question'),'2 selected cards');
   const source=fs.readFileSync(path.join(root,'app.js'),'utf8').replace('  setSyntax();',
     '  globalThis.editor={openCustom,open,back,chooseEntry,get settings(){return settings;},get entries(){return entries;},get page(){return current();}}; setSyntax();');
   vm.runInContext(source,sandbox);
+  assert.equal(lookup('#footer-version').textContent,'Codux test(test)');
   const editor=sandbox.editor,choose=label=>{
     const index=editor.entries.findIndex(entry=>entry.label===label);assert(index>=0,label);
     editor.chooseEntry(index,false);editor.entries[index].action();
