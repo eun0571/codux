@@ -21942,7 +21942,7 @@ diff --git a/codex-rs/tui/src/transcript_view/search_scope_tests.rs b/codex-rs/t
 new file mode 100644
 --- /dev/null
 +++ b/codex-rs/tui/src/transcript_view/search_scope_tests.rs
-@@ -0,0 +1,241 @@
+@@ -0,0 +1,242 @@
 +use super::*;
 +use crate::history_cell::{AgentMarkdownCell, PlainHistoryCell};
 +use crate::mycodx_ui::Settings;
@@ -22105,8 +22105,9 @@ new file mode 100644
 +        view.paste_search("needle");
 +        scan(&mut view, &cells);
 +        assert_eq!(index(&view), Some(3));
++        // Ctrl+P searches older matches; Ctrl+N searches newer ones.
 +        view.handle_search_key(
-+            KeyEvent::new(KeyCode::Char('n'), KeyModifiers::CONTROL),
++            KeyEvent::new(KeyCode::Char('p'), KeyModifiers::CONTROL),
 +            &cells,
 +        );
 +        scan(&mut view, &cells);

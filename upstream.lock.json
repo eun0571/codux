@@ -8,7 +8,7 @@
   "package_version": "0.172.0-codux.67",
   "windows_sql_newlines": "crlf",
   "patch": "patches/codux-ui.patch",
-  "patch_sha256": "47f8c06c5ca511d455000e2275627083b5935145621ae10207ac9bfa3bcc768f",
+  "patch_sha256": "2d2d564c2b3368a6a84181e1fc717c08a974874a00f6bb0409d500ee19e94968",
   "source_sha256": {
     "codex-rs/Cargo.lock": "42a8f334ee469aeeb6fccda4bd468f5addbe6d4e564e2780a90473090112c5ab",
     "codex-rs/app-server-daemon/src/manual_update.rs": "9935430df6333dd8ef4649d411b5a103063bebbf454abe7322a4feec29111f35",
@@ -284,7 +284,7 @@
     "codex-rs/tui/src/transcript_view/search.rs": "94f5feb1b0ad69dc14ecf7bee03dd1ab75381aa5b9b22dcc3ce2d4050d8d9ab5",
     "codex-rs/tui/src/transcript_view/search_footer.rs": "29d9f24621a01c91c6e838e66d3d4a287982b6f598ae6000cd693e6200e1099c",
     "codex-rs/tui/src/transcript_view/search_scope.rs": "1cb49778e1f8b4fc5e364ef5b7b2d4d7027c6d97ce866d8a2ed8bdcc17858548",
-    "codex-rs/tui/src/transcript_view/search_scope_tests.rs": "6a48b83cb6426822b2218eb1ea375cb0782c5114216530a1c520d8b109186220",
+    "codex-rs/tui/src/transcript_view/search_scope_tests.rs": "a4cfdb523a756f2090c6108e76c9f94158d12e68ec4aacc00266beb1f20eba8d",
     "codex-rs/tui/src/transcript_view/search_tests.rs": "941c7af9939533fc68b4838a6bb2d047b48acc324090d3ef2e61c07765036026",
     "codex-rs/tui/src/transcript_view/snapshot.rs": "e4c4dd40cc7c2f7e81031055ab73770cbf31683df111f1af5c037b29351bda89",
     "codex-rs/tui/src/transcript_view/snapshots/codex_tui__transcript_view__follow_control__tests__follow_control.snap": "f2256c08d49bfec3b4b1ebf869fc364a0e7f629031c9bc975c7161025df90620",
