@@ -16398,7 +16398,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
          }
          // A visible immutable cell resolves directly; replaced groups fall back to member IDs.
          if let Some(row) = self.visible.iter().find(|row| {
-@@ -352,37 +732,120 @@
+@@ -352,37 +732,142 @@
          })
      }
  
@@ -16441,6 +16441,20 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 +            return;
 +        };
 +        let start = self.start(cells);
++        let viewport = self
++            .scroll_projection
++            .as_ref()
++            .filter(|projection| projection.position == self.position)
++            .map(|projection| projection.viewport)
++            .unwrap_or_else(|| {
++                let header = self.prompt_header_target.map_or(0, |(area, _)| area.height);
++                Rect::new(
++                    self.area.x,
++                    self.area.y.saturating_sub(header),
++                    self.area.width,
++                    self.area.height.saturating_add(header),
++                )
++            });
 +        let height = self
 +            .scroll_projection
 +            .as_ref()
@@ -16471,9 +16485,17 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 +        if first < start || !fits {
 +            self.cancel_beginning();
 +            self.release_live_reading();
-+            self.scroll_projection = None;
 +            self.read_from_row(cells, index, 0, &card);
 +            self.hold_live_reading(cells, card);
++            // Subsequent key repeats may arrive before paint updates self.area.
++            // Carry this target's header geometry into those events as well.
++            let header = super::prompt_header::layout(cells, index, viewport.width, self.detailed)
++                .filter(|(header, _)| usize::from(viewport.height) >= header.row_count() + 3);
++            self.scroll_projection = Some(super::prompt_header::ScrollProjection {
++                position: self.position,
++                viewport,
++                header: header.map(|(layout, key)| (Arc::new(layout), key)),
++            });
          } else {
 -            usize::from(layout.separated)
 -        };
@@ -16545,7 +16567,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
          let ids = self.activity_ids(cells, index);
          if ids.is_empty() {
              return;
-@@ -422,15 +885,13 @@
+@@ -422,15 +907,13 @@
          }
          // Source offsets only survive an unchanged cell. Regrouped/retired live entries resolve
          // through their member IDs and anchor at their header, never a stale positional index.
@@ -16565,7 +16587,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
                  Some(Anchor {
                      key: cells.get(top).map_or(EntryKey::Live, EntryKey::cell),
                      index: top,
-@@ -444,58 +905,65 @@
+@@ -444,58 +927,65 @@
                  offset: 0,
                  row_bias: 0,
              });
