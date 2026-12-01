@@ -53,9 +53,9 @@ Use `/custom` to adjust the conversation UI. Preferences persist across sessions
 
 Edit styles by card. Within an element, **Apply to** targets the current card, selected cards, or all five card types. Only that element changes; Enter saves and Esc restores the preview.
 
-Use `/statusline` and enable **daemon-version** to show the connected local background server's version. It is separate from `codux --version`, and is omitted when no local daemon version is available.
+The bottom-right footer groups the running versions: `Codux 0.1.17(0.172.0) · Daemon 0.172.0`. The version in parentheses is the pinned Codex source; the daemon version comes from the connected local background server and is omitted when unavailable. Other status items remain configurable with `/statusline`.
 
-Enable **five-hour-reset** or **weekly-reset** in `/statusline` to show the server-reported usage reset date and time in your local time zone. These can be combined with the existing remaining-usage items and are omitted when reset information is unavailable.
+In `/statusline`, **weekly-limit-with-reset** shows remaining usage as a ten-cell bar and percentage, followed by the automatic reset date in your local time zone. **usage-limit-resets** shows the number of manual reset credits available to redeem, including zero when known. These are separate: the automatic reset date does not consume a reset credit. Existing `weekly-reset` selections migrate to the combined item; **five-hour-reset** remains available. Missing server values are omitted.
 
 | Control | Action |
 | --- | --- |
@@ -65,7 +65,7 @@ Enable **five-hour-reset** or **weekly-reset** in `/statusline` to show the serv
 | Up/Down in F4 | Scroll |
 | Left in F4 | Open agents from an empty prompt; otherwise move the prompt cursor |
 | Tab / Shift+Tab in F4 | Filter selectable card types |
-| Ctrl+Up/Down in F4 | Select a matching card and align its bottom above the prompt |
+| Ctrl+Up/Down in F4 | Select a matching card; scroll only when needed |
 | Enter in F4 | Fold or unfold the selected card; reveal it first if off-screen |
 | Shift+F4 | Choose visible cards |
 | Ctrl+End | Return to the latest message |
@@ -75,7 +75,7 @@ Shift+F4 opens a checklist for **Tools**, **Intermediate answers**, and **Clarif
 
 Final answers written in Plan mode carry a magenta **PLAN** label, including when folded. The label describes how the answer was written; it does not claim that the plan was implemented. Local resume restores saved clarification exchanges where the session record contains both the question and the answer.
 
-In F4, Tab cycles All, Questions/replies, Tools, Intermediate, and Final answers; Shift+Tab cycles backward. This filters keyboard selection without hiding or folding cards. Ctrl+Up/Down moves through visible cards of the selected type. F3 search uses its own independent filter.
+In F4, Tab cycles All, Questions/replies, Tools, Intermediate, and Final answers; Shift+Tab cycles backward. This filters keyboard selection without hiding or folding cards. Ctrl+Up/Down moves through visible cards of the selected type. Visible cards stay in place; off-screen cards are revealed at the nearest edge, and long answers open at their beginning. The active card has a temporary outline in its existing padding, without changing text wrapping. F3 search uses its own independent filter.
 
 Ctrl+E edits the selected original question in an idle, writable session with an empty prompt. It asks before removing that turn and later turns; files on disk are unchanged. If editing is unavailable, a dialog explains why and keeps your draft.
 

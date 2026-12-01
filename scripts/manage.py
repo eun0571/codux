@@ -274,6 +274,7 @@ def run_tui_regressions(options, cwd, env):
         "update_prompt::tests",
         "codux_daemon_statusline_",
         "codux_reset_statusline_",
+        "chatwidget::tests::usage::",
         "bottom_pane::status_line_setup::tests",
         "bottom_pane::status_surface_preview::tests",
         "bottom_pane::status_line_style::tests",
@@ -320,16 +321,18 @@ def build(lock: dict, profile: str) -> None:
     # packaging API changes fail early when the pinned upstream is updated.
     from codex_package.cargo import source_binaries_for_target
     from codex_package.targets import PACKAGE_VARIANTS, TARGET_SPECS
+    import native_package
     spec = TARGET_SPECS[target]
     binaries = source_binaries_for_target(
         spec, PACKAGE_VARIANTS["codex"], build_entrypoint=True, build_code_mode_host=True,
-        build_exec_server=True, build_bwrap=spec.is_linux,
+        build_exec_server=False, build_bwrap=spec.is_linux,
         build_codex_command_runner=spec.is_windows,
         build_codex_windows_sandbox_setup=spec.is_windows,
     )
-    # Syntax/type checking and behavioral tests must succeed before packaging.
+    if set(binaries) != set(native_package.binary_paths(spec)):
+        raise RuntimeError("Upstream helpers changed; review the npm runtime layout")
+    # Test compilation includes type checking; avoid a separate cargo check graph.
     check_options = ["--locked", "--target", target, "--profile", "dev-small", "-p", "codex-tui"]
-    run("cargo", "check", *check_options, cwd=rust, env=env)
     # Match upstream rust-ci-full-nextest-platform.yml: async app tests need an
     # 8 MiB thread stack. The Windows linker /STACK setting only covers main.
     # Keep any larger caller setting, and scope this to tests, not the package.
@@ -348,8 +351,7 @@ def build(lock: dict, profile: str) -> None:
     package = ROOT / "dist" / f"{lock['package_version']}{target_label}-{profile}"
     if package.exists() and (not package.is_dir() or any(package.iterdir())):
         raise RuntimeError(f"Output already exists; keep it or choose another profile: {package}")
-    # Upstream's assembler accepts prebuilt binaries, but its own Cargo command
-    # omits --locked. Build the complete upstream-defined set ourselves to keep pins enforced.
+    # Build only the runtime binaries shipped in npm, with locked dependencies.
     package_env = {**env, "STABLE_GIT_COMMIT": lock["commit"]}
     cargo_command = ["cargo", "build", "--locked", "--target", target, "--profile", profile]
     for binary in binaries:
@@ -360,22 +362,12 @@ def build(lock: dict, profile: str) -> None:
         target_dir = rust / target_dir
     output_dir = target_dir / target / profile
     migration_inputs.verify_binary(output_dir / f"codex{spec.exe_suffix}", migration_checksums)
-    # Retain upstream's canonical package layout and resource validation.
-    command = [sys.executable, str(SOURCE / "scripts/build_codex_package.py"),
-               "--package-version", lock["package_version"], "--package-dir", str(package),
-               "--cargo-profile", profile, "--target", target,
-               "--entrypoint-bin", str(output_dir / f"codex{spec.exe_suffix}"),
-               "--code-mode-host-bin", str(output_dir / f"codex-code-mode-host{spec.exe_suffix}"),
-               "--exec-server-bin", str(output_dir / f"codex-exec-server{spec.exe_suffix}")]
-    if spec.is_windows:
-        command.extend(["--codex-command-runner-bin", str(output_dir / "codex-command-runner.exe"),
-                        "--codex-windows-sandbox-setup-bin", str(output_dir / "codex-windows-sandbox-setup.exe")])
-    if spec.is_linux:
-        command.extend(["--bwrap-bin", str(output_dir / "bwrap")])
+    # Upstream's full assembler would rebuild the omitted standalone executor.
+    # Resolve ripgrep with upstream's pinned manifest, then assemble the npm layout.
+    from codex_package.ripgrep import resolve_rg_bin
     rg = shutil.which("rg")
-    if rg:
-        command.extend(["--rg-bin", rg])
-    run(*command, cwd=SOURCE, env=package_env)
+    native_package.assemble(package, lock["package_version"], spec, output_dir,
+                            resolve_rg_bin(spec, Path(rg) if rg else None))
     import mermaid_runtime
     mermaid_bundled = mermaid_runtime.stage(ROOT, package)
     mermaid_text_bundled = mermaid_runtime.stage_text(ROOT, package)

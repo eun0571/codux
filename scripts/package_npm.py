@@ -104,7 +104,7 @@ def native(package, output, name=None, *, verify=True):
         metadata["libc"] = ["glibc"]
     entries = {"package.json": json_bytes(metadata), "LICENSE": ROOT / "LICENSE", "NOTICE": ROOT / "NOTICE"}
     # Match upstream npm packaging: `codux exec-server` supplies the executor.
-    # Keep the standalone helper in the full build, but do not duplicate it in npm.
+    # Also accept older full builds, but never duplicate the standalone helper in npm.
     required = [f"bin/codux{suffix}", f"bin/codex-code-mode-host{suffix}",
                 "codex-package.json", "codux-build.json", "migration-checksums.json"]
     for relative in required:

@@ -57,10 +57,12 @@
 !/scripts/audit_public.py
 !/scripts/build.ps1
 !/scripts/build_playground.py
+!/scripts/candidate_provenance.py
 !/scripts/ci_build.py
 !/scripts/manage.py
 !/scripts/mermaid_runtime.py
 !/scripts/migration_inputs.py
+!/scripts/native_package.py
 !/scripts/npm_smoke.py
 !/scripts/package_npm.py
 !/scripts/prepare_upstream.py
@@ -75,6 +77,7 @@
 !/scripts/setup_runtime.py
 !/scripts/test_playground.cjs
 !/scripts/test_playground_server.py
+!/scripts/test_release_build.py
 !/scripts/track_upstream.py
 !/scripts/workflow_labels.py
 !/upstream.lock.json

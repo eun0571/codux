@@ -2511,7 +2511,27 @@ diff --git a/codex-rs/tui/src/app/event_dispatch.rs b/codex-rs/tui/src/app/event
  
                  if start < end {
                      self.native_history.consolidate(&self.transcript_cells[start..end], &consolidated);
-@@ -4146,6 +4159,44 @@
+@@ -2287,6 +2300,9 @@
+                     };
+                     match origin {
+                         RateLimitRefreshOrigin::Recovery | RateLimitRefreshOrigin::Periodic => {
++                            if let Some(credits) = rate_limit_reset_credits.as_ref() {
++                                self.chat_widget.set_codux_reset_credits(Some(credits.available_count));
++                            }
+                             for snapshot in snapshots {
+                                 self.chat_widget.on_rate_limit_snapshot(Some(snapshot));
+                             }
+@@ -2318,6 +2334,9 @@
+                             tui.frame_requester().schedule_frame();
+                         }
+                         RateLimitRefreshOrigin::StatusCommand { request_id } => {
++                            if let Some(credits) = rate_limit_reset_credits.as_ref() {
++                                self.chat_widget.set_codux_reset_credits(Some(credits.available_count));
++                            }
+                             self.chat_widget
+                                 .finish_status_rate_limit_refresh(request_id, snapshots);
+                         }
+@@ -4146,6 +4165,44 @@
                          self.chat_widget.report_config_save_error(message);
                      }
                  }
@@ -3013,7 +3033,7 @@ diff --git a/codex-rs/tui/src/app/snapshots/codex_tui__app__owned_transcript__in
  
    GPT-5.6-Sol default · /tmp/project
 -  ? for shortcuts
-+  ? for shortcuts                                                   Codux 0.0.0
++  ? for shortcuts                                             Codux 0.0.0(test)
  
  After flush:
  After paste
@@ -3021,7 +3041,7 @@ diff --git a/codex-rs/tui/src/app/snapshots/codex_tui__app__owned_transcript__in
  › [Pasted Content 2084 chars]
  
    GPT-5.6-Sol default · /tmp/project
-+                                                                    Codux 0.0.0
++                                                              Codux 0.0.0(test)
 diff --git a/codex-rs/tui/src/app/snapshots/codex_tui__app__owned_transcript__tests__compact_overlay_finds_hidden_live_text.snap b/codex-rs/tui/src/app/snapshots/codex_tui__app__owned_transcript__tests__compact_overlay_finds_hidden_live_text.snap
 --- a/codex-rs/tui/src/app/snapshots/codex_tui__app__owned_transcript__tests__compact_overlay_finds_hidden_live_text.snap
 +++ b/codex-rs/tui/src/app/snapshots/codex_tui__app__owned_transcript__tests__compact_overlay_finds_hidden_live_text.snap
@@ -3296,15 +3316,16 @@ diff --git a/codex-rs/tui/src/app_server_session/history.rs b/codex-rs/tui/src/a
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer.rs b/codex-rs/tui/src/bottom_pane/chat_composer.rs
 --- a/codex-rs/tui/src/bottom_pane/chat_composer.rs
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer.rs
-@@ -22,6 +22,7 @@
+@@ -22,6 +22,8 @@
  //! Fullscreen limits the composer height; wheel browsing preserves the caret until editor input.
  //! Transcript interactions borrow the hint footer through `ComposerRenderOptions`;
  //! its resolved presentation drives height, painting, and the focused cursor together.
-+//! Spare footer space shows the Codux build version; controls and context keep priority on resize.
++//! Spare footer space groups Codux, upstream Codex, and connected daemon versions on the right.
++//! Controls and context keep priority when the terminal is narrow.
  //!
  //! Preset submenu hints borrow slots and reflow with the composer.
  //!
-@@ -298,6 +299,8 @@
+@@ -298,6 +300,8 @@
  //! Mouse edits flush pending typing; selection and copy behavior lives in [`mouse`]. Confirmed
  //! explicit copies clear the selection while preserving the draft and cursor. Footer text uses a separate
  //! read-only selection owner over its final rendered cells.
@@ -3313,7 +3334,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer.rs b/codex-rs/tui/src/bo
  //!
  //! See `codex-rs/tui/src/bottom_pane/paste_burst.rs` for the detailed state machine.
  //!
-@@ -576,6 +579,7 @@
+@@ -576,6 +580,7 @@
                  | SlashCommand::Usage
                  | SlashCommand::Ide
                  | SlashCommand::DebugConfig
@@ -3321,12 +3342,39 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer.rs b/codex-rs/tui/src/bo
                  | SlashCommand::Theme
                  | SlashCommand::Pets
                  | SlashCommand::Ps
-@@ -4873,6 +4877,8 @@
+@@ -808,6 +813,7 @@
+             history: ChatComposerHistory::new(),
+             command_center_enabled: false,
+             footer: Box::new(FooterState {
++                codux_daemon_version: None,
+                 quit_shortcut_expires_at: None,
+                 quit_shortcut_key: key_hint::ctrl(KeyCode::Char('c')),
+                 esc_backtrack_hint: false,
+@@ -4566,6 +4572,14 @@
+     /// Returning `false` means the value was unchanged, so callers can skip redraw work. This
+     /// field is intentionally just cached presentation state; `ChatComposer` does not infer which
+     /// thread is active on its own.
++    pub(crate) fn set_codux_daemon_version(&mut self, version: Option<String>) -> bool {
++        if self.footer.codux_daemon_version == version {
++            return false;
++        }
++        self.footer.codux_daemon_version = version;
++        true
++    }
++
+     pub(crate) fn set_active_agent_label(&mut self, active_agent_label: Option<String>) -> bool {
+         if self.footer.active_agent_label == active_agent_label {
+             return false;
+@@ -4873,6 +4887,12 @@
                          } else {
                              Some(self.right_footer_line_with_context())
                          };
-+                    let right_line =
-+                        super::footer::codux_footer_with_version(hint_rect, left_width, right_line);
++                    let right_line = super::footer::codux_footer_with_version(
++                        hint_rect,
++                        left_width,
++                        right_line,
++                        self.footer.codux_daemon_version.as_deref(),
++                    );
                      let right_width = right_line.as_ref().map(|l| l.width() as u16).unwrap_or(0);
                      let can_show_left_and_context =
                          can_show_left_with_context(hint_rect, left_width, right_width);
@@ -3357,7 +3405,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/footer_state.rs b/codex-
              is_task_running: self.is_task_running,
              queue_submissions: self.queue_submissions,
              quit_shortcut_key: self.footer.quit_shortcut_key,
-@@ -376,16 +375,23 @@
+@@ -376,16 +375,25 @@
                  line.extend(shortcuts.spans);
              }
          }
@@ -3374,7 +3422,9 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/footer_state.rs b/codex-
 +        // Share trailing space between the current mode and Codux version; neither
 +        // may overwrite search text, the search cursor, or browsing shortcuts.
 +        if let Some(line) = text.lines.last_mut() {
-+            let mut suffix = crate::bottom_pane::footer::codux_version_line();
++            let mut suffix = crate::bottom_pane::footer::codux_version_line(
++                self.footer.codux_daemon_version.as_deref(),
++            );
 +            if self.footer.status_line_enabled
 +                && let Some(mut mode) = self.mode_indicator_line(/*show_cycle_hint*/ false)
 +                && line.width() + mode.width() + suffix.width() + 5 <= usize::from(hint_area.width)
@@ -3391,6 +3441,14 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/footer_state.rs b/codex-
          }
          Paragraph::new(text).render(hint_area, buf);
      }
+@@ -403,6 +411,7 @@
+ }
+ 
+ pub(super) struct FooterState {
++    pub(super) codux_daemon_version: Option<String>,
+     pub(super) quit_shortcut_expires_at: Option<Instant>,
+     pub(super) quit_shortcut_key: KeyBinding,
+     pub(super) esc_backtrack_hint: bool,
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/footer_state_tests.rs b/codex-rs/tui/src/bottom_pane/chat_composer/footer_state_tests.rs
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/footer_state_tests.rs
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/footer_state_tests.rs
@@ -3403,7 +3461,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/footer_state_tests.rs b/
 +#[test]
 +fn codux_version_stays_in_the_footer_and_preserves_find_cursor() {
 +    let mut composer = composer();
-+    let version = crate::bottom_pane::footer::codux_version_line().to_string();
++    let version = crate::bottom_pane::footer::codux_version_line(None).to_string();
 +    for running in [false, true] {
 +        composer.set_task_running(running);
 +        let (buffer, _) = render(&composer, None);
@@ -3507,26 +3565,45 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/passive_hints.rs b/codex
              (Shortcuts, None),
              (Plan, Some(1)),
              (Warning, Some(1)),
-@@ -177,7 +184,7 @@
+@@ -176,8 +183,20 @@
+             }
          }
          for kind in [
-             Action, Side, Shell, Vim, Plan, Goal, Ide, Warning, Context, SideNav, AgentName,
+-            Action, Side, Shell, Vim, Plan, Goal, Ide, Warning, Context, SideNav, AgentName,
 -            Agents, Shortcuts,
-+            Agents, Shortcuts, CoduxVersion,
++            Action,
++            Side,
++            Shell,
++            Vim,
++            Plan,
++            Goal,
++            Ide,
++            Warning,
++            Context,
++            SideNav,
++            AgentName,
++            Agents,
++            Shortcuts,
++            CoduxVersion,
          ] {
              if !overflow[kind.row(two)] {
                  continue;
-@@ -257,6 +264,9 @@
+@@ -257,6 +276,14 @@
              return None;
          }
          let mut hints = Hints::default();
 +        // Keep the build identity at the far right without displacing controls.
 +        // It is the first label dropped on narrow terminals and the last refilled.
-+        hints.add(CoduxVersion, [crate::bottom_pane::footer::codux_version_line()]);
++        hints.add(
++            CoduxVersion,
++            [crate::bottom_pane::footer::codux_version_line(
++                self.footer.codux_daemon_version.as_deref(),
++            )],
++        );
          hints.add(Shell, self.shell_mode_footer_line());
          hints.add(Vim, self.vim_mode_indicator_span().map(Line::from));
          let can_navigate = self.has_focus && self.draft.input_enabled && !self.popup_active();
-@@ -333,7 +343,7 @@
+@@ -333,7 +360,7 @@
              && self.footer.side_conversation_context_label.is_none()
              && !self.is_bang_shell_command()
          {
@@ -3543,7 +3620,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bot
    MODEL STATUS
    Find: needle
 -  Enter next · Esc close
-+  Enter next · Esc close                         Codux 0.0.0
++  Enter next · Esc close                   Codux 0.0.0(test)
  
  24x8, cursor Some((10, 6))
  
@@ -3555,7 +3632,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bot
    MODEL STATUS
    Find: needle
 -  Copied selection to clipboard
-+  Copied selection to clipboard                  Codux 0.0.0
++  Copied selection to clipboard            Codux 0.0.0(test)
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__paste_tests__paste_burst_tab_indentation.snap b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__paste_tests__paste_burst_tab_indentation.snap
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__paste_tests__paste_burst_tab_indentation.snap
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__paste_tests__paste_burst_tab_indentation.snap
@@ -3566,12 +3643,6 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bot
  expression: terminal.backend()
  ---
  "                                                            "
-@@ -10,4 +9,4 @@
- "                                                            "
- "                                                            "
- "                                                            "
--"  tab to queue message                   100% context left  "
-+"  tab to queue message      100% context left · Codux 0.0.0 "
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__activity_shortcut_help_follows_runtime_binding.snap b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__activity_shortcut_help_follows_runtime_binding.snap
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__activity_shortcut_help_follows_runtime_binding.snap
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__activity_shortcut_help_follows_runtime_binding.snap
@@ -3667,7 +3738,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bot
  
    MODEL · ~/project · Context 20% used
 -  ? for shortcuts                                                         Plan mode (⇧tab to cycle)
-+  ? for shortcuts                                           Plan mode (⇧tab to cycle) · Codux 0.0.0
++  ? for shortcuts                                     Plan mode (⇧tab to cycle) · Codux 0.0.0(test)
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__persistent_status_and_messages.snap b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__persistent_status_and_messages.snap
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__persistent_status_and_messages.snap
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__persistent_status_and_messages.snap
@@ -3676,16 +3747,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bot
  
    MODEL · ~/project · Context 20% used
 -  ? for shortcuts                     Plan mode (⇧tab to cycle)
-+  ? for shortcuts       Plan mode (⇧tab to cycle) · Codux 0.0.0
- ---
- 
- 
-@@ -28,7 +28,7 @@
- › Ask Codex
- 
-   MODEL · ~/project · Context 20% used
--  Copied selection                   Plan mode (⇧tab to cycle)
-+  Copied selection     Plan mode (⇧tab to cycle) · Codux 0.0.0
++  ? for shortcuts Plan mode (⇧tab to cycle) · Codux 0.0.0(test)
  ---
  
  
@@ -3694,7 +3756,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bot
  
    MODEL · ~/project · Context 20% used
 -  tab to queue message                                Plan mode
-+  tab to queue message                  Plan mode · Codux 0.0.0
++  tab to queue message            Plan mode · Codux 0.0.0(test)
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_narrow.snap b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_narrow.snap
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_narrow.snap
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_narrow.snap
@@ -3779,7 +3841,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bot
          "                                                                                ",
          "  model · high · fast                                                           ",
 -        "                                                                                ",
-+        "                                                                    Codux 0.0.0 ",
++        "                                                              Codux 0.0.0(test) ",
      ],
      styles: [
          x: 0, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
@@ -3793,7 +3855,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/status_surface_tests.rs 
 +// Check instructional text independently from the ambient build indicator.
 +fn hint_without_version(line: &str) -> &str {
 +    line.trim()
-+        .strip_suffix(&crate::bottom_pane::footer::codux_version_line().to_string())
++        .strip_suffix(&crate::bottom_pane::footer::codux_version_line(None).to_string())
 +        .unwrap_or(line.trim())
 +        .trim_end()
 +}
@@ -3837,7 +3899,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/status_surface_tests.rs 
 +    let last = text.lines().last().unwrap().trim();
 +    assert!(last.starts_with("Goal paused (/goal resume)"), "{text}");
 +    assert!(
-+        last.ends_with(&crate::bottom_pane::footer::codux_version_line().to_string()),
++        last.ends_with(&crate::bottom_pane::footer::codux_version_line(None).to_string()),
 +        "{text}"
      );
  }
@@ -3875,7 +3937,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
              find_transcript: Some(key_hint::plain(KeyCode::F(3)).into()),
              focus_activity: Some(key_hint::plain(KeyCode::F(4)).into()),
              history_search: Some(key_hint::ctrl(KeyCode::Char('r')).into()),
-@@ -715,6 +715,34 @@
+@@ -715,6 +715,53 @@
      }
  }
  
@@ -3884,12 +3946,13 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
 +    area: Rect,
 +    left_width: u16,
 +    right: Option<Line<'static>>,
++    daemon_version: Option<&str>,
 +) -> Option<Line<'static>> {
 +    let mut combined = right.clone().unwrap_or_default();
 +    if combined.width() > 0 {
 +        combined.push_span(" · ".set_style(secondary_text_style()));
 +    }
-+    combined.extend(codux_version_line().spans);
++    combined.extend(codux_version_line(daemon_version).spans);
 +    let width = combined.width().min(u16::MAX as usize) as u16;
 +    if width.saturating_add(2 * FOOTER_INDENT_COLS as u16) <= area.width
 +        && can_show_left_with_context(area, left_width, width)
@@ -3900,17 +3963,35 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
 +    }
 +}
 +
-+pub(crate) fn codux_version_line() -> Line<'static> {
-+    let version = option_env!("MYCODEX_DISPLAY_VERSION")
-+        .and_then(|value| value.split_whitespace().next())
-+        .unwrap_or("dev");
-+    Line::from(format!("Codux {version}").set_style(secondary_text_style()))
++/// One build identity at the right edge. The daemon is the connected server,
++/// never the version of a separately installed executable or a cached update.
++pub(crate) fn codux_version_line(daemon_version: Option<&str>) -> Line<'static> {
++    let display = option_env!("MYCODEX_DISPLAY_VERSION").unwrap_or("dev");
++    let version = display.split_whitespace().next().unwrap_or("dev");
++    let upstream = display
++        .split_once("(Codex ")
++        .and_then(|(_, rest)| rest.split([';', ')']).next())
++        .unwrap_or_else(|| {
++            crate::version::CODEX_CLI_VERSION
++                .split('-')
++                .next()
++                .unwrap_or("dev")
++        });
++    let mut label = format!("Codux {version}({upstream})");
++    if let Some(version) = daemon_version
++        .map(str::trim)
++        .filter(|value| !value.is_empty())
++    {
++        let version = version.strip_prefix('v').unwrap_or(version);
++        label.push_str(&format!(" · Daemon {version}"));
++    }
++    Line::from(label.set_style(secondary_text_style()))
 +}
 +
  pub(crate) fn inset_footer_hint_area(mut area: Rect) -> Rect {
      if area.width > 2 {
          area.x += 2;
-@@ -772,7 +800,7 @@
+@@ -772,7 +819,7 @@
              )]
          }
          FooterMode::ShortcutOverlay(_) => shortcut_overlay::lines(props, u16::MAX),
@@ -3919,7 +4000,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
          FooterMode::ComposerHasDraft => {
              let state = LeftSideState {
                  hint: if show_queue_hint {
-@@ -911,19 +939,13 @@
+@@ -911,19 +958,13 @@
      line
  }
  
@@ -3946,30 +4027,30 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
  }
  
  pub(crate) fn context_window_line(percent: Option<i64>, used_tokens: Option<i64>) -> Line<'static> {
-@@ -956,6 +978,33 @@
+@@ -956,6 +997,53 @@
      use ratatui::Terminal;
      use ratatui::backend::Backend;
      use ratatui::backend::TestBackend;
 +
 +    #[test]
 +    fn codux_version_footer_preserves_context_and_yields_to_controls() {
-+        let version = codux_version_line();
++        let version = codux_version_line(None);
 +        let context = context_window_line(Some(75), None);
 +        let wide = Rect::new(0, 0, 120, 1);
-+        let combined = codux_footer_with_version(wide, 20, Some(context.clone())).unwrap();
++        let combined = codux_footer_with_version(wide, 20, Some(context.clone()), None).unwrap();
 +        assert!(combined.to_string().starts_with(&context.to_string()));
 +        assert!(combined.to_string().ends_with(&version.to_string()));
 +        assert_eq!(
-+            codux_footer_with_version(Rect::new(0, 0, 40, 1), 20, Some(context.clone())),
++            codux_footer_with_version(Rect::new(0, 0, 40, 1), 20, Some(context.clone()), None),
 +            Some(context),
 +        );
 +        assert_eq!(
-+            codux_footer_with_version(Rect::new(0, 0, 4, 1), 0, None),
++            codux_footer_with_version(Rect::new(0, 0, 4, 1), 0, None, None),
 +            None
 +        );
 +        // Working can have no context indicator; the build still appears.
 +        assert_eq!(
-+            codux_footer_with_version(wide, 20, None),
++            codux_footer_with_version(wide, 20, None, None),
 +            Some(version.clone())
 +        );
 +        let mut buffer = Buffer::empty(wide);
@@ -3977,10 +4058,30 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
 +        let visible: String = (0..wide.width).map(|x| buffer[(x, 0)].symbol()).collect();
 +        assert!(visible.trim_end().ends_with(&version.to_string()));
 +    }
++
++    #[test]
++    fn codux_version_groups_the_connected_daemon_without_prefix_or_blank_label() {
++        let base = codux_version_line(None).to_string();
++        assert!(base.starts_with("Codux ") && base.contains('(') && base.ends_with(')'));
++        assert_eq!(
++            codux_version_line(Some(" v0.172.0 ")).to_string(),
++            format!("{base} · Daemon 0.172.0")
++        );
++        assert_eq!(codux_version_line(Some(" ")).to_string(), base);
++        let wide = Rect::new(3, 2, 120, 1);
++        let line = codux_footer_with_version(wide, 20, None, Some("0.171.0")).unwrap();
++        let mut buf = Buffer::empty(wide);
++        render_context_right(wide, &mut buf, &line);
++        let painted: String = buf.content.iter().map(|cell| cell.symbol()).collect();
++        assert!(painted.trim_end().ends_with(" · Daemon 0.171.0"));
++        assert!(
++            codux_footer_with_version(Rect::new(0, 0, 24, 1), 20, None, Some("0.172.0")).is_none()
++        );
++    }
  
      #[test]
      fn voice_live_microphone_indicator_is_red() {
-@@ -1273,7 +1322,7 @@
+@@ -1273,7 +1361,7 @@
              "footer_shortcuts_default",
              FooterProps {
                  mode: FooterMode::ComposerEmpty,
@@ -3989,7 +4090,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
                  is_task_running: false,
                  queue_submissions: false,
                  collaboration_modes_enabled: false,
-@@ -1290,7 +1339,6 @@
+@@ -1290,7 +1378,6 @@
              "footer_shortcuts_shift_and_esc",
              FooterProps {
                  mode: FooterMode::ShortcutOverlay(Default::default()),
@@ -3997,7 +4098,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
                  is_task_running: false,
                  queue_submissions: false,
                  collaboration_modes_enabled: false,
-@@ -1310,7 +1358,6 @@
+@@ -1310,7 +1397,6 @@
              "footer_shortcuts_collaboration_modes_enabled",
              FooterProps {
                  mode: FooterMode::ShortcutOverlay(Default::default()),
@@ -4005,7 +4106,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
                  is_task_running: false,
                  queue_submissions: false,
                  collaboration_modes_enabled: true,
-@@ -1327,7 +1374,6 @@
+@@ -1327,7 +1413,6 @@
              "footer_shortcuts_running",
              FooterProps {
                  mode: FooterMode::ShortcutOverlay(Default::default()),
@@ -4013,7 +4114,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
                  is_task_running: true,
                  queue_submissions: false,
                  collaboration_modes_enabled: false,
-@@ -1344,7 +1390,7 @@
+@@ -1344,7 +1429,7 @@
              "footer_ctrl_c_quit_idle",
              FooterProps {
                  mode: FooterMode::QuitShortcutReminder,
@@ -4022,7 +4123,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
                  is_task_running: false,
                  queue_submissions: false,
                  collaboration_modes_enabled: false,
-@@ -1361,7 +1407,7 @@
+@@ -1361,7 +1446,7 @@
              "footer_esc_hint_idle",
              FooterProps {
                  mode: FooterMode::EscHint,
@@ -4031,7 +4132,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
                  is_task_running: false,
                  queue_submissions: false,
                  collaboration_modes_enabled: false,
-@@ -1378,7 +1424,7 @@
+@@ -1378,7 +1463,7 @@
              "footer_esc_hint_primed",
              FooterProps {
                  mode: FooterMode::EscHint,
@@ -4040,7 +4141,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
                  is_task_running: false,
                  queue_submissions: false,
                  collaboration_modes_enabled: false,
-@@ -1395,7 +1441,7 @@
+@@ -1395,7 +1480,7 @@
              "footer_shortcuts_context_running",
              FooterProps {
                  mode: FooterMode::ComposerEmpty,
@@ -4049,7 +4150,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
                  is_task_running: true,
                  queue_submissions: false,
                  collaboration_modes_enabled: false,
-@@ -1414,7 +1460,7 @@
+@@ -1414,7 +1499,7 @@
              "footer_context_tokens_used",
              FooterProps {
                  mode: FooterMode::ComposerEmpty,
@@ -4058,7 +4159,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
                  is_task_running: false,
                  queue_submissions: false,
                  collaboration_modes_enabled: false,
-@@ -1433,7 +1479,7 @@
+@@ -1433,7 +1518,7 @@
              "footer_composer_has_draft_queue_hint_enabled",
              FooterProps {
                  mode: FooterMode::ComposerHasDraft,
@@ -4067,7 +4168,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
                  is_task_running: true,
                  queue_submissions: false,
                  collaboration_modes_enabled: false,
-@@ -1448,7 +1494,7 @@
+@@ -1448,7 +1533,7 @@
  
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
@@ -4076,7 +4177,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
              is_task_running: false,
              queue_submissions: false,
              collaboration_modes_enabled: true,
-@@ -1476,7 +1522,7 @@
+@@ -1476,7 +1561,7 @@
  
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
@@ -4085,7 +4186,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
              is_task_running: true,
              queue_submissions: false,
              collaboration_modes_enabled: true,
-@@ -1497,7 +1543,7 @@
+@@ -1497,7 +1582,7 @@
  
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
@@ -4094,7 +4195,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
              is_task_running: false,
              queue_submissions: false,
              collaboration_modes_enabled: false,
-@@ -1513,7 +1559,7 @@
+@@ -1513,7 +1598,7 @@
  
          let props = FooterProps {
              mode: FooterMode::ComposerHasDraft,
@@ -4103,7 +4204,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
              is_task_running: true,
              queue_submissions: false,
              collaboration_modes_enabled: false,
-@@ -1529,7 +1575,7 @@
+@@ -1529,7 +1614,7 @@
  
          let props = FooterProps {
              mode: FooterMode::ComposerHasDraft,
@@ -4112,7 +4213,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
              is_task_running: false,
              queue_submissions: false,
              collaboration_modes_enabled: false,
-@@ -1545,7 +1591,7 @@
+@@ -1545,7 +1630,7 @@
  
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
@@ -4121,7 +4222,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
              is_task_running: false,
              queue_submissions: false,
              collaboration_modes_enabled: true,
-@@ -1575,7 +1621,7 @@
+@@ -1575,7 +1660,7 @@
  
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
@@ -4130,7 +4231,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
              is_task_running: false,
              queue_submissions: false,
              collaboration_modes_enabled: true,
-@@ -1597,7 +1643,7 @@
+@@ -1597,7 +1682,7 @@
  
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
@@ -4139,7 +4240,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
              is_task_running: false,
              queue_submissions: false,
              collaboration_modes_enabled: false,
-@@ -1620,7 +1666,7 @@
+@@ -1620,7 +1705,7 @@
  
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
@@ -4148,7 +4249,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
              is_task_running: false,
              queue_submissions: false,
              collaboration_modes_enabled: true,
-@@ -1648,7 +1694,7 @@
+@@ -1648,7 +1733,7 @@
  
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
@@ -4157,7 +4258,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
              is_task_running: false,
              queue_submissions: false,
              collaboration_modes_enabled: false,
-@@ -1664,7 +1710,7 @@
+@@ -1664,7 +1749,7 @@
  
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
@@ -4166,7 +4267,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
              is_task_running: false,
              queue_submissions: false,
              collaboration_modes_enabled: false,
-@@ -1683,7 +1729,7 @@
+@@ -1683,7 +1768,7 @@
      fn footer_status_line_truncates_to_keep_mode_indicator() {
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
@@ -4178,7 +4279,20 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
 diff --git a/codex-rs/tui/src/bottom_pane/mod.rs b/codex-rs/tui/src/bottom_pane/mod.rs
 --- a/codex-rs/tui/src/bottom_pane/mod.rs
 +++ b/codex-rs/tui/src/bottom_pane/mod.rs
-@@ -4152,7 +4152,7 @@
+@@ -2684,6 +2684,12 @@
+     ///
+     /// This keeps the footer plumbing cheap during thread transitions where `App` may recompute
+     /// the label several times while the visible thread settles.
++    pub(crate) fn set_codux_daemon_version(&mut self, version: Option<String>) {
++        if self.composer.set_codux_daemon_version(version) {
++            self.request_redraw();
++        }
++    }
++
+     pub(crate) fn set_active_agent_label(&mut self, active_agent_label: Option<String>) {
+         if self.composer.set_active_agent_label(active_agent_label) {
+             self.request_redraw();
+@@ -4152,7 +4158,7 @@
      }
  
      #[test]
@@ -4187,7 +4301,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/mod.rs b/codex-rs/tui/src/bottom_pane/
          let (tx_raw, mut rx) = unbounded_channel::<AppEvent>();
          let tx = AppEventSender::new(tx_raw);
          let mut pane = BottomPane::new(BottomPaneParams {
-@@ -4172,16 +4172,16 @@
+@@ -4172,16 +4178,16 @@
          pane.handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
  
          assert!(
@@ -4511,7 +4625,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shor
 diff --git a/codex-rs/tui/src/bottom_pane/status_line_setup.rs b/codex-rs/tui/src/bottom_pane/status_line_setup.rs
 --- a/codex-rs/tui/src/bottom_pane/status_line_setup.rs
 +++ b/codex-rs/tui/src/bottom_pane/status_line_setup.rs
-@@ -166,6 +166,15 @@
+@@ -166,6 +166,19 @@
      /// Model provider ID for the active thread.
      #[strum(to_string = "provider", serialize = "model-provider")]
      Provider,
@@ -4522,20 +4636,27 @@ diff --git a/codex-rs/tui/src/bottom_pane/status_line_setup.rs b/codex-rs/tui/sr
 +    /// Local reset date and time of the primary usage limit.
 +    FiveHourReset,
 +
-+    /// Local reset date and time of the secondary usage limit.
-+    WeeklyReset,
++    /// Remaining weekly usage with a bar and the automatic reset date.
++    #[strum(to_string = "weekly-limit-with-reset", serialize = "weekly-reset")]
++    WeeklyLimitWithReset,
++
++    /// Server-reported manual usage reset credits, including zero when known.
++    UsageLimitResets,
  }
  
  impl serde::Serialize for StatusLineItem {
-@@ -211,7 +220,16 @@
+@@ -211,7 +224,19 @@
              StatusLineItem::WeeklyLimit => {
                  "Remaining usage on the secondary usage limit (omitted when unavailable)"
              }
 +            StatusLineItem::FiveHourReset => {
 +                "Primary usage limit reset in local time (omitted when unavailable)"
 +            }
-+            StatusLineItem::WeeklyReset => {
-+                "Secondary usage limit reset in local time (omitted when unavailable)"
++            StatusLineItem::WeeklyLimitWithReset => {
++                "Remaining weekly usage bar and automatic reset date in local time"
++            }
++            StatusLineItem::UsageLimitResets => {
++                "Number of manual usage resets available to redeem (omitted when unknown)"
 +            }
              StatusLineItem::CodexVersion => "Codex application version",
 +            StatusLineItem::DaemonVersion => {
@@ -4544,22 +4665,51 @@ diff --git a/codex-rs/tui/src/bottom_pane/status_line_setup.rs b/codex-rs/tui/sr
              StatusLineItem::ContextWindowSize => {
                  "Total context window size in tokens (omitted when unknown)"
              }
-@@ -261,7 +279,10 @@
+@@ -261,7 +286,11 @@
              StatusLineItem::ContextUsed => StatusSurfacePreviewItem::ContextUsed,
              StatusLineItem::FiveHourLimit => StatusSurfacePreviewItem::FiveHourLimit,
              StatusLineItem::WeeklyLimit => StatusSurfacePreviewItem::WeeklyLimit,
 +            StatusLineItem::FiveHourReset => StatusSurfacePreviewItem::FiveHourReset,
-+            StatusLineItem::WeeklyReset => StatusSurfacePreviewItem::WeeklyReset,
++            StatusLineItem::WeeklyLimitWithReset => StatusSurfacePreviewItem::WeeklyLimitWithReset,
++            StatusLineItem::UsageLimitResets => StatusSurfacePreviewItem::UsageLimitResets,
              StatusLineItem::CodexVersion => StatusSurfacePreviewItem::CodexVersion,
 +            StatusLineItem::DaemonVersion => StatusSurfacePreviewItem::DaemonVersion,
              StatusLineItem::ContextWindowSize => StatusSurfacePreviewItem::ContextWindowSize,
              StatusLineItem::UsedTokens => StatusSurfacePreviewItem::UsedTokens,
              StatusLineItem::TotalInputTokens => StatusSurfacePreviewItem::TotalInputTokens,
-@@ -566,6 +587,33 @@
+@@ -361,11 +390,14 @@
+             on_activate: None,
+         });
+ 
+-        items.extend(preview_data.picker_items(
+-            status_line_items,
+-            StatusLineItem::description,
+-            |item| Some(item.preview_item()),
+-        ));
++        items.extend(
++            preview_data
++                .picker_items(status_line_items, StatusLineItem::description, |item| {
++                    Some(item.preview_item())
++                })
++                .into_iter()
++                .filter(|item| !matches!(item.id.as_str(), "codex-version" | "daemon-version")),
++        );
+ 
+         Self {
+             picker: MultiSelectPicker::builder(
+@@ -566,6 +598,41 @@
      }
  
      #[test]
 +    fn codux_reset_statusline_items_roundtrip_and_preview() {
++        assert_eq!(
++            "weekly-reset".parse::<StatusLineItem>(),
++            Ok(StatusLineItem::WeeklyLimitWithReset)
++        );
++        assert_eq!(
++            "usage-limit-resets".parse::<StatusLineItem>(),
++            Ok(StatusLineItem::UsageLimitResets)
++        );
 +        for (id, item, expected) in [
 +            (
 +                "five-hour-reset",
@@ -4567,9 +4717,9 @@ diff --git a/codex-rs/tui/src/bottom_pane/status_line_setup.rs b/codex-rs/tui/sr
 +                "5h resets Nov 28 18:00",
 +            ),
 +            (
-+                "weekly-reset",
-+                StatusLineItem::WeeklyReset,
-+                "weekly resets Dec 1 09:00",
++                "weekly-limit-with-reset",
++                StatusLineItem::WeeklyLimitWithReset,
++                "weekly ██████░░░░ 60% left · resets Dec 1 09:00",
 +            ),
 +        ] {
 +            assert_eq!(id.parse::<StatusLineItem>(), Ok(item));
@@ -4592,7 +4742,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/status_line_setup.rs b/codex-rs/tui/sr
 diff --git a/codex-rs/tui/src/bottom_pane/status_line_style.rs b/codex-rs/tui/src/bottom_pane/status_line_style.rs
 --- a/codex-rs/tui/src/bottom_pane/status_line_style.rs
 +++ b/codex-rs/tui/src/bottom_pane/status_line_style.rs
-@@ -68,8 +68,12 @@
+@@ -68,8 +68,13 @@
              | StatusLineItem::TotalOutputTokens
              | StatusLineItem::ThreadCredits
              | StatusLineItem::EstimatedThreadCost => Self::Usage,
@@ -4600,7 +4750,8 @@ diff --git a/codex-rs/tui/src/bottom_pane/status_line_style.rs b/codex-rs/tui/sr
 +            StatusLineItem::FiveHourLimit
 +            | StatusLineItem::WeeklyLimit
 +            | StatusLineItem::FiveHourReset
-+            | StatusLineItem::WeeklyReset => Self::Limit,
++            | StatusLineItem::WeeklyLimitWithReset
++            | StatusLineItem::UsageLimitResets => Self::Limit,
              StatusLineItem::CodexVersion
 +            | StatusLineItem::DaemonVersion
              | StatusLineItem::Hostname
@@ -4617,27 +4768,31 @@ diff --git a/codex-rs/tui/src/bottom_pane/status_surface_preview.rs b/codex-rs/t
      ContextWindowSize,
      UsedTokens,
      TotalInputTokens,
-@@ -48,6 +49,8 @@
+@@ -48,6 +49,9 @@
      Profile,
      Provider,
      TaskProgress,
 +    FiveHourReset,
-+    WeeklyReset,
++    WeeklyLimitWithReset,
++    UsageLimitResets,
  }
  
  impl StatusSurfacePreviewItem {
-@@ -70,7 +73,10 @@
+@@ -70,7 +74,13 @@
              StatusSurfacePreviewItem::ContextUsed => "Context 0% used",
              StatusSurfacePreviewItem::FiveHourLimit => "primary 0%",
              StatusSurfacePreviewItem::WeeklyLimit => "secondary 0%",
 +            StatusSurfacePreviewItem::FiveHourReset => "5h resets Nov 28 18:00",
-+            StatusSurfacePreviewItem::WeeklyReset => "weekly resets Dec 1 09:00",
++            StatusSurfacePreviewItem::WeeklyLimitWithReset => {
++                "weekly ██████░░░░ 60% left · resets Dec 1 09:00"
++            }
++            StatusSurfacePreviewItem::UsageLimitResets => "Resets 2",
              StatusSurfacePreviewItem::CodexVersion => "0.0.0",
 +            StatusSurfacePreviewItem::DaemonVersion => "Daemon v0.0.0",
              StatusSurfacePreviewItem::ContextWindowSize => "0 window",
              StatusSurfacePreviewItem::UsedTokens => "0 used",
              StatusSurfacePreviewItem::TotalInputTokens => "0 in",
-@@ -111,6 +117,7 @@
+@@ -111,6 +121,7 @@
              Self::FiveHourLimit,
              Self::WeeklyLimit,
              Self::CodexVersion,
@@ -4645,15 +4800,36 @@ diff --git a/codex-rs/tui/src/bottom_pane/status_surface_preview.rs b/codex-rs/t
              Self::ContextWindowSize,
              Self::UsedTokens,
              Self::TotalInputTokens,
-@@ -128,6 +135,8 @@
+@@ -128,6 +139,9 @@
              Self::Profile,
              Self::Provider,
              Self::TaskProgress,
 +            Self::FiveHourReset,
-+            Self::WeeklyReset,
++            Self::WeeklyLimitWithReset,
++            Self::UsageLimitResets,
          ]
          .into_iter()
      }
+@@ -294,10 +308,15 @@
+     where
+         I: IntoIterator<Item = StatusLineItem>,
+     {
+-        let segments = items.into_iter().filter_map(|item| {
+-            self.value_for(item.preview_item())
+-                .map(|value| (item, value.to_string()))
+-        });
++        let items: Vec<_> = items.into_iter().collect();
++        let combined_weekly = items.contains(&StatusLineItem::WeeklyLimitWithReset);
++        let segments = items
++            .into_iter()
++            .filter(|item| !combined_weekly || *item != StatusLineItem::WeeklyLimit)
++            .filter_map(|item| {
++                self.value_for(item.preview_item())
++                    .map(|value| (item, value.to_string()))
++            });
+         status_line_from_segments(
+             segments,
+             use_theme_colors,
 diff --git a/codex-rs/tui/src/bottom_pane/textarea/mouse.rs b/codex-rs/tui/src/bottom_pane/textarea/mouse.rs
 --- a/codex-rs/tui/src/bottom_pane/textarea/mouse.rs
 +++ b/codex-rs/tui/src/bottom_pane/textarea/mouse.rs
@@ -5047,11 +5223,73 @@ diff --git a/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests_
 diff --git a/codex-rs/tui/src/chatwidget/status_surfaces.rs b/codex-rs/tui/src/chatwidget/status_surfaces.rs
 --- a/codex-rs/tui/src/chatwidget/status_surfaces.rs
 +++ b/codex-rs/tui/src/chatwidget/status_surfaces.rs
-@@ -806,6 +806,28 @@
+@@ -181,6 +181,12 @@
+     }
+ 
+     fn refresh_status_line_from_selections(&mut self, selections: &StatusSurfaceSelections) {
++        let daemon_version = self
++            .remote_connection
++            .as_ref()
++            .filter(|connection| connection.is_local_daemon)
++            .and_then(|connection| connection.version.clone());
++        self.bottom_pane.set_codux_daemon_version(daemon_version);
+         if self.refresh_provider_footer() {
+             return;
+         }
+@@ -450,7 +456,17 @@
+         if self.read_only_history {
+             return Default::default();
+         }
+-        parse_items_with_invalids(self.configured_status_line_items())
++        let (mut items, invalid) = parse_items_with_invalids(self.configured_status_line_items());
++        items.retain(|item| {
++            !matches!(
++                item,
++                StatusLineItem::CodexVersion | StatusLineItem::DaemonVersion
++            )
++        });
++        if items.contains(&StatusLineItem::WeeklyLimitWithReset) {
++            items.retain(|item| *item != StatusLineItem::WeeklyLimit);
++        }
++        (items, invalid)
+     }
+ 
+     pub(super) fn configured_status_line_items(&self) -> Vec<String> {
+@@ -806,6 +822,58 @@
                  self.status_line_limit_display(Some(window), &label)
              }
              StatusLineItem::CodexVersion => Some(CODEX_CLI_VERSION.to_string()),
-+            StatusLineItem::FiveHourReset | StatusLineItem::WeeklyReset => {
++            StatusLineItem::WeeklyLimitWithReset => {
++                let (window, is_secondary) = self
++                    .rate_limit_snapshots_by_limit_id
++                    .get("codex")
++                    .and_then(weekly_status_window)?;
++                if !window.used_percent.is_finite() {
++                    return None;
++                }
++                let remaining = (100.0 - window.used_percent).clamp(0.0, 100.0);
++                let filled = (remaining / 10.0).round() as usize;
++                let bar = format!("{}{}", "█".repeat(filled), "░".repeat(10 - filled));
++                let label = limit_label_for_window(window.window_minutes, is_secondary);
++                let mut value = format!("{label} {bar} {remaining:.0}% left");
++                if let Some(reset) = window
++                    .resets_at_unix
++                    .and_then(|seconds| chrono::DateTime::from_timestamp(seconds, 0))
++                {
++                    value.push_str(&format!(
++                        " · resets {}",
++                        reset
++                            .with_timezone(&chrono::Local)
++                            .format(self.clock_format.date_time_format())
++                    ));
++                }
++                Some(value)
++            }
++            StatusLineItem::UsageLimitResets => self
++                .available_rate_limit_reset_credits
++                .filter(|count| *count >= 0)
++                .map(|count| format!("Resets {count}")),
++            StatusLineItem::FiveHourReset => {
 +                let snapshot = self.rate_limit_snapshots_by_limit_id.get("codex")?;
 +                let (window, is_secondary) = match item {
 +                    StatusLineItem::FiveHourReset => five_hour_status_window(snapshot),
@@ -5076,12 +5314,13 @@ diff --git a/codex-rs/tui/src/chatwidget/status_surfaces.rs b/codex-rs/tui/src/c
              StatusLineItem::ContextWindowSize => self
                  .status_line_context_window_size()
                  .map(|cws| format!("{} window", format_tokens_compact(cws))),
-@@ -882,7 +904,10 @@
+@@ -882,7 +950,11 @@
              StatusSurfacePreviewItem::ContextUsed => StatusLineItem::ContextUsed,
              StatusSurfacePreviewItem::FiveHourLimit => StatusLineItem::FiveHourLimit,
              StatusSurfacePreviewItem::WeeklyLimit => StatusLineItem::WeeklyLimit,
 +            StatusSurfacePreviewItem::FiveHourReset => StatusLineItem::FiveHourReset,
-+            StatusSurfacePreviewItem::WeeklyReset => StatusLineItem::WeeklyReset,
++            StatusSurfacePreviewItem::WeeklyLimitWithReset => StatusLineItem::WeeklyLimitWithReset,
++            StatusSurfacePreviewItem::UsageLimitResets => StatusLineItem::UsageLimitResets,
              StatusSurfacePreviewItem::CodexVersion => StatusLineItem::CodexVersion,
 +            StatusSurfacePreviewItem::DaemonVersion => StatusLineItem::DaemonVersion,
              StatusSurfacePreviewItem::ContextWindowSize => StatusLineItem::ContextWindowSize,
@@ -5405,7 +5644,7 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/slash_commands.rs b/codex-rs/tui/
 diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
 --- a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
-@@ -1041,6 +1041,88 @@
+@@ -1041,6 +1041,139 @@
  }
  
  #[tokio::test]
@@ -5416,7 +5655,10 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/t
 +    use chrono::TimeZone;
 +
 +    let (mut chat, _rx, _op_rx) = make_chatwidget_manual(None).await;
-+    for item in [StatusLineItem::FiveHourReset, StatusLineItem::WeeklyReset] {
++    for item in [
++        StatusLineItem::FiveHourReset,
++        StatusLineItem::WeeklyLimitWithReset,
++    ] {
 +        assert_eq!(chat.status_line_value_for_item(item), None);
 +    }
 +    let five_hour = chrono::Local
@@ -5450,12 +5692,12 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/t
 +        (
 +            ClockFormat::TwentyFourHour,
 +            "5h resets Nov 28 18:05",
-+            "weekly resets Dec 1 09:10",
++            "weekly █░░░░░░░░░ 6% left · resets Dec 1 09:10",
 +        ),
 +        (
 +            ClockFormat::TwelveHour,
 +            "5h resets Nov 28 6:05 PM",
-+            "weekly resets Dec 1 9:10 AM",
++            "weekly █░░░░░░░░░ 6% left · resets Dec 1 9:10 AM",
 +        ),
 +    ] {
 +        chat.clock_format = clock;
@@ -5464,7 +5706,9 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/t
 +            Some(five_hour_text.into())
 +        );
 +        assert_eq!(
-+            chat.status_surface_preview_value_for_item(StatusSurfacePreviewItem::WeeklyReset),
++            chat.status_surface_preview_value_for_item(
++                StatusSurfacePreviewItem::WeeklyLimitWithReset
++            ),
 +            Some(weekly_text.into())
 +        );
 +    }
@@ -5484,9 +5728,55 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/t
 +        .unwrap();
 +    snapshot.primary.as_mut().unwrap().resets_at_unix = None;
 +    snapshot.secondary.as_mut().unwrap().resets_at_unix = Some(i64::MAX);
-+    // Missing/invalid timestamps must not use a stale formatted label or guess a date.
-+    for item in [StatusLineItem::FiveHourReset, StatusLineItem::WeeklyReset] {
-+        assert_eq!(chat.status_line_value_for_item(item), None);
++    // Missing/invalid timestamps must not use a stale label or guess a date.
++    assert_eq!(
++        chat.status_line_value_for_item(StatusLineItem::FiveHourReset),
++        None
++    );
++    assert_eq!(
++        chat.status_line_value_for_item(StatusLineItem::WeeklyLimitWithReset),
++        Some("weekly █░░░░░░░░░ 6% left".into())
++    );
++    for (used, expected) in [
++        (0.0, "██████████ 100%"),
++        (100.0, "░░░░░░░░░░ 0%"),
++        (140.0, "░░░░░░░░░░ 0%"),
++        (-5.0, "██████████ 100%"),
++    ] {
++        chat.rate_limit_snapshots_by_limit_id
++            .get_mut("codex")
++            .unwrap()
++            .primary
++            .as_mut()
++            .unwrap()
++            .used_percent = used;
++        assert!(
++            chat.status_line_value_for_item(StatusLineItem::WeeklyLimitWithReset)
++                .unwrap()
++                .contains(expected)
++        );
++    }
++    chat.local_settings.tui.status_line = Some(vec![
++        "weekly-limit".into(),
++        "weekly-reset".into(),
++        "usage-limit-resets".into(),
++    ]);
++    assert_eq!(
++        chat.status_line_items_with_invalids().0,
++        vec![
++            StatusLineItem::WeeklyLimitWithReset,
++            StatusLineItem::UsageLimitResets
++        ]
++    );
++    for count in [Some(3), Some(2), None, Some(0), Some(-1)] {
++        chat.set_codux_reset_credits(count);
++        let expected = count
++            .filter(|count| *count >= 0)
++            .map(|count| format!("Resets {count}"));
++        assert_eq!(
++            chat.status_line_value_for_item(StatusLineItem::UsageLimitResets),
++            expected
++        );
 +    }
 +}
 +
@@ -5494,7 +5784,7 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/t
  async fn status_line_shows_secondary_non_weekly_when_primary_is_weekly() {
      let (mut chat, _rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
  
-@@ -2451,6 +2533,111 @@
+@@ -2451,6 +2584,111 @@
  }
  
  #[tokio::test]
@@ -5606,7 +5896,7 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/t
  async fn streaming_final_answer_keeps_task_running_state() {
      let (mut chat, mut rx, mut op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
      chat.thread_id = Some(ThreadId::new());
-@@ -2575,6 +2762,11 @@
+@@ -2575,6 +2813,11 @@
  #[tokio::test]
  async fn esc_interrupt_pauses_active_goal_turn() {
      let (mut chat, mut rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
@@ -5618,7 +5908,7 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/t
      chat.show_welcome_banner = false;
      let thread_id = start_active_goal_turn(&mut chat);
  
-@@ -2606,6 +2798,11 @@
+@@ -2606,6 +2849,11 @@
          KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL),
      ] {
          let (mut chat, mut rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
@@ -5633,7 +5923,7 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/t
 diff --git a/codex-rs/tui/src/chatwidget/tests/status_surface_previews.rs b/codex-rs/tui/src/chatwidget/tests/status_surface_previews.rs
 --- a/codex-rs/tui/src/chatwidget/tests/status_surface_previews.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/status_surface_previews.rs
-@@ -3,6 +3,38 @@
+@@ -3,6 +3,87 @@
  use crate::chatwidget::ThreadUsageOutcome;
  use codex_app_server_protocol::ThreadUsage;
  use pretty_assertions::assert_eq;
@@ -5669,6 +5959,55 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/status_surface_previews.rs b/code
 +    chat.remote_connection = None;
 +    assert_eq!(chat.status_line_value_for_item(item), None);
 +}
++
++#[tokio::test]
++async fn codux_daemon_statusline_is_grouped_in_footer_and_cleared_on_disconnect() {
++    let (mut chat, _rx, _op_rx) = make_chatwidget_manual(None).await;
++    chat.local_settings.tui.status_line =
++        Some(vec!["codex-version".into(), "daemon-version".into()]);
++    assert_eq!(chat.status_line_items_with_invalids(), (vec![], vec![]));
++    let connection = crate::status::remote_connection::RemoteConnectionStatus {
++        address: "test local daemon".into(),
++        version: Some("v0.172.0".into()),
++        is_local_daemon: true,
++        is_managed_daemon: true,
++    };
++    for (remote, expected) in [
++        (Some(connection.clone()), Some("Daemon 0.172.0")),
++        (
++            Some(crate::status::remote_connection::RemoteConnectionStatus {
++                version: Some("v0.173.0".into()),
++                ..connection.clone()
++            }),
++            Some("Daemon 0.173.0"),
++        ),
++        (
++            Some(crate::status::remote_connection::RemoteConnectionStatus {
++                is_local_daemon: false,
++                ..connection.clone()
++            }),
++            None,
++        ),
++        (None, None),
++    ] {
++        chat.remote_connection = remote;
++        chat.refresh_status_surfaces();
++        assert!(
++            chat.bottom_pane.status_line_content().is_none(),
++            "legacy choices must not duplicate versions"
++        );
++        let area = ratatui::layout::Rect::new(0, 0, 140, 20);
++        let mut buf = ratatui::buffer::Buffer::empty(area);
++        crate::render::renderable::Renderable::render(&chat.bottom_pane, area, &mut buf);
++        let text: String = buf.content.iter().map(|cell| cell.symbol()).collect();
++        assert!(text.contains("Codux "));
++        if let Some(expected) = expected {
++            assert!(text.contains(expected), "{text}");
++        } else {
++            assert!(!text.contains("Daemon"), "{text}");
++        }
++    }
++}
  
  #[tokio::test]
  async fn thread_color_preview_matches_footer() {
@@ -5689,6 +6028,98 @@ diff --git a/codex-rs/tui/src/chatwidget/transcript.rs b/codex-rs/tui/src/chatwi
      pub(super) active_cell: Option<Box<dyn HistoryCell>>,
      /// Shared retained rows for concurrently running dynamic tools, removed on completion.
      pub(super) dynamic_calls:
+diff --git a/codex-rs/tui/src/chatwidget/usage.rs b/codex-rs/tui/src/chatwidget/usage.rs
+--- a/codex-rs/tui/src/chatwidget/usage.rs
++++ b/codex-rs/tui/src/chatwidget/usage.rs
+@@ -14,6 +14,17 @@
+ const RATE_LIMIT_RESET_CONFIRMATION_VIEW_ID: &str = "rate-limit-reset-confirmation";
+ 
+ impl ChatWidget {
++    /// Share the authoritative availability cache with the status line. Changes
++    /// after startup, redemption, periodic refresh, and account switches repaint it.
++    pub(crate) fn set_codux_reset_credits(&mut self, count: Option<i64>) {
++        let count = count.filter(|count| *count >= 0);
++        if self.available_rate_limit_reset_credits != count {
++            self.available_rate_limit_reset_credits = count;
++            self.refresh_status_line();
++            self.request_redraw();
++        }
++    }
++
+     pub(super) fn open_usage_menu(&mut self) {
+         self.clear_pending_rate_limit_reset_hint();
+         let should_refresh_reset_availability = self.available_rate_limit_reset_credits == Some(0);
+@@ -84,7 +95,7 @@
+             self.on_rate_limit_snapshot(Some(snapshot));
+         }
+         if let Ok(response) = result {
+-            self.available_rate_limit_reset_credits = Some(response.available_count);
++            self.set_codux_reset_credits(Some(response.available_count));
+         }
+         let params = self.usage_menu_params();
+         if self
+@@ -142,7 +153,7 @@
+                         "You don't have any usage limit resets available.",
+                     )
+                 };
+-                self.available_rate_limit_reset_credits = Some(available_count);
++                self.set_codux_reset_credits(Some(available_count));
+                 params
+             }
+             Err(_) => {
+@@ -370,7 +381,7 @@
+                         | ConsumeAccountRateLimitResetCreditOutcome::AlreadyRedeemed
+                 ) =>
+             {
+-                self.available_rate_limit_reset_credits = None;
++                self.set_codux_reset_credits(None);
+                 self.replace_rate_limit_reset_popup(Self::rate_limit_reset_success_loading_params());
+                 true
+             }
+@@ -381,14 +392,14 @@
+                         "Your usage does not need a reset right now."
+                     }
+                     ConsumeAccountRateLimitResetCreditOutcome::NoCredit if credit_id.is_some() => {
+-                        self.available_rate_limit_reset_credits = None;
++                        self.set_codux_reset_credits(None);
+                         self.replace_rate_limit_reset_popup(Self::reset_refresh_params(
+                             "That reset is no longer available. Refresh to see your current resets.",
+                         ));
+                         return false;
+                     }
+                     ConsumeAccountRateLimitResetCreditOutcome::NoCredit => {
+-                        self.available_rate_limit_reset_credits = Some(0);
++                        self.set_codux_reset_credits(Some(0));
+                         "No usage limit resets are available."
+                     }
+                     ConsumeAccountRateLimitResetCreditOutcome::Reset
+@@ -446,7 +457,7 @@
+         let message = match result {
+             Ok(response) => {
+                 let available_count = response.available_count;
+-                self.available_rate_limit_reset_credits = Some(available_count);
++                self.set_codux_reset_credits(Some(available_count));
+                 format!(
+                     "Usage reset. You have {available_count} {} left.",
+                     reset_label(available_count)
+@@ -507,7 +518,7 @@
+         }
+         if let Ok(response) = result {
+             let available_count = response.available_count;
+-            self.available_rate_limit_reset_credits = Some(available_count);
++            self.set_codux_reset_credits(Some(available_count));
+             self.set_rate_limit_reset_available_hint(available_count);
+         }
+         true
+@@ -518,7 +529,7 @@
+         self.pending_rate_limit_reset_idempotency_key = None;
+         self.rate_limit_reset_picker_request_id = None;
+         self.pending_usage_menu_rate_limit_request_id = None;
+-        self.available_rate_limit_reset_credits = None;
++        self.set_codux_reset_credits(None);
+         self.rate_limit_snapshots_by_limit_id.clear();
+         self.clear_pending_rate_limit_reset_hint();
+         self.bottom_pane.dismiss_view_by_id(USAGE_MENU_VIEW_ID);
 diff --git a/codex-rs/tui/src/codux_mermaid.rs b/codex-rs/tui/src/codux_mermaid.rs
 new file mode 100644
 --- /dev/null
@@ -15961,7 +16392,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
          }
          // A visible immutable cell resolves directly; replaced groups fall back to member IDs.
          if let Some(row) = self.visible.iter().find(|row| {
-@@ -352,37 +732,71 @@
+@@ -352,37 +732,142 @@
          })
      }
  
@@ -15985,16 +16416,87 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 -            Some(turn_details::TurnRow::Prompt { .. })
 -        ) {
 -            control
--        } else {
++        if ids.is_empty() {
++            return false;
++        }
++        self.disclosure.focused = Some((self.entry_key(cells, index), ids));
++        self.reveal_codux_card_nearest(cells, index);
++        true
++    }
++
++    /// Keep visible cards stationary. Reveal only the obscured edge, instead of
++    /// moving every new selection to the bottom. Read the current logical anchor,
++    /// not the last painted rows, so key repeats behave the same between draws.
++    fn reveal_codux_card_nearest(&mut self, cells: &[Arc<dyn HistoryCell>], index: usize) {
++        if self.area.is_empty() {
++            return;
++        }
++        let Some(card) = self.current_layout(cells, index) else {
++            return;
++        };
++        let start = self.start(cells);
++        let viewport = self
++            .scroll_projection
++            .as_ref()
++            .filter(|projection| projection.position == self.position)
++            .map(|projection| projection.viewport)
++            .unwrap_or_else(|| {
++                let header = self.prompt_header_target.map_or(0, |(area, _)| area.height);
++                Rect::new(
++                    self.area.x,
++                    self.area.y.saturating_sub(header),
++                    self.area.width,
++                    self.area.height.saturating_add(header),
++                )
++            });
++        let height = self
++            .scroll_projection
++            .as_ref()
++            .filter(|projection| projection.position == self.position)
++            .map_or(usize::from(self.area.height), |projection| {
++                usize::from(projection.viewport.height).saturating_sub(
++                    projection
++                        .header
++                        .as_ref()
++                        .map_or(0, |(header, _)| header.row_count()),
++                )
++            })
++            .max(1);
++        let end = self.move_rows(cells, start.0, start.1, height.saturating_sub(1) as isize);
++        let first = (index, 0);
++        let last = (index, card.row_count().saturating_sub(1));
++        let fits = card.row_count() <= height;
++        if first >= start && (last <= end || (!fits && first <= end)) {
++            // Browsing a visible card pauses follow without moving the viewport.
++            if self.is_following()
++                && let Some(layout) = self.layout(cells, start.0)
++            {
++                self.read_from_row(cells, start.0, start.1, &layout);
++                self.hold_live_reading(cells, layout);
++            }
++            return;
++        }
++        if first < start || !fits {
++            self.cancel_beginning();
++            self.release_live_reading();
++            self.read_from_row(cells, index, 0, &card);
++            self.hold_live_reading(cells, card);
++            // Subsequent key repeats may arrive before paint updates self.area.
++            // Carry this target's header geometry into those events as well.
++            let header = super::prompt_header::layout(cells, index, viewport.width, self.detailed)
++                .filter(|(header, _)| usize::from(viewport.height) >= header.row_count() + 3);
++            self.scroll_projection = Some(super::prompt_header::ScrollProjection {
++                position: self.position,
++                viewport,
++                header: header.map(|(layout, key)| (Arc::new(layout), key)),
++            });
+         } else {
 -            usize::from(layout.separated)
 -        };
 -        let visible = self.visible.iter().any(|visible| {
 -            visible.row == row && visible.activity_ids.iter().any(|id| ids.contains(id))
 -        });
-+        if ids.is_empty() {
-+            return false;
-+        }
-         self.disclosure.focused = Some((self.entry_key(cells, index), ids));
+-        self.disclosure.focused = Some((self.entry_key(cells, index), ids));
 -        if !visible {
 -            self.jump_to_entry(cells, index);
 -            if let Position::Reading(anchor) = &mut self.position {
@@ -16002,11 +16504,12 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 -                anchor.row_bias = layout.row_for_offset(anchor.offset) as isize - row as isize;
 -            }
 -        }
-+        self.align_codux_card_bottom(cells, index);
-         true
-     }
- 
-+    /// Keyboard card navigation keeps the selected card's bottom above the composer.
+-        true
++            self.align_codux_card_bottom(cells, index);
++        }
++    }
++
++    /// Reveal a card below the viewport with its bottom just above the composer.
 +    /// Mouse focus and search retain their own viewport behavior.
 +    fn align_codux_card_bottom(&mut self, cells: &[Arc<dyn HistoryCell>], index: usize) {
 +        let header_height = self.prompt_header_target.map_or(0, |(area, _)| area.height);
@@ -16046,8 +16549,8 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 +                header: header.map(|(layout, key)| (Arc::new(layout), key)),
 +            });
 +        }
-+    }
-+
+     }
+ 
      fn toggle_activity(&mut self, cells: &[Arc<dyn HistoryCell>], index: usize) {
 +        if self
 +            .current_layout(cells, index)
@@ -16058,7 +16561,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
          let ids = self.activity_ids(cells, index);
          if ids.is_empty() {
              return;
-@@ -422,15 +836,13 @@
+@@ -422,15 +907,13 @@
          }
          // Source offsets only survive an unchanged cell. Regrouped/retired live entries resolve
          // through their member IDs and anchor at their header, never a stale positional index.
@@ -16078,7 +16581,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
                  Some(Anchor {
                      key: cells.get(top).map_or(EntryKey::Live, EntryKey::cell),
                      index: top,
-@@ -444,58 +856,65 @@
+@@ -444,58 +927,65 @@
                  offset: 0,
                  row_bias: 0,
              });
@@ -18108,7 +18611,7 @@ diff --git a/codex-rs/tui/src/transcript_view/mycodx_tests.rs b/codex-rs/tui/src
 new file mode 100644
 --- /dev/null
 +++ b/codex-rs/tui/src/transcript_view/mycodx_tests.rs
-@@ -0,0 +1,3132 @@
+@@ -0,0 +1,3197 @@
 +use super::*;
 +use crate::history_cell::PlainHistoryCell;
 +use crate::mycodx_ui::{Background, Section, Settings};
@@ -19036,7 +19539,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn mycodx_active_background_follows_focus_inside_each_card_without_a_rule() {
++fn mycodx_active_background_and_outline_stay_inside_the_selected_card() {
 +    crate::mycodx_ui::with_settings(Settings::comparison(), || {
 +        let mut settings = crate::mycodx_ui::current();
 +        let sections = [
@@ -19083,7 +19586,18 @@ new file mode 100644
 +                for x in area.left()..area.right() {
 +                    let a = &resting[(x, y)];
 +                    let b = &focused[(x, y)];
-+                    assert_eq!(a.symbol(), b.symbol());
++                    if a.symbol() != b.symbol() {
++                        // Only source-free padding may turn into an active outline.
++                        assert!(matches!(a.symbol(), " " | "▄" | "▀"));
++                        assert!(matches!(b.symbol(), "┌" | "┐" | "└" | "┘" | "─" | "│"));
++                        let visible = &view.visible[usize::from(y - area.y)];
++                        assert_eq!(visible.index, index);
++                        assert!(visible.layout.mycodx_background_at_state(
++                            visible.row,
++                            x - area.x,
++                            true,
++                        ));
++                    }
 +                    assert!(!b.modifier.contains(ratatui::style::Modifier::UNDERLINED));
 +                    if a.bg != b.bg {
 +                        changed += 1;
@@ -21066,7 +21580,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn codux_keyboard_card_navigation_aligns_bottom_with_pinned_prompt() {
++fn codux_keyboard_card_navigation_reveals_nearest_edge_with_pinned_prompt() {
 +    crate::mycodx_ui::with_settings(Settings::default(), || {
 +        let cells = vec![
 +            user("First question"),
@@ -21084,10 +21598,16 @@ new file mode 100644
 +            for index in [5, 4, 3, 2, 3, 4, 5] {
 +                assert!(view.focus_activity(&cells, index));
 +                crate::transcript_view::tests::render(&mut view, &cells, width, height);
-+                let last = view.visible.last().expect("selected card remains visible");
-+                assert_eq!(last.index, index);
-+                assert_eq!(last.row + 1, last.layout.row_count());
-+                assert_eq!(view.visible.len(), usize::from(view.area.height));
++                let rows: Vec<_> = view
++                    .visible
++                    .iter()
++                    .filter(|row| row.index == index)
++                    .collect();
++                assert!(!rows.is_empty(), "selected card remains visible");
++                assert_eq!(rows[0].row, 0, "show the start, including long answers");
++                if rows[0].layout.row_count() <= usize::from(view.area.height) {
++                    assert_eq!(rows.last().unwrap().row + 1, rows[0].layout.row_count());
++                }
 +                assert_eq!(view.codux_focused_index(&cells), Some(index));
 +                let position = view.position;
 +                crate::transcript_view::tests::render(&mut view, &cells, width, height);
@@ -21102,6 +21622,54 @@ new file mode 100644
 +            assert_eq!(view.codux_focused_index(&cells), Some(0));
 +            assert!(view.visible.iter().any(|row| row.index == 0));
 +        }
++    });
++}
++
++#[test]
++fn codux_card_navigation_keeps_visible_cards_and_batches_key_repeats() {
++    crate::mycodx_ui::with_settings(Settings::default(), || {
++        let cells: Vec<_> = (0..15)
++            .flat_map(|i| {
++                [
++                    user(&format!("Question {i}")),
++                    answer(&format!("Answer {i}")),
++                ]
++            })
++            .collect();
++        let mut view = TranscriptView::default();
++        crate::transcript_view::tests::render(&mut view, &cells, 80, 30);
++        let target = view.visible[view.visible.len() - 5].index;
++        assert!(view.focus_activity(&cells, target));
++        crate::transcript_view::tests::render(&mut view, &cells, 80, 30);
++        let position = view.position;
++        assert!(view.focus_activity(&cells, target));
++        assert_eq!(
++            view.position, position,
++            "selecting a visible card must not scroll"
++        );
++        let mut painted = TranscriptView::default();
++        let mut batched = TranscriptView::default();
++        for v in [&mut painted, &mut batched] {
++            crate::transcript_view::tests::render(v, &cells, 80, 18);
++            v.handle_disclosure_key(KeyCode::F(4).into(), &cells);
++        }
++        for code in [
++            KeyCode::Up,
++            KeyCode::Up,
++            KeyCode::Up,
++            KeyCode::Down,
++            KeyCode::Down,
++        ] {
++            painted.handle_disclosure_key(KeyEvent::new(code, KeyModifiers::CONTROL), &cells);
++            crate::transcript_view::tests::render(&mut painted, &cells, 80, 18);
++            batched.handle_disclosure_key(KeyEvent::new(code, KeyModifiers::CONTROL), &cells);
++        }
++        crate::transcript_view::tests::render(&mut batched, &cells, 80, 18);
++        assert_eq!(
++            batched.codux_focused_index(&cells),
++            painted.codux_focused_index(&cells)
++        );
++        assert_eq!(batched.position, painted.position);
 +    });
 +}
 +
@@ -22741,9 +23309,9 @@ diff --git a/codex-rs/tui/src/transcript_view/snapshots/codex_tui__transcript_vi
 -        "Activity summary                ",
 -        "    + Show details              ",
 -        "                                ",
-+        "▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  ",
-+        " [+] 1 action                   ",
-+        "▀▀▀▀▀▀▀▀▀▀▀▀▀▀                  ",
++        "┌────────────┐                  ",
++        "│[+] 1 action│                  ",
++        "└────────────┘                  ",
      ],
      styles: [
 -        x: 0, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: UNDERLINED,
@@ -22751,13 +23319,13 @@ diff --git a/codex-rs/tui/src/transcript_view/snapshots/codex_tui__transcript_vi
 -        x: 4, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
 -        x: 18, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
 -        x: 0, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
-+        x: 0, y: 0, fg: Rgb(73, 73, 73), bg: Reset, underline: Reset, modifier: NONE,
++        x: 0, y: 0, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 14, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
-+        x: 0, y: 1, fg: Rgb(73, 73, 73), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
++        x: 0, y: 1, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 1, y: 1, fg: Rgb(240, 240, 240), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
-+        x: 13, y: 1, fg: Rgb(73, 73, 73), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
++        x: 13, y: 1, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 14, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
-+        x: 0, y: 2, fg: Rgb(73, 73, 73), bg: Reset, underline: Reset, modifier: NONE,
++        x: 0, y: 2, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 14, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
      ]
  }
@@ -22774,9 +23342,9 @@ diff --git a/codex-rs/tui/src/transcript_view/snapshots/codex_tui__transcript_vi
 -        "Activity summary                ",
 -        "Hidden details                  ",
 -        "    − Hide details              ",
-+        " [-] 1 action                   ",
-+        " Activity summary               ",
-+        " Hidden details                 ",
++        "│[-] 1 action    │              ",
++        "│Activity summary│              ",
++        "│Hidden details  │              ",
      ],
      styles: [
 -        x: 0, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: UNDERLINED,
@@ -22784,17 +23352,17 @@ diff --git a/codex-rs/tui/src/transcript_view/snapshots/codex_tui__transcript_vi
 -        x: 0, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
 -        x: 4, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
 -        x: 18, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
-+        x: 0, y: 0, fg: Rgb(73, 73, 73), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
++        x: 0, y: 0, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 1, y: 0, fg: Rgb(240, 240, 240), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
-+        x: 17, y: 0, fg: Rgb(73, 73, 73), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
++        x: 17, y: 0, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 18, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
-+        x: 0, y: 1, fg: Rgb(73, 73, 73), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
++        x: 0, y: 1, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 1, y: 1, fg: Rgb(240, 240, 240), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
-+        x: 17, y: 1, fg: Rgb(73, 73, 73), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
++        x: 17, y: 1, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 18, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
-+        x: 0, y: 2, fg: Rgb(73, 73, 73), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
++        x: 0, y: 2, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 1, y: 2, fg: Rgb(240, 240, 240), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
-+        x: 17, y: 2, fg: Rgb(73, 73, 73), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
++        x: 17, y: 2, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 18, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
      ]
  }
@@ -23000,7 +23568,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
                  line: HyperlinkLine::from(line),
                  source: offset..offset,
                  line_end: None,
-@@ -670,26 +722,72 @@
+@@ -670,26 +722,80 @@
          self.disclosure_control.as_ref().map(|control| control.row)
      }
  
@@ -23081,13 +23649,21 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
 +                HyperlinkParagraph::new(std::slice::from_ref(&row.line), row.line.line.style)
 +                    .render(row_area, buf);
 +            }
++            if active {
++                self.render_common_focus_row(
++                    area,
++                    buf,
++                    start_row + usize::from(screen_row),
++                    screen_row,
++                );
++            }
 +        }
 +    }
 +
      pub(super) fn position_at(&self, row: usize, column: u16) -> usize {
          let Some(row) = self.rows.get(row) else {
              return self.text.len();
-@@ -757,6 +855,15 @@
+@@ -757,6 +863,15 @@
      pub(super) fn row_for_offset(&self, offset: usize) -> usize {
          if self.visible_image().is_some() && offset >= self.text.len() {
              return self.row_count().saturating_sub(1);
@@ -23103,7 +23679,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
          }
          let before_control = if let Some(control_row) = self.disclosure_row() {
              let after_control = &self.rows[control_row + 1..];
-@@ -802,6 +909,9 @@
+@@ -802,6 +917,9 @@
          start_row: usize,
      ) {
          for (screen_row, row) in self.visible_rows(area, start_row) {
@@ -23113,7 +23689,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
              let mut column = row.first_column;
              for (offset, grapheme) in
                  self.text[row.source.clone()].grapheme_indices(/*is_extended*/ true)
-@@ -809,9 +919,7 @@
+@@ -809,9 +927,7 @@
                  let start = row.source.start + offset;
                  let width = row.tabs.grapheme_width(offset, grapheme);
                  if start < range.end && start + grapheme.len() > range.start {
@@ -23124,7 +23700,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
                          buf[(area.x + selected_column as u16, area.y + screen_row)]
                              .set_style(Style::default().add_modifier(Modifier::REVERSED));
                      }
-@@ -908,6 +1016,12 @@
+@@ -908,6 +1024,12 @@
          stops
      }
  
@@ -23137,7 +23713,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
      /// Resolve an OSC-8 destination or a document target when the workspace enables previews.
      #[cfg(test)]
      pub(super) fn reader_link_at(
-@@ -962,7 +1076,7 @@
+@@ -962,7 +1084,7 @@
                  row.line_end = Some(text.len());
              }
          }
@@ -23146,7 +23722,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
              image: None,
              image_left_aligned: false,
              logical,
-@@ -973,7 +1087,10 @@
+@@ -973,7 +1095,10 @@
              disclosure: false,
              leading_blank_hidden: false,
              disclosure_control: None,
@@ -23158,7 +23734,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
      }
  }
  
-@@ -1054,10 +1171,13 @@
+@@ -1054,10 +1179,13 @@
              };
              let range = text_start + source.start..text_start + source.end;
              TextRow {
@@ -23592,7 +24168,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text_mycodx.rs b/codex-rs/tui/src/
 new file mode 100644
 --- /dev/null
 +++ b/codex-rs/tui/src/transcript_view/text_mycodx.rs
-@@ -0,0 +1,618 @@
+@@ -0,0 +1,715 @@
 +//! Shared geometry for all three card kinds. All decoration has empty source ranges.
 +use super::*;
 +use crate::mycodx_ui::style::{Paint, color};
@@ -23893,6 +24469,54 @@ new file mode 100644
 +    pub(super) fn common_heading(&self) -> bool {
 +        self.common_card.as_ref().is_some_and(|c| c.heading)
 +    }
++    /// Source-free outline: choosing a card changes paint only, never layout.
++    /// At zero padding, omit that edge rather than overwriting text or links.
++    pub(super) fn render_common_focus_row(
++        &self,
++        area: Rect,
++        buf: &mut Buffer,
++        index: usize,
++        y: u16,
++    ) {
++        let Some(card) = &self.common_card else {
++            return;
++        };
++        if !card.rows.contains(&index) || card.width < 2 || card.left >= area.width {
++            return;
++        }
++        let width = card.width.min(area.width - card.left);
++        let left = area.x + card.left;
++        let right = left + width - 1;
++        let y = area.y + y;
++        let top = card.top_rows > 0 && index == card.rows.start;
++        let bottom = card.bottom_rows > 0 && index + 1 == card.rows.end;
++        let sides = card.style.inset(card.width) > 0;
++        let body = card.style.colors_for(true).body();
++        let style = body
++            .fg(crate::style::accent_color_on(body.bg))
++            .add_modifier(ratatui::style::Modifier::BOLD);
++        if top || bottom {
++            for x in left..=right {
++                if let Some(cell) = buf.cell_mut((x, y)) {
++                    let symbol = if sides && x == left {
++                        if top { "┌" } else { "└" }
++                    } else if sides && x == right {
++                        if top { "┐" } else { "┘" }
++                    } else {
++                        "─"
++                    };
++                    cell.set_symbol(symbol).set_style(style);
++                }
++            }
++        } else if sides {
++            for x in [left, right] {
++                if let Some(cell) = buf.cell_mut((x, y)) {
++                    cell.set_symbol("│").set_style(style);
++                }
++            }
++        }
++    }
++
 +    pub(super) fn render_common_row(
 +        &self,
 +        area: Rect,
@@ -24049,6 +24673,55 @@ new file mode 100644
 +                assert!(!matches!(cell.symbol(), "▄" | "▀"));
 +            }
 +        });
++    }
++
++    #[test]
++    fn codux_focus_outline_preserves_text_links_geometry_and_clipped_rows() {
++        let source = "https://example.com/\u{d55c}\u{ad6d}\u{c5b4}";
++        for align in [Align::Left, Align::Right] {
++            for padding in [0, 1, 3] {
++                let mut style = CardStyle::preview(2);
++                style.align = align;
++                style.title_visible = false;
++                style.padding_x = padding;
++                style.padding_y = padding;
++                let lines = crate::terminal_hyperlinks::annotate_web_urls(vec![Line::from(source)]);
++                let layout = TextLayout::new(lines, style.message_content_width(80))
++                    .with_message_card(80, style, true, true, true);
++                let area = Rect::new(0, 0, 80, layout.row_count() as u16);
++                let mut active = Buffer::empty(area);
++                layout.render_active(area, &mut active, 0, true);
++                let text = layout.text().to_owned();
++                assert_eq!(text, source);
++                let row = layout.row_for_offset(0);
++                let col = layout.column_for_offset(0);
++                assert_eq!(layout.link_at(row, col).as_deref(), Some(source));
++                assert_eq!(
++                    crate::terminal_hyperlinks::strip_osc8(active[(col, row as u16)].symbol()),
++                    "h"
++                );
++                let card = layout.common_card.as_ref().unwrap();
++                if padding > 0 {
++                    assert_eq!(active[(card.left, card.rows.start as u16)].symbol(), "┌");
++                    assert_eq!(
++                        active[(card.left + card.width - 1, (card.rows.end - 1) as u16)].symbol(),
++                        "┘"
++                    );
++                }
++                for start in 0..layout.row_count() {
++                    let clip = Rect::new(0, 0, 80, 1);
++                    let mut one = Buffer::empty(clip);
++                    layout.render_active(clip, &mut one, start, true);
++                    for x in 0..80 {
++                        assert_eq!(one[(x, 0)], active[(x, start as u16)]);
++                    }
++                }
++                let mut resting = Buffer::empty(area);
++                layout.render(area, &mut resting, 0);
++                assert!(!resting.content.iter().any(|cell| cell.symbol() == "┌"));
++                assert_eq!(layout.text(), text);
++            }
++        }
 +    }
 +
 +    #[test]

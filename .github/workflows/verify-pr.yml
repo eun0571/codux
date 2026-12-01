@@ -1,9 +1,9 @@
 name: Checks - Pull request
-run-name: "PR #${{ github.event.pull_request.number }} check (not published) | Codux 0.1.16 | Codex 0.172.0 | patch 67"
+run-name: "PR #${{ github.event.pull_request.number }} check (not published) | Codux 0.1.17 | Codex 0.172.0 | patch 68"
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read

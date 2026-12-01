@@ -41,7 +41,8 @@ h1,h2,p{margin-top:0}
 .card-wrap.right{align-items:flex-end}
 .card-title{font:11px var(--mono);color:var(--muted);margin-bottom:5px;overflow-wrap:anywhere;max-width:100%}
 .card{position:relative;border:0;border-radius:0;display:flex;align-items:flex-start;gap:1ch;min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap;outline-offset:3px}
-.card:focus-visible{outline:1px solid var(--muted)}
+.card:focus-visible{outline:0}
+.card.active-card{outline:2px solid var(--fg);outline-offset:-1px}
 .card-content{flex:1;min-width:0}
 .card.collapsed .card-content{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .fold-state{flex:0 0 1ch;user-select:none;pointer-events:none}
