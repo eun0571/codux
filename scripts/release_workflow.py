@@ -46,6 +46,33 @@ def artifact(repository, run_id, name):
     return next((item for item in records if item["name"] == name and not item["expired"]), None)
 
 
+def verified_pr_candidate(repository, source_sha, root=ROOT):
+    """Reuse only a successful same-repository PR with the identical merged tree."""
+    tree = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], cwd=root, text=True).strip()
+    pulls = api(f"repos/{repository}/commits/{source_sha}/pulls?per_page=100")
+    for pull in pulls:
+        if (not pull.get("merged_at") or pull["base"]["ref"] != os.environ["DEFAULT_BRANCH"]
+                or pull["base"]["repo"]["full_name"] != repository
+                or not pull["head"].get("repo") or pull["head"]["repo"]["full_name"] != repository):
+            continue
+        head = pull["head"]["sha"]
+        commit = api(f"repos/{repository}/git/commits/{head}")
+        if commit["tree"]["sha"] != tree:
+            continue
+        runs = api(f"repos/{repository}/actions/workflows/verify-pr.yml/runs?head_sha={head}"
+                   "&event=pull_request&status=success&per_page=30")["workflow_runs"]
+        for run in runs:
+            if (run["status"] != "completed" or run["conclusion"] != "success"
+                    or run["path"] != ".github/workflows/verify-pr.yml" or run["event"] != "pull_request"
+                    or run["head_sha"] != head or run["head_repository"]["full_name"] != repository
+                    or not any(p["number"] == pull["number"] and p["head"]["sha"] == head
+                               for p in run.get("pull_requests", []))):
+                continue
+            if artifact(repository, run["id"], "npm-release-candidate"):
+                return str(run["id"]), head
+    return "", ""
+
+
 def select(root=ROOT):
     release = json.loads((root / "release.json").read_bytes())
     lock = json.loads((root / "upstream.lock.json").read_bytes())
@@ -75,6 +102,7 @@ def select(root=ROOT):
             raise ValueError("Release version must not decrease")
         changed = current > previous
     receipt_run = ""
+    candidate_run = ""
     previous_run = resume or repackage
     if previous_run:
         if not previous_run.isdecimal() or int(previous_run) <= 0:
@@ -107,13 +135,19 @@ def select(root=ROOT):
     elif int(os.environ.get("GITHUB_RUN_ATTEMPT", "1")) > 1:
         if artifact(repository, os.environ["GITHUB_RUN_ID"], "npm-publication-state"):
             receipt_run = os.environ["GITHUB_RUN_ID"]
+    if changed and not previous_run:
+        candidate_run, candidate_sha = verified_pr_candidate(repository, source_sha, root)
+        if candidate_run:
+            binary_source_sha = candidate_sha
     result = {"publish": changed, **identity(root, release, lock),
-              "artifact_run": resume or os.environ["GITHUB_RUN_ID"], "receipt_run": receipt_run,
+              "artifact_run": resume or candidate_run or os.environ["GITHUB_RUN_ID"], "receipt_run": receipt_run,
               "source_sha": source_sha, "resume": bool(resume), "repackage": bool(repackage),
-              "repackage_run": repackage, "binary_source_sha": binary_source_sha}
+              "repackage_run": repackage, "binary_source_sha": binary_source_sha,
+              "reuse_candidate": bool(candidate_run)}
     output(result)
     action = ('Repackage verified binaries; reject accepted or published uploads.' if repackage else
               'Resume verified archives; no rebuild.' if resume else
+              'Reuse successful PR archives with the identical source tree; no rebuild.' if candidate_run else
               'Build and verify before publishing.' if changed else 'Version unchanged; no build or publication.')
     summary(f"## {'npm repackage' if repackage else 'npm recheck' if resume else 'npm release'} | {result['label']}\n\n"
             f"{action}\n\nSource commit: `{source_sha}`. Archive run: `{result['artifact_run']}`.\n\n"

@@ -89,7 +89,9 @@ jobs:
         if: matrix.platform == 'windows'
         run: git config --global core.longpaths true
       - name: Verify source and patch checksums before restoring build cache
-        run: python scripts/audit_public.py
+        run: |
+          python scripts/audit_public.py
+          python scripts/test_release_build.py
       - name: Install pinned Rust
         shell: bash
         run: |
@@ -168,6 +170,10 @@ jobs:
             raise SystemExit("No verified native packages")
           subprocess.run([sys.executable, "scripts/package_npm.py", "--assemble", *natives], check=True)
           PY
+      - name: Record exact source and archive provenance
+        run: |
+          version=$(python -c 'import json; print(json.load(open("release.json"))["version"])')
+          python scripts/candidate_provenance.py record --artifacts "dist/npm/$version"
       - uses: actions/upload-artifact@v4
         with:
           name: npm-release-candidate

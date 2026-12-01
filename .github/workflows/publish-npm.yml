@@ -44,9 +44,11 @@ jobs:
       repackage: ${{ steps.release.outputs.repackage }}
       repackage_run: ${{ steps.release.outputs.repackage_run }}
       binary_source_sha: ${{ steps.release.outputs.binary_source_sha }}
+      reuse_candidate: ${{ steps.release.outputs.reuse_candidate }}
     permissions:
       contents: read
       actions: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -70,7 +72,7 @@ jobs:
   build:
     name: Windows build | ${{ needs.select.outputs.label || 'release not selected' }}
     needs: select
-    if: needs.select.outputs.publish == 'true' && needs.select.outputs.resume != 'true' && needs.select.outputs.repackage != 'true'
+    if: needs.select.outputs.publish == 'true' && needs.select.outputs.resume != 'true' && needs.select.outputs.repackage != 'true' && needs.select.outputs.reuse_candidate != 'true'
     uses: ./.github/workflows/native-build.yml
     with:
       platform: windows
@@ -126,7 +128,7 @@ jobs:
   publish:
     name: ${{ needs.select.outputs.resume == 'true' && 'npm recheck' || 'npm publish' }} | ${{ needs.select.outputs.label || 'release not selected' }}
     needs: [select, build, repackage]
-    if: ${{ !cancelled() && needs.select.outputs.publish == 'true' && (needs.build.result == 'success' || needs.repackage.result == 'success' || needs.select.outputs.resume == 'true') }}
+    if: ${{ !cancelled() && needs.select.outputs.publish == 'true' && (needs.build.result == 'success' || needs.repackage.result == 'success' || needs.select.outputs.resume == 'true' || needs.select.outputs.reuse_candidate == 'true') }}
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     environment: npm
@@ -153,6 +155,12 @@ jobs:
           path: .build/npm-publish
           run-id: ${{ needs.select.outputs.artifact_run }}
           github-token: ${{ github.token }}
+      - name: Verify reused PR source tree and exact archive bytes
+        if: needs.select.outputs.reuse_candidate == 'true'
+        env:
+          CANDIDATE_SOURCE: ${{ needs.select.outputs.binary_source_sha }}
+          CANDIDATE_RUN: ${{ needs.select.outputs.artifact_run }}
+        run: python scripts/candidate_provenance.py verify --artifacts .build/npm-publish --source "$CANDIDATE_SOURCE" --run "$CANDIDATE_RUN"
       - name: Find the previous upload receipt (including job retries)
         id: receipt
         uses: actions/github-script@v7
@@ -182,7 +190,7 @@ jobs:
           run-id: ${{ steps.receipt.outputs.run }}
           github-token: ${{ github.token }}
       - name: Retain the same verified archives for another recheck
-        if: needs.select.outputs.resume == 'true'
+        if: needs.select.outputs.resume == 'true' || needs.select.outputs.reuse_candidate == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: npm-release-candidate

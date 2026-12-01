@@ -3,7 +3,7 @@ run-name: "PR #${{ github.event.pull_request.number }} check (not published) | C
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read

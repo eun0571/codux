@@ -15,6 +15,7 @@ SOURCE_FILES = [
     "renderers/mermaid-text/package.json", "renderers/mermaid-text/package-lock.json", "renderers/mermaid-text/worker.mjs",
     "npm/cli.mjs", "npm/update.mjs", "scripts/package_npm.py", "scripts/setup_runtime.py",
     "scripts/npm_smoke.py", "scripts/repackage_npm.py", "scripts/ci_build.py", ".github/workflows/native-build.yml",
+    "scripts/native_package.py", "scripts/candidate_provenance.py", "scripts/test_release_build.py",
     "scripts/prepare_upstream.py", "scripts/track_upstream.py", "scripts/publish_npm.py", "scripts/release_workflow.py", "scripts/workflow_labels.py",
     ".github/workflows/track-upstream.yml", ".github/workflows/verify-pr.yml", ".github/workflows/publish-npm.yml",
     ".github/workflows/cleanup-branches.yml",
