@@ -152,6 +152,10 @@ class CandidateSelection(unittest.TestCase):
     def test_uses_successful_merged_pr(self):
         self.assertEqual(self.select(), ("123", "head"))
 
+    def test_merged_run_with_cleared_pull_list_can_be_promoted(self):
+        self.run["pull_requests"] = []
+        self.assertEqual(self.select(), ("123", "head"))
+
     def test_different_tree_builds_fresh(self):
         self.tree = "different"
         self.assertEqual(self.select(), ("", ""))
@@ -176,8 +180,7 @@ class CandidateSelection(unittest.TestCase):
         original = copy.deepcopy(self.run)
         for key, value in (("status", "in_progress"), ("conclusion", "failure"), ("head_sha", "old"),
                            ("path", ".github/workflows/other.yml"), ("event", "workflow_dispatch"),
-                           ("head_repository", {"full_name": "fork/repo"}), ("pull_requests", []),
-                           ("pull_requests", [{"number": 6, "head": {"sha": "head"}}])):
+                           ("head_repository", {"full_name": "fork/repo"})):
             with self.subTest(key=key):
                 self.run = {**copy.deepcopy(original), key: value}
                 self.assertEqual(self.select(), ("", ""))

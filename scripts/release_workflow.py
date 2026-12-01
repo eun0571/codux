@@ -64,10 +64,10 @@ def verified_pr_candidate(repository, source_sha, root=ROOT):
         for run in runs:
             if (run["status"] != "completed" or run["conclusion"] != "success"
                     or run["path"] != ".github/workflows/verify-pr.yml" or run["event"] != "pull_request"
-                    or run["head_sha"] != head or run["head_repository"]["full_name"] != repository
-                    or not any(p["number"] == pull["number"] and p["head"]["sha"] == head
-                               for p in run.get("pull_requests", []))):
+                    or run["head_sha"] != head or run["head_repository"]["full_name"] != repository):
                 continue
+            # GitHub clears a run's pull_requests list after merge. The merged PR
+            # above already binds its head to this exact successful run and tree.
             if artifact(repository, run["id"], "npm-release-candidate"):
                 return str(run["id"]), head
     return "", ""
