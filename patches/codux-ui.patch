@@ -3643,12 +3643,6 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bot
  expression: terminal.backend()
  ---
  "                                                            "
-@@ -10,4 +9,4 @@
- "                                                            "
- "                                                            "
- "                                                            "
--"  tab to queue message                   100% context left  "
-+"  tab to queue message                    100% context left "
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__activity_shortcut_help_follows_runtime_binding.snap b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__activity_shortcut_help_follows_runtime_binding.snap
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__activity_shortcut_help_follows_runtime_binding.snap
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__activity_shortcut_help_follows_runtime_binding.snap
@@ -18617,7 +18611,7 @@ diff --git a/codex-rs/tui/src/transcript_view/mycodx_tests.rs b/codex-rs/tui/src
 new file mode 100644
 --- /dev/null
 +++ b/codex-rs/tui/src/transcript_view/mycodx_tests.rs
-@@ -0,0 +1,3186 @@
+@@ -0,0 +1,3197 @@
 +use super::*;
 +use crate::history_cell::PlainHistoryCell;
 +use crate::mycodx_ui::{Background, Section, Settings};
@@ -19545,7 +19539,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn mycodx_active_background_follows_focus_inside_each_card_without_a_rule() {
++fn mycodx_active_background_and_outline_stay_inside_the_selected_card() {
 +    crate::mycodx_ui::with_settings(Settings::comparison(), || {
 +        let mut settings = crate::mycodx_ui::current();
 +        let sections = [
@@ -19592,7 +19586,18 @@ new file mode 100644
 +                for x in area.left()..area.right() {
 +                    let a = &resting[(x, y)];
 +                    let b = &focused[(x, y)];
-+                    assert_eq!(a.symbol(), b.symbol());
++                    if a.symbol() != b.symbol() {
++                        // Only source-free padding may turn into an active outline.
++                        assert!(matches!(a.symbol(), " " | "▄" | "▀"));
++                        assert!(matches!(b.symbol(), "┌" | "┐" | "└" | "┘" | "─" | "│"));
++                        let visible = &view.visible[usize::from(y - area.y)];
++                        assert_eq!(visible.index, index);
++                        assert!(visible.layout.mycodx_background_at_state(
++                            visible.row,
++                            x - area.x,
++                            true,
++                        ));
++                    }
 +                    assert!(!b.modifier.contains(ratatui::style::Modifier::UNDERLINED));
 +                    if a.bg != b.bg {
 +                        changed += 1;
@@ -23304,9 +23309,9 @@ diff --git a/codex-rs/tui/src/transcript_view/snapshots/codex_tui__transcript_vi
 -        "Activity summary                ",
 -        "    + Show details              ",
 -        "                                ",
-+        "▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  ",
-+        " [+] 1 action                   ",
-+        "▀▀▀▀▀▀▀▀▀▀▀▀▀▀                  ",
++        "┌────────────┐                  ",
++        "│[+] 1 action│                  ",
++        "└────────────┘                  ",
      ],
      styles: [
 -        x: 0, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: UNDERLINED,
@@ -23314,13 +23319,13 @@ diff --git a/codex-rs/tui/src/transcript_view/snapshots/codex_tui__transcript_vi
 -        x: 4, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
 -        x: 18, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
 -        x: 0, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
-+        x: 0, y: 0, fg: Rgb(73, 73, 73), bg: Reset, underline: Reset, modifier: NONE,
++        x: 0, y: 0, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 14, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
-+        x: 0, y: 1, fg: Rgb(73, 73, 73), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
++        x: 0, y: 1, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 1, y: 1, fg: Rgb(240, 240, 240), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
-+        x: 13, y: 1, fg: Rgb(73, 73, 73), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
++        x: 13, y: 1, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 14, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
-+        x: 0, y: 2, fg: Rgb(73, 73, 73), bg: Reset, underline: Reset, modifier: NONE,
++        x: 0, y: 2, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 14, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
      ]
  }
@@ -23337,9 +23342,9 @@ diff --git a/codex-rs/tui/src/transcript_view/snapshots/codex_tui__transcript_vi
 -        "Activity summary                ",
 -        "Hidden details                  ",
 -        "    − Hide details              ",
-+        " [-] 1 action                   ",
-+        " Activity summary               ",
-+        " Hidden details                 ",
++        "│[-] 1 action    │              ",
++        "│Activity summary│              ",
++        "│Hidden details  │              ",
      ],
      styles: [
 -        x: 0, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: UNDERLINED,
@@ -23347,17 +23352,17 @@ diff --git a/codex-rs/tui/src/transcript_view/snapshots/codex_tui__transcript_vi
 -        x: 0, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
 -        x: 4, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
 -        x: 18, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
-+        x: 0, y: 0, fg: Rgb(73, 73, 73), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
++        x: 0, y: 0, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 1, y: 0, fg: Rgb(240, 240, 240), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
-+        x: 17, y: 0, fg: Rgb(73, 73, 73), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
++        x: 17, y: 0, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 18, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
-+        x: 0, y: 1, fg: Rgb(73, 73, 73), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
++        x: 0, y: 1, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 1, y: 1, fg: Rgb(240, 240, 240), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
-+        x: 17, y: 1, fg: Rgb(73, 73, 73), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
++        x: 17, y: 1, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 18, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
-+        x: 0, y: 2, fg: Rgb(73, 73, 73), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
++        x: 0, y: 2, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 1, y: 2, fg: Rgb(240, 240, 240), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
-+        x: 17, y: 2, fg: Rgb(73, 73, 73), bg: Rgb(73, 73, 73), underline: Reset, modifier: NONE,
++        x: 17, y: 2, fg: Rgb(135, 188, 249), bg: Rgb(73, 73, 73), underline: Reset, modifier: BOLD,
 +        x: 18, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
      ]
  }
