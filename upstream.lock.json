@@ -8,7 +8,7 @@
   "package_version": "0.177.4-codux.69",
   "windows_sql_newlines": "crlf",
   "patch": "patches/codux-ui.patch",
-  "patch_sha256": "96ce49076913666a9567f88ca3f880475348aa54123bbfca82654f5e2c39d8ed",
+  "patch_sha256": "88f8eca4502c3d57e3e39bd99facb3d7ecb75771a92a9353db46ffc8de73bfa1",
   "source_sha256": {
     "codex-rs/Cargo.lock": "0cc3dc3dd8dd7a0941d6b8412ce6f915186345ee171011d92cc0a035a43ae6ab",
     "codex-rs/app-server-daemon/src/manual_update.rs": "9935430df6333dd8ef4649d411b5a103063bebbf454abe7322a4feec29111f35",
@@ -254,7 +254,7 @@
     "codex-rs/tui/src/snapshots/codex_tui__status_indicator_widget__tests__hook_status_reflows_without_background_activity.snap": "26adf99d3b3ff349fc4fb1b06720202e2a4480ed11ff258465b267bda9c0dc0f",
     "codex-rs/tui/src/snapshots/codex_tui__status_indicator_widget__tests__renders_with_working_header.snap": "f8d446e071c6421ededadcf42bb24ae37ce7b5334764086678b8a293fb903225",
     "codex-rs/tui/src/snapshots/codex_tui__status_indicator_widget__tests__renders_wrapped.snap": "af65f7f5d1d0a27c740e4c7e9cc25be4e7ac4fcf9b6f1df061005cc43ee34f1f",
-    "codex-rs/tui/src/status_indicator_widget.rs": "0093463dcaa0c281de17a2719f9f133cc1222362e2307f24f4c3535f53fdad25",
+    "codex-rs/tui/src/status_indicator_widget.rs": "207e7c58a5de45db92d55807959cfaa6e304350d3358a34ec7e06bade5024686",
     "codex-rs/tui/src/status_indicator_widget/effects_tests.rs": "81c6da6f811a2e3bba5c85ad5bfbec9d39681a93c28c8f543ae489a4cbc7705f",
     "codex-rs/tui/src/status_indicator_widget/snapshots/codex_tui__status_indicator_widget__effects_tests__shimmer_and_progress_are_independent_and_obey_master_switch.snap": "e3cf75dba224023fcff78fcc4600b4e60427bde2a745247855f86210698435c2",
     "codex-rs/tui/src/streaming/controller.rs": "bbcbfb5b8ec12f2ccdfadc0ba446593be84d25ce5531710c9d15bf8e682f8ae7",

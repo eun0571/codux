@@ -13659,7 +13659,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
 +                false,
 +                Default::default(),
 +            );
-+            row.update_header("Working 日本語");
++            row.update_header("Working 日本語".to_owned());
 +            row.set_interrupt_binding(Some(key_hint::plain(KeyCode::F(12)).into()));
 +            row.update_details(
 +                Some("details".into()),
@@ -13775,7 +13775,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
 +                        Default::default(),
 +                    );
 +                    row.set_interrupt_binding(Some(key_hint::plain(KeyCode::F(12)).into()));
-+                    row.update_header("Working 日本語");
++                    row.update_header("Working 日本語".to_owned());
 +                    row.update_details(
 +                        Some("details".into()),
 +                        StatusDetailsCapitalization::Preserve,
@@ -14077,7 +14077,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
 +            let hook = "checking 日本語 ｶﾞﾊﾟ policy and remaining checks";
 +            let details =
 +                "first detail\nsecond detail\nthird detail\nfourth detail\nfifth detail \u{b05d}";
-+            row.update_header(header);
++            row.update_header(header.to_owned());
 +            row.update_inline_message(Some(inline.into()));
 +            row.update_hook_status_message(Some(hook.into()));
 +            row.update_details(
@@ -14148,7 +14148,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
 +        let header = "Working on a long status heading that needs several rows";
 +        let details = "first detail\nsecond detail\nthird detail\nfourth detail\nfifth detail";
 +        pane.update_status(
-+            header,
++            header.to_owned(),
 +            Some(details.into()),
 +            StatusDetailsCapitalization::Preserve,
 +            1,
