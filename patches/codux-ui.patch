@@ -1889,7 +1889,7 @@ diff --git a/codex-rs/tui/src/app/codux_navigation.rs b/codex-rs/tui/src/app/cod
 new file mode 100644
 --- /dev/null
 +++ b/codex-rs/tui/src/app/codux_navigation.rs
-@@ -0,0 +1,639 @@
+@@ -0,0 +1,662 @@
 +//! Codux keeps transcript navigation in the card view. Prompt edits are explicit rewinds.
 +use super::*;
 +use crate::bottom_pane::{SelectionItem, SelectionViewParams};
@@ -2121,9 +2121,32 @@ new file mode 100644
 +                    .codux_focused_index(&app.transcript_cells),
 +                focused
 +            );
++            // Explicitly moving to the composer still exits card browsing.
++            app.focus_workspace_composer(&mut tui);
++            assert!(!app.transcript_view.is_activity_focused());
 +        }
 +
++        // Closing agents from an ordinary composer must not activate card browsing.
++        app.handle_event(&mut tui, &mut app_server, AppEvent::OpenAgentsOverview)
++            .await?;
++        assert!(app.agents_overview_has_focus());
++        app.handle_tui_event(
++            &mut tui,
++            &mut app_server,
++            TuiEvent::Key(KeyCode::Esc.into()),
++        )
++        .await?;
++        assert!(!app.agents_overview_has_focus());
++        assert!(!app.transcript_view.is_activity_focused());
++
 +        // Delegate through the composer, so a nonempty draft still owns cursor movement.
++        app.handle_tui_event(
++            &mut tui,
++            &mut app_server,
++            TuiEvent::Key(KeyCode::F(4).into()),
++        )
++        .await?;
++        assert!(app.transcript_view.is_activity_focused());
 +        while events.try_recv().is_ok() {}
 +        app.chat_widget.apply_external_edit("ab".into());
 +        app.handle_tui_event(
@@ -2529,6 +2552,26 @@ new file mode 100644
 +        Ok(())
 +    }
 +}
+diff --git a/codex-rs/tui/src/app/conversation_workspace.rs b/codex-rs/tui/src/app/conversation_workspace.rs
+--- a/codex-rs/tui/src/app/conversation_workspace.rs
++++ b/codex-rs/tui/src/app/conversation_workspace.rs
+@@ -277,7 +277,15 @@
+             }
+             if view.is_complete() {
+                 self.agents_overview.workspace.focus = None;
+-                self.focus_workspace_composer(tui);
++                if self.keymap.list.action_for(key) == Some(crate::keymap::ListAction::Cancel)
++                    && self.transcript_view.is_activity_focused()
++                {
++                    // Dismissing agents returns to the selected Codux card. Explicit
++                    // composer focus and thread activation still clear browsing normally.
++                    self.cancel_pending_key_chord();
++                } else {
++                    self.focus_workspace_composer(tui);
++                }
+                 self.conversation_frame = Default::default();
+             }
+         }
 diff --git a/codex-rs/tui/src/app/event_dispatch.rs b/codex-rs/tui/src/app/event_dispatch.rs
 --- a/codex-rs/tui/src/app/event_dispatch.rs
 +++ b/codex-rs/tui/src/app/event_dispatch.rs
@@ -4000,10 +4043,46 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bot
    MODEL · ~/project · Context 20% used
 -  tab to queue message                                Plan mode
 +  tab to queue message            Plan mode · Codux 0.0.0(test)
+diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_80x24.snap b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_80x24.snap
+--- a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_80x24.snap
++++ b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_80x24.snap
+@@ -13,24 +13,24 @@
+   Keyboard shortcuts  Modifiers: None · F1: Change · Tab: List
+   ┌──────────────────────────────────────────────────────────────────────┐
+   │ Esc     F1 F2 F3 F4   F5 F6 F7 F8  F9 F10 F11 F12   PrtSc ScrLk Pau  │
+-  │  │ Find text ──┘  └── Inspect activity                               │
+-  │  └── Edit last message (esc esc)                                     │
++  │    Find text ──┘  └── Browse cards                                   │
+   ├──────────────────────────────────────────────────────────────────────┤
+   │ `  1  2  3  4  5  6  7  8  9  0  -  =    Bksp       Ins  Home  PgU   │
+   │                                            Transcript page up ──┘    │
+   │  Tab  Q  W  E  R  T  Y  U  I  O  P  [  ]    \       Del   End  PgD   │
+-  │   └── Send message                       Transcript page down ──┘    │
++  │   └── Send message / Next card type      Transcript page down ──┘    │
+   │  Caps  A  S  D  F  G  H  J  K  L  ;  '   Enter                       │
+-  │                                                                      │
++  │                                            └── Fold selected card    │
+   │  Shift  Z  X  C  V  B  N  M  ,  .  /    Shift              ↑         │
+-  │                                    └── Commands                      │
++  │                                    └── Commands            │         │
++  │                                                Scroll up ──┘         │
+   │ Ctrl Super Alt    Space    Alt  Super Menu Ctrl      ←     ↓    →    │
++  │                                              Scroll down ──┘         │
+   └──────────────────────────────────────────────────────────────────────┘
+   /keymap customize
+-
++────────────────────────────────────────────────────────────────────────────────
+ › Ask Codex
+ 
+-
+-
++────────────────────────────────────────────────────────────────────────────────
+   MODEL · ~/project · Context 20% used
+   ? / esc close
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_narrow.snap b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_narrow.snap
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_narrow.snap
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_narrow.snap
-@@ -13,26 +13,30 @@
+@@ -13,34 +13,38 @@
    Keyboard shortcuts
  
    Compose
@@ -4045,6 +4124,16 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bot
    pgup / pgdn   Scroll
    ⌃space        Start selection
    ⌃home / ⌃end  Top / latest
+   ⇧⌥, / ⇧⌥.     Top / latest
+ 
+   /keymap customize
+-
++────────────────────────────────────────
+ › Ask Codex
+-
++────────────────────────────────────────
+   MODEL · ~/project · Context 20% used
+   ? / esc close
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_wide.snap b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_wide.snap
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_wide.snap
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_wide.snap
@@ -4226,6 +4315,15 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/status_surface_tests.rs 
      );
  }
  
+@@ -932,7 +945,7 @@
+     for (width, height, extra_prompt_rows, snapshot) in [
+         (130, None, 0, Some("shortcut_help_above_wide")),
+         (40, None, 0, Some("shortcut_help_above_narrow")),
+-        (80, Some(24), 2, Some("shortcut_help_above_80x24")),
++        (80, Some(24), 1, Some("shortcut_help_above_80x24")),
+         (80, Some(12), 0, None),
+     ] {
+         if height == Some(24) {
 @@ -1070,7 +1083,10 @@
              /*footer*/ None,
              /*height*/ Some(8),
@@ -4741,34 +4839,41 @@ diff --git a/codex-rs/tui/src/bottom_pane/shortcut_overlay_tests.rs b/codex-rs/t
      props.key_hints.external_editor = Some(ShortcutHint::Chord {
          prefix: key_hint::ctrl(KeyCode::Char('x')),
          completion: key_hint::ctrl(KeyCode::Char('e')),
-@@ -215,19 +213,21 @@
+@@ -215,20 +213,23 @@
          snapshot(name, /*width*/ 80, /*height*/ None, &props);
      }
      props.mode = FooterMode::ShortcutOverlay(ShortcutView::Keyboard(ModifierLayers::default()));
-+    // Codux adds browsing/card bindings, so the compact diagram has more rows.
-+    let compact_height = super::guide_lines(&props, /*width*/ 91, usize::MAX).len();
++    // Callout lengths can make the roomy diagram shorter than the compact one.
++    let compact = super::guide_lines(&props, /*width*/ 91, usize::MAX);
++    let roomy = super::guide_lines(&props, /*width*/ 92, usize::MAX);
++    assert_ne!(compact, roomy);
      for width in [91, 92] {
 -        let rendered = super::guide_lines(&props, width, /*height*/ 18);
-+        let rendered = super::guide_lines(&props, width, compact_height);
++        let natural = if width == 91 { &compact } else { &roomy };
++        let rendered = super::guide_lines(&props, width, natural.len());
          let text = ratatui::text::Text::from(rendered.clone()).to_string();
 -        assert!(rendered.len() <= 18);
-+        assert!(rendered.len() <= compact_height);
++        assert_eq!(&rendered, natural);
          assert!(text.contains("Esc") && text.contains("F1: Change"));
      }
-     assert_eq!(
+-    assert_eq!(
 -        super::guide_lines(&props, /*width*/ 92, /*height*/ 18),
 -        super::guide_lines(&props, /*width*/ 91, /*height*/ 18),
-+        super::guide_lines(&props, /*width*/ 92, compact_height),
-+        super::guide_lines(&props, /*width*/ 91, compact_height),
-     );
-     assert_ne!(
-         super::guide_lines(&props, /*width*/ 92, /*height*/ usize::MAX),
+-    );
+-    assert_ne!(
+-        super::guide_lines(&props, /*width*/ 92, /*height*/ usize::MAX),
 -        super::guide_lines(&props, /*width*/ 92, /*height*/ 18),
-+        super::guide_lines(&props, /*width*/ 92, compact_height),
-     );
+-    );
++    let short_height = compact.len().min(roomy.len()) - 1;
++    for width in [91, 92] {
++        let fallback =
++            ratatui::text::Text::from(super::guide_lines(&props, width, short_height)).to_string();
++        assert!(fallback.contains("Keyboard unavailable") && fallback.contains("Paste image"));
++    }
      for (width, height) in [(68, usize::MAX), (80, 12)] {
          let fallback =
-@@ -266,14 +266,18 @@
+             ratatui::text::Text::from(super::guide_lines(&props, width, height)).to_string();
+@@ -266,14 +267,18 @@
      let mut props = props();
      props.mode = FooterMode::ShortcutOverlay(ShortcutView::Keyboard(ModifierLayers::default()));
      for colors in [
@@ -4795,7 +4900,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/shortcut_overlay_tests.rs b/codex-rs/t
          None,
      ] {
          crate::terminal_palette::with_test_default_colors(colors, || {
-@@ -288,7 +292,7 @@
+@@ -288,7 +293,7 @@
              let bound = rendered
                  .iter()
                  .flat_map(|line| &line.spans)
@@ -4804,7 +4909,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/shortcut_overlay_tests.rs b/codex-rs/t
                  .unwrap()
                  .style;
              if colors.is_some() {
-@@ -319,10 +323,11 @@
+@@ -319,10 +324,11 @@
          &props,
      );
  
@@ -4819,7 +4924,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/shortcut_overlay_tests.rs b/codex-rs/t
      );
  
      // Switching back keeps off-diagram bindings discoverable with their actions.
-@@ -335,7 +340,7 @@
+@@ -335,7 +341,7 @@
      );
      assert!(
          list.lines()
@@ -5015,6 +5120,28 @@ diff --git a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shor
 +"  │                                              Scroll down ──┘         │      "
  "  └──────────────────────────────────────────────────────────────────────┘      "
  "  /keymap customize                                                             "
+diff --git a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_ctrl.snap b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_ctrl.snap
+--- a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_ctrl.snap
++++ b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_ctrl.snap
+@@ -9,13 +9,14 @@
+ "  │ `  1  2  3  4  5  6  7  8  9  0  -  =    Bksp       Ins  Home  PgU   │      "
+ "  │                                        Top of transcript ──┘         │      "
+ "  │  Tab  Q  W  E  R  T  Y  U  I  O  P  [  ]    \       Del   End  PgD   │      "
+-"  │                │  └── Open transcript                      │         │      "
+-"  │                └── Search history   Latest in transcript ──┘         │      "
++"  │             │  └── Search history   Latest in transcript ──┘         │      "
++"  │             └── Rewind selected question                             │      "
+ "  │  Caps  A  S  D  F  G  H  J  K  L  ;  '   Enter                       │      "
+ "  │  External editor ──┘     └── New line                                │      "
+ "  │  Shift  Z  X  C  V  B  N  M  ,  .  /    Shift              ↑         │      "
+-"  │   Interrupt ──┘  └── Paste image                                     │      "
++"  │   Interrupt ──┘  └── Paste image  Previous matching card ──┘         │      "
+ "  │ Ctrl Super Alt    Space    Alt  Super Menu Ctrl      ←     ↓    →    │      "
+-"  │                     └── Start selection                              │      "
++"  │                     └── Start selection                    │         │      "
++"  │                                       Next matching card ──┘         │      "
+ "  └──────────────────────────────────────────────────────────────────────┘      "
+ "  /keymap customize                                                             "
 diff --git a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_off_diagram_keys.snap b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_off_diagram_keys.snap
 --- a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_off_diagram_keys.snap
 +++ b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_off_diagram_keys.snap
@@ -5067,6 +5194,54 @@ diff --git a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shor
 +"  │                                       Next matching card ──┘         │      "
  "  └──────────────────────────────────────────────────────────────────────┘      "
  "  /keymap customize                                                             "
+diff --git a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_roomy.snap b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_roomy.snap
+--- a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_roomy.snap
++++ b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_roomy.snap
+@@ -5,19 +5,18 @@
+ "  Keyboard shortcuts  Modifiers: None · F1: Change · Tab: List                                  "
+ "  ┌──────────────────────────────────────────────────────────────────────────────────────────┐  "
+ "  │  Esc  F1  F2  F3  F4   F5   F6   F7   F8   F9   F10   F11   F12    PrtSc   ScrLk   Pau   │  "
+-"  │   │            │   │                   └── Voice                                         │  "
+-"  │   │            │   └── Inspect activity                                                  │  "
+-"  │   │            └── Find text                                                             │  "
+-"  │   └── Edit last message (esc esc)                                                        │  "
++"  │    Find text ──┘   └── Browse cards    └── Voice                                         │  "
+ "  ├──────────────────────────────────────────────────────────────────────────────────────────┤  "
+ "  │  `   1   2   3   4   5   6   7   8   9   0   -   =   Bksp             Ins   Home   PgU   │  "
+ "  │                                                                Transcript page up ──┘    │  "
+ "  │  Tab   Q   W   E   R   T   Y   U   I   O   P   [   ]   \              Del   End   PgD    │  "
+-"  │   └── Queue message                                         Transcript page down ──┘     │  "
++"  │   └── Queue message / Next card type                        Transcript page down ──┘     │  "
+ "  │  Caps   A   S   D   F   G   H   J   K   L   ;   '   Enter                                │  "
++"  │                                                       └── Fold selected card             │  "
+ "  │  Shift   Z   X   C   V   B   N   M   ,   .   /   Shift                       ↑           │  "
+-"  │                                              └── Commands                                │  "
++"  │                                              └── Commands        Scroll up ──┘           │  "
+ "  │  Ctrl   Super   Alt     Space     Alt   Super   Menu   Ctrl            ←     ↓     →     │  "
+-"  │                                                Agents (empty prompt) ──┘                 │  "
++"  │                                                Agents (empty prompt) ──┘     │           │  "
++"  │                                                                Scroll down ──┘           │  "
+ "  └──────────────────────────────────────────────────────────────────────────────────────────┘  "
+ "  /keymap customize                                                                             "
+diff --git a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_shift.snap b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_shift.snap
+--- a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_shift.snap
++++ b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_shift.snap
+@@ -5,13 +5,13 @@
+ "  Keyboard shortcuts  Modifiers: Shift · F1: Change · Tab: List                 "
+ "  ┌──────────────────────────────────────────────────────────────────────┐      "
+ "  │ Esc     F1 F2 F3 F4   F5 F6 F7 F8  F9 F10 F11 F12   PrtSc ScrLk Pau  │      "
+-"  │                                                                      │      "
++"  │                   └── Choose visible cards                           │      "
+ "  ├──────────────────────────────────────────────────────────────────────┤      "
+ "  │ ~  !  @  #  $  %  ^  &  *  (  )  _  +    Bksp       Ins  Home  PgU   │      "
+ "  │    │  └── Mention files                                              │      "
+ "  │    └── Shell command                                                 │      "
+ "  │  Tab  Q  W  E  R  T  Y  U  I  O  P  {  }    |       Del   End  PgD   │      "
+-"  │   └── Change mode                                                    │      "
++"  │   └── Change mode / Previous card type                               │      "
+ "  │  Caps  A  S  D  F  G  H  J  K  L  :  "   Enter                       │      "
+ "  │                                                                      │      "
+ "  │  Shift  Z  X  C  V  B  N  M  <  >  ?    Shift              ↑         │      "
 diff --git a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_overlay_customized_wsl.snap b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_overlay_customized_wsl.snap
 --- a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_overlay_customized_wsl.snap
 +++ b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_overlay_customized_wsl.snap
