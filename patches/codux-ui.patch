@@ -1889,7 +1889,7 @@ diff --git a/codex-rs/tui/src/app/codux_navigation.rs b/codex-rs/tui/src/app/cod
 new file mode 100644
 --- /dev/null
 +++ b/codex-rs/tui/src/app/codux_navigation.rs
-@@ -0,0 +1,636 @@
+@@ -0,0 +1,637 @@
 +//! Codux keeps transcript navigation in the card view. Prompt edits are explicit rewinds.
 +use super::*;
 +use crate::bottom_pane::{SelectionItem, SelectionViewParams};
@@ -2299,6 +2299,7 @@ new file mode 100644
 +        let thread_id = app.chat_widget.thread_id().unwrap().to_string();
 +        let mut turn = codex_app_server_protocol::Turn {
 +            id: "navigation-turn".into(),
++            client_turn_id: None,
 +            root_turn_id: None,
 +            items_view: codex_app_server_protocol::TurnItemsView::Full,
 +            items: Vec::new(),
@@ -2839,7 +2840,7 @@ diff --git a/codex-rs/tui/src/app/owned_transcript.rs b/codex-rs/tui/src/app/own
 diff --git a/codex-rs/tui/src/app/owned_transcript_input_tests.rs b/codex-rs/tui/src/app/owned_transcript_input_tests.rs
 --- a/codex-rs/tui/src/app/owned_transcript_input_tests.rs
 +++ b/codex-rs/tui/src/app/owned_transcript_input_tests.rs
-@@ -20,6 +20,197 @@
+@@ -20,6 +20,198 @@
  use crossterm::event::MouseEvent;
  use crossterm::event::MouseEventKind;
  use pretty_assertions::assert_eq;
@@ -2854,6 +2855,7 @@ diff --git a/codex-rs/tui/src/app/owned_transcript_input_tests.rs b/codex-rs/tui
 +            thread_id: thread_id.to_string(),
 +            turn: Turn {
 +                id: "scrolling-turn".into(),
++                client_turn_id: None,
 +                root_turn_id: None,
 +                items_view: TurnItemsView::Full,
 +                items: vec![],
@@ -8185,7 +8187,7 @@ diff --git a/codex-rs/tui/src/history_cell/messages.rs b/codex-rs/tui/src/histor
 +        };
 +        let mut lines =
 +            plain_hyperlink_lines(self.image_labels_not_in_message().map(Line::from).collect());
-+        if let UserMessagePresentation::AsyncReplies { replies, cwd } = &self.presentation {
++        if let UserMessageKind::AsyncReplies { replies, cwd } = &self.presentation.kind {
 +            lines.extend(super::async_replies::render_card(
 +                replies,
 +                cwd,
@@ -8202,8 +8204,8 @@ diff --git a/codex-rs/tui/src/history_cell/messages.rs b/codex-rs/tui/src/histor
 +        for source in lines.iter_mut().filter_map(|line| line.source.as_mut()) {
 +            source.right_reserve = 0;
 +            source.copy_as_prose |= matches!(
-+                self.presentation,
-+                UserMessagePresentation::Typed | UserMessagePresentation::Spoken
++                self.presentation.kind,
++                UserMessageKind::Typed | UserMessageKind::Spoken
 +            );
 +        }
 +        lines
@@ -13306,7 +13308,7 @@ new file mode 100644
 diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/status_indicator_widget.rs
 --- a/codex-rs/tui/src/status_indicator_widget.rs
 +++ b/codex-rs/tui/src/status_indicator_widget.rs
-@@ -1,31 +1,30 @@
+@@ -1,14 +1,16 @@
  //! A live task status row rendered above the composer while the agent is busy.
  //!
 -//! The row renders a separately owned clock, the optional interrupt hint, and short inline
@@ -13328,9 +13330,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
  use crossterm::event::KeyCode;
  use ratatui::buffer::Buffer;
  use ratatui::layout::Rect;
- use ratatui::style::Stylize;
- use ratatui::text::Line;
--use ratatui::text::Span;
+@@ -18,14 +20,12 @@
  use ratatui::text::Text;
  use ratatui::widgets::Paragraph;
  use ratatui::widgets::Widget;
@@ -13346,7 +13346,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
  use crate::motion::MotionMode;
  use crate::motion::ReducedMotionIndicator;
  use crate::motion::activity_indicator;
-@@ -63,7 +62,7 @@
+@@ -63,7 +63,7 @@
      Preserve,
  }
  
@@ -13355,7 +13355,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
  #[derive(Clone, Debug)]
  pub(crate) struct StatusIndicatorWidget {
      /// Animated header text (defaults to "Working").
-@@ -72,7 +71,6 @@
+@@ -72,7 +72,6 @@
      prepared_at: Option<Instant>,
      sample: Option<HeaderSample>,
      details: Option<String>,
@@ -13363,7 +13363,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
      /// Optional suffix rendered after the elapsed/interrupt segment.
      inline_message: Option<String>,
      /// Hook activity may move below the status row when it cannot fit in full.
-@@ -116,11 +114,10 @@
+@@ -116,11 +115,10 @@
              prepared_at: None,
              sample: None,
              details: None,
@@ -13376,7 +13376,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
              app_event_tx,
              frame_requester,
              animations_enabled,
-@@ -199,14 +196,14 @@
+@@ -199,14 +197,14 @@
          }
      }
  
@@ -13394,7 +13394,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
          self.details = details
              .filter(|details| !details.is_empty())
              .map(|details| {
-@@ -220,9 +217,8 @@
+@@ -220,9 +218,8 @@
  
      /// Update the inline suffix text shown after the elapsed/interrupt hint.
      ///
@@ -13406,7 +13406,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
      pub(crate) fn update_inline_message(&mut self, message: Option<String>) {
          self.inline_message = message
              .map(|message| message.trim().to_string())
-@@ -250,40 +246,38 @@
+@@ -250,40 +247,38 @@
          self.interrupt_binding = binding;
      }
  
@@ -13472,7 +13472,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
  }
  
  pub(crate) struct StatusIndicator<'a> {
-@@ -292,15 +286,56 @@
+@@ -292,15 +287,56 @@
      timer: &'a StatusTimer,
  }
  
@@ -13529,7 +13529,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
          let row = self.row;
          let now = row.prepared_at.unwrap_or_else(Instant::now);
          let elapsed_duration = self.timer.display_elapsed_at(now);
-@@ -346,18 +381,22 @@
+@@ -346,18 +382,22 @@
              {
                  header.spans.extend([" · ".dim(), message.clone().dim()]);
              } else {
@@ -13562,7 +13562,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
          lines.extend(row.wrapped_details_lines(width));
          lines
      }
-@@ -365,10 +404,16 @@
+@@ -365,10 +405,16 @@
  
  impl Renderable for StatusIndicator<'_> {
      fn desired_height(&self, width: u16) -> u16 {
@@ -13580,7 +13580,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
          if area.is_empty() {
              return;
          }
-@@ -383,13 +428,62 @@
+@@ -383,13 +429,62 @@
          if let Some(delay) = delay {
              self.row.frame_requester.schedule_frame_in(delay);
          }
@@ -13644,7 +13644,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
      use crate::app_event::AppEvent;
      use crate::app_event_sender::AppEventSender;
      use ratatui::Terminal;
-@@ -397,6 +491,189 @@
+@@ -397,6 +492,189 @@
      use tokio::sync::mpsc::unbounded_channel;
  
      use pretty_assertions::assert_eq;
@@ -13659,7 +13659,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
 +                false,
 +                Default::default(),
 +            );
-+            row.update_header("Working 日本語".into());
++            row.update_header("Working 日本語");
 +            row.set_interrupt_binding(Some(key_hint::plain(KeyCode::F(12)).into()));
 +            row.update_details(
 +                Some("details".into()),
@@ -13775,7 +13775,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
 +                        Default::default(),
 +                    );
 +                    row.set_interrupt_binding(Some(key_hint::plain(KeyCode::F(12)).into()));
-+                    row.update_header("Working 日本語".into());
++                    row.update_header("Working 日本語");
 +                    row.update_details(
 +                        Some("details".into()),
 +                        StatusDetailsCapitalization::Preserve,
@@ -13834,7 +13834,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
  
      #[test]
      fn changed_summary_restarts_shimmer_but_repeated_summary_keeps_phase() {
-@@ -478,27 +755,49 @@
+@@ -478,27 +756,49 @@
          // Render into a fixed-size test terminal and snapshot the backend.
          let mut terminal = Terminal::new(TestBackend::new(80, 2)).expect("terminal");
          terminal
@@ -13892,7 +13892,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
              .expect("draw");
          insta::assert_snapshot!(terminal.backend());
      }
-@@ -528,7 +827,14 @@
+@@ -528,7 +828,14 @@
          // short of fitting the whole phrase (27 cols), forcing exactly one wrap without ellipsis.
          let mut terminal = Terminal::new(TestBackend::new(30, 3)).expect("terminal");
          terminal
@@ -13908,7 +13908,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
              .expect("draw");
          insta::assert_snapshot!(terminal.backend());
      }
-@@ -548,14 +854,21 @@
+@@ -548,14 +855,21 @@
  
          let mut terminal = Terminal::new(TestBackend::new(80, 1)).expect("terminal");
          terminal
@@ -13932,7 +13932,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
      }
  
      #[test]
-@@ -574,7 +887,14 @@
+@@ -574,7 +888,14 @@
  
          let mut terminal = Terminal::new(TestBackend::new(80, 1)).expect("terminal");
          terminal
@@ -13948,7 +13948,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
              .expect("draw");
          insta::assert_snapshot!(terminal.backend());
      }
-@@ -605,7 +925,7 @@
+@@ -605,7 +926,7 @@
              ),
          ] {
              w.update_inline_message(background.map(str::to_string));
@@ -13957,7 +13957,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
              if let Some(background) = background {
                  expected.push_str(&format!(" · {background}"));
              }
-@@ -613,12 +933,28 @@
+@@ -613,12 +934,28 @@
              let fit_width = display_width(&expected) as u16;
              let mut frames = Vec::new();
              for width in [fit_width, fit_width - 1, 24, fit_width] {
@@ -13989,7 +13989,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
                      .expect("draw");
                  frames.push(format!("{width} columns:\n{}", terminal.backend()));
              }
-@@ -627,7 +963,7 @@
+@@ -627,7 +964,7 @@
      }
  
      #[test]
@@ -13998,7 +13998,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
          let (tx_raw, _rx) = unbounded_channel::<AppEvent>();
          let tx = AppEventSender::new(tx_raw);
          let mut w = StatusIndicatorWidget::new(
-@@ -643,32 +979,13 @@
+@@ -643,32 +980,13 @@
          );
  
          let lines = w.wrapped_details_lines(/*width*/ 6);
@@ -14038,7 +14038,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
          let (tx_raw, _rx) = unbounded_channel::<AppEvent>();
          let tx = AppEventSender::new(tx_raw);
          let mut w = StatusIndicatorWidget::new(
-@@ -689,14 +1006,129 @@
+@@ -689,14 +1007,129 @@
          );
  
          let lines = w.wrapped_details_lines(/*width*/ 24);
@@ -14077,7 +14077,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
 +            let hook = "checking 日本語 ｶﾞﾊﾟ policy and remaining checks";
 +            let details =
 +                "first detail\nsecond detail\nthird detail\nfourth detail\nfifth detail \u{b05d}";
-+            row.update_header(header.into());
++            row.update_header(header);
 +            row.update_inline_message(Some(inline.into()));
 +            row.update_hook_status_message(Some(hook.into()));
 +            row.update_details(
@@ -14148,7 +14148,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
 +        let header = "Working on a long status heading that needs several rows";
 +        let details = "first detail\nsecond detail\nthird detail\nfourth detail\nfifth detail";
 +        pane.update_status(
-+            header.into(),
++            header,
 +            Some(details.into()),
 +            StatusDetailsCapitalization::Preserve,
 +            1,
@@ -14176,6 +14176,53 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
      }
  }
  
+diff --git a/codex-rs/tui/src/status_indicator_widget/effects_tests.rs b/codex-rs/tui/src/status_indicator_widget/effects_tests.rs
+--- a/codex-rs/tui/src/status_indicator_widget/effects_tests.rs
++++ b/codex-rs/tui/src/status_indicator_widget/effects_tests.rs
+@@ -2,8 +2,8 @@
+ 
+ use super::*;
+ use crate::app_event::AppEvent;
++use crate::terminal_capabilities::terminal_probe::DefaultColors;
+ use crate::terminal_palette::with_test_default_colors;
+-use crate::terminal_probe::DefaultColors;
+ 
+ impl StatusIndicatorWidget {
+     pub(crate) fn render_heading_at(&mut self, now: Instant) -> String {
+@@ -60,13 +60,14 @@
+             let width = 30;
+             let frames = [(99, 1), (100, 2), (1000, 2)].map(|(ms, expected_height)| {
+                 row.prepare_frame(start + Duration::from_millis(ms));
+-                let height = row.with_timer(&timer).desired_height(width);
++                // Inspect text effects separately from Codux's card padding.
++                let height = row.with_timer(&timer).0.desired_height(width);
+                 pretty_assertions::assert_eq!(height, expected_height, "at {ms} ms");
+                 let mut terminal =
+                     ratatui::Terminal::new(ratatui::backend::TestBackend::new(width, height))
+                         .unwrap();
+                 terminal
+-                    .draw(|f| row.with_timer(&timer).render(f.area(), f.buffer_mut()))
++                    .draw(|f| row.with_timer(&timer).0.render(f.area(), f.buffer_mut()))
+                     .unwrap();
+                 format!("{ms} ms\n{}", terminal.backend())
+             });
+@@ -102,13 +103,15 @@
+                     },
+                 );
+                 // Pin the label timing and fallback bullet glyph to the first frame.
++                // Keep the upstream text fixture explicit; Codux hides this hint by default.
++                row.set_interrupt_binding(Some(key_hint::plain(KeyCode::Esc).into()));
+                 let start = Instant::now() + Duration::from_secs(/*secs*/ 3600);
+                 row.header_started_at = start;
+                 let timer = StatusTimer {
+                     last_resume_at: start,
+                     ..Default::default()
+                 };
+-                let lines = row.with_timer(&timer).lines(/*width*/ 80);
++                let lines = row.with_timer(&timer).0.lines(/*width*/ 80);
+                 let header = &lines[0];
+                 // Omit the bullet's process-clock-driven styling from the snapshot.
+                 let label_start = if animations && progress { 2 } else { 0 };
 diff --git a/codex-rs/tui/src/status_indicator_widget/snapshots/codex_tui__status_indicator_widget__effects_tests__shimmer_and_progress_are_independent_and_obey_master_switch.snap b/codex-rs/tui/src/status_indicator_widget/snapshots/codex_tui__status_indicator_widget__effects_tests__shimmer_and_progress_are_independent_and_obey_master_switch.snap
 --- a/codex-rs/tui/src/status_indicator_widget/snapshots/codex_tui__status_indicator_widget__effects_tests__shimmer_and_progress_are_independent_and_obey_master_switch.snap
 +++ b/codex-rs/tui/src/status_indicator_widget/snapshots/codex_tui__status_indicator_widget__effects_tests__shimmer_and_progress_are_independent_and_obey_master_switch.snap
@@ -15252,10 +15299,16 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
              visible: Vec::new(),
              selection: None,
              select_mode: None,
-@@ -240,6 +260,18 @@
+@@ -238,8 +258,22 @@
+     }
+ 
      fn begin_frame(&mut self, area: Rect, cells: &[Arc<dyn HistoryCell>]) -> u16 {
-         let previous_viewport_height =
-             self.area.height + u16::from(self.prompt_header_target.is_some());
+-        let previous_viewport_height =
+-            self.area.height + u16::from(self.prompt_header_target.is_some());
++        let previous_viewport_height = self
++            .area
++            .height
++            .saturating_add(self.prompt_header_target.map_or(0, |(area, _)| area.height));
 +        // The owned screen also calls this through render_with_turn_tip_space,
 +        // deferring collapse clamping until the final composer height is known.
 +        // Every paint path must observe settings and completed Mermaid renders.
@@ -15271,7 +15324,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
          self.composer_tip = None;
          self.prompt_header_target = None;
          self.cache.begin_frame(area.height, self.cell_size);
-@@ -345,6 +377,25 @@
+@@ -345,6 +379,25 @@
          };
          let initial_start = render_start(self);
          let initial_position = self.position;
@@ -15297,7 +15350,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
          let mut start = initial_start;
          let mut body = area;
          let header_position = prompt_header::SuppressedHeader {
-@@ -352,28 +403,47 @@
+@@ -352,28 +405,47 @@
              key: self.entry_key(cells, start.0),
              row: start.1,
          };
@@ -15357,7 +15410,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
                  self.prompt_header_target = Some((header_area, key));
              } else {
                  body = area;
-@@ -385,6 +455,7 @@
+@@ -385,6 +457,7 @@
                  self.suppressed_prompt_header = Some(header_position);
              }
          }
@@ -15365,7 +15418,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
          let area = body;
          let (mut index, mut row) = start;
          let mut entry_activity_ids: Option<(usize, Arc<[String]>)> = None;
-@@ -414,11 +485,15 @@
+@@ -414,11 +487,15 @@
                  }
              };
              let row_area = Rect::new(area.x, y, area.width, /*height*/ 1);
@@ -15383,7 +15436,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
              if self.highlight == Some(index) && self.selection.is_none() && !self.search.is_active()
              {
                  layout.highlight(0..layout.text().len(), row_area, buf, row);
-@@ -638,6 +713,34 @@
+@@ -638,6 +715,34 @@
          })
      }
  
@@ -15418,7 +15471,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
      pub(crate) fn sync_live_activity_tail(
          &mut self,
          width: u16,
-@@ -650,10 +753,57 @@
+@@ -650,10 +755,57 @@
              .keymap
              .primary_hint(crate::keymap::KeymapContext::Global, "open_transcript");
          let bidi_layout = self.bidi_layout;
@@ -15480,7 +15533,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
      }
  
      pub(crate) fn sync_live_layout(
-@@ -662,6 +812,15 @@
+@@ -662,6 +814,15 @@
          key: Option<ActiveCellTranscriptKey>,
          layout: impl FnOnce(u16) -> Option<TextLayout>,
      ) -> bool {
@@ -15496,7 +15549,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
          let next = key.map(|key| (width, key));
          if key.is_some_and(|key| key.cacheable) && self.live_key == next {
              return false;
-@@ -672,6 +831,16 @@
+@@ -672,6 +833,16 @@
          self.live_separated = None;
          self.live_continuation = key.is_some_and(|key| key.is_stream_continuation);
          let live = layout(width).map(Arc::new);
@@ -15513,7 +15566,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
          if self.live.as_ref().map(|layout| layout.activity_content())
              != live.as_ref().map(|layout| layout.activity_content())
          {
-@@ -683,6 +852,20 @@
+@@ -683,6 +854,20 @@
          let changed = self.live.is_some() || live.is_some();
          self.live = live;
          changed
@@ -15534,7 +15587,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
      }
  
      /// Drop pinned cells and layouts without moving the reading position.
-@@ -700,6 +883,7 @@
+@@ -700,6 +885,7 @@
          self.discard_retained_selection();
          self.cache.clear();
          self.suppressed_prompt_header = None;
@@ -15542,7 +15595,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
          self.live_key = None;
          // Keep search's origin independent of either presentation's saved position.
          if self.detailed != detailed && !self.search.is_active() {
-@@ -761,6 +945,7 @@
+@@ -761,6 +947,7 @@
      pub(crate) fn jump_to_latest(&mut self) {
          self.disclosure.resume_after_approval = None;
          self.dot_focus = None;
@@ -15550,7 +15603,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
          self.cancel_search();
          self.cancel_beginning();
          self.position = Position::Latest;
-@@ -776,6 +961,10 @@
+@@ -776,6 +963,10 @@
              self.cancel_beginning();
          }
          if self.area.is_empty() {
@@ -15561,7 +15614,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
              return;
          }
          let current_cells = cells;
-@@ -844,15 +1033,19 @@
+@@ -844,15 +1035,19 @@
      }
  
      pub(crate) fn jump_to_entry(&mut self, cells: &[Arc<dyn HistoryCell>], index: usize) {
@@ -15582,7 +15635,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
          });
      }
  
-@@ -928,6 +1121,14 @@
+@@ -928,6 +1123,14 @@
      }
  
      fn bottom_start(&mut self, cells: &[Arc<dyn HistoryCell>]) -> (usize, usize) {
@@ -15597,7 +15650,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
          let snapshot = self.snapshot_cells();
          let cells = snapshot.as_deref().unwrap_or(cells);
          let has_live = self.snapshot().map_or(self.live.is_some(), |snapshot| {
-@@ -941,19 +1142,14 @@
+@@ -941,19 +1144,14 @@
              .layout(cells, last)
              .map_or(/*default*/ 0, |l| l.row_count());
          let recap_gap = usize::from(
@@ -20137,7 +20190,7 @@ new file mode 100644
 +        view.disclosure.focused = Some((view.entry_key(&cells, 1), view.activity_ids(&cells, 1)));
 +        view.handle_disclosure_key(KeyCode::Enter.into(), &cells);
 +        cells[1] = Arc::new(
-+            crate::history_cell::new_proposed_plan(source.unwrap(), Path::new("."))
++            crate::history_cell::new_proposed_plan(source.unwrap().source, Path::new("."))
 +                .with_mycodx_id(Some("mycodx-plan:live".into())),
 +        );
 +        assert!(!view.mycodx_expanded(&cells, 1));
@@ -22301,7 +22354,7 @@ diff --git a/codex-rs/tui/src/transcript_view/prompt_header_tests.rs b/codex-rs/
  use pretty_assertions::assert_eq;
  use ratatui::style::Modifier;
  
-@@ -25,108 +19,176 @@
+@@ -25,108 +19,224 @@
  }
  
  #[test]
@@ -22384,6 +22437,54 @@ diff --git a/codex-rs/tui/src/transcript_view/prompt_header_tests.rs b/codex-rs/
 -    for prompt in [
 -        new_user_prompt("keep going".into(), Vec::new(), Vec::new(), Vec::new()),
 -        new_spoken_user_prompt("keep going".into()),
++fn codux_select_cursor_reveal_reserves_full_pinned_question() {
++    for padding in [0, 1, 4] {
++        for title in [false, true] {
++            let settings = Settings::web().change_card(Section::Questions, |card| {
++                card.padding_y = padding;
++                card.title_visible = title;
++                card.title = "Question".into();
++            });
++            mycodx_ui::with_settings(settings, || {
++                let answer = (0..40)
++                    .map(|row| format!("answer line {row:02}"))
++                    .collect::<Vec<_>>()
++                    .join("\n");
++                let cells = vec![user("Question context"), cell(&answer)];
++                let mut view = TranscriptView::default();
++                render(&mut view, &cells, 60, 14);
++                let content = view.layout(&cells, 1).unwrap();
++                view.read_from_row(&cells, 1, 0, &content);
++                render(&mut view, &cells, 60, 14);
++                assert!(view.begin_select_mode(&cells));
++                for row in [25, 5, 30] {
++                    let cursor = Anchor {
++                        key: view.entry_key(&cells, 1),
++                        index: 1,
++                        offset: content.position_at(row, 0),
++                        row_bias: 0,
++                    };
++                    let selection = view.selection.as_mut().unwrap();
++                    selection.start = cursor;
++                    selection.end = cursor;
++                    view.reveal_select_cursor(&cells);
++                    let painted = render(&mut view, &cells, 60, 14);
++                    let header_height = layout(&cells, 1, 60, false).unwrap().0.row_count();
++                    assert_eq!(usize::from(view.area.y), header_height);
++                    assert!(
++                        view.visible
++                            .iter()
++                            .any(|entry| entry.key == cursor.key && entry.row == row),
++                        "cursor row {row} hidden with padding={padding}, title={title}"
++                    );
++                    assert_eq!(render(&mut view, &cells, 60, 14), painted);
++                }
++            });
++        }
++    }
++}
++
++#[test]
 +fn codux_pinned_question_respects_clear_screen_boundary_and_detailed_history() {
 +    use crate::history_cell::{ClearScreenHeader, SessionHeaderHistoryCell};
 +
@@ -22576,7 +22677,7 @@ diff --git a/codex-rs/tui/src/transcript_view/prompt_header_tests.rs b/codex-rs/
  }
  
  #[test]
-@@ -289,7 +351,10 @@
+@@ -289,7 +399,10 @@
          } else {
              8
          };
@@ -23496,6 +23597,60 @@ diff --git a/codex-rs/tui/src/transcript_view/search_tests.rs b/codex-rs/tui/src
      view.handle_search_key(KeyEvent::new(KeyCode::Delete, KeyModifiers::NONE), &[]);
      assert_eq!(view.search.editor.text(), &full[..full.len() - 1]);
  }
+diff --git a/codex-rs/tui/src/transcript_view/select_mode.rs b/codex-rs/tui/src/transcript_view/select_mode.rs
+--- a/codex-rs/tui/src/transcript_view/select_mode.rs
++++ b/codex-rs/tui/src/transcript_view/select_mode.rs
+@@ -475,11 +475,17 @@
+                 .saturating_add_signed(cursor.row_bias.saturating_neg())
+         });
+         let start = self.start(cells);
+-        let height = self.area.height + u16::from(self.prompt_header_target.is_some());
++        let height = self
++            .area
++            .height
++            .saturating_add(self.prompt_header_target.map_or(0, |(area, _)| area.height));
+         let width = self.area.width;
+         let detailed = self.detailed;
+-        let has_header =
+-            |index| height >= 4 && prompt_header::line(cells, index, width, detailed).is_some();
++        let header_height = |index| {
++            prompt_header::layout(cells, index, width, detailed)
++                .filter(|(layout, _)| usize::from(height) >= layout.row_count() + 3)
++                .map_or(0, |(layout, _)| layout.row_count() as u16)
++        };
+         let painted_start = self
+             .visible
+             .first()
+@@ -490,7 +496,7 @@
+             .filter(|_| painted_start)
+             .map(|last| (last.index, last.row))
+             .unwrap_or_else(|| {
+-                let last_row = height.saturating_sub(1 + u16::from(has_header(start.0))) as isize;
++                let last_row = height.saturating_sub(1 + header_height(start.0)) as isize;
+                 self.move_rows(cells, start.0, start.1, last_row)
+             });
+         if (index, row) < start
+@@ -498,15 +504,16 @@
+                 && matches!(self.position, Position::Latest)
+                 && !painted_start
+                 && self.prompt_header_target.is_none()
+-                && has_header(start.0))
++                && header_height(start.0) > 0)
+         {
+             self.position = Position::Reading(Anchor { index, ..cursor });
+         } else if (index, row) > end {
+             let context = height.saturating_sub(1) as isize;
+             let (mut index, mut row) = self.move_rows(cells, index, row, -context);
+-            // A newly pinned prompt consumes one of the rows available to the cursor.
+-            if has_header(index) {
+-                (index, row) = self.move_rows(cells, index, row, /*rows*/ 1);
++            // Reserve the actual card height, including the configured prompt padding.
++            let pinned_rows = header_height(index);
++            if pinned_rows > 0 {
++                (index, row) = self.move_rows(cells, index, row, pinned_rows as isize);
+             }
+             if let Some(layout) = self.layout(cells, index) {
+                 self.read_from_row(cells, index, row, &layout);
 diff --git a/codex-rs/tui/src/transcript_view/snapshot.rs b/codex-rs/tui/src/transcript_view/snapshot.rs
 --- a/codex-rs/tui/src/transcript_view/snapshot.rs
 +++ b/codex-rs/tui/src/transcript_view/snapshot.rs
@@ -23758,7 +23913,22 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
  
  use ratatui::buffer::Buffer;
  use ratatui::layout::Alignment;
-@@ -73,6 +78,7 @@
+@@ -26,14 +31,12 @@
+ use ratatui::style::Modifier;
+ use ratatui::style::Style;
+ use ratatui::style::Stylize;
+-use ratatui::widgets::Paragraph;
+ use ratatui::widgets::Widget;
+ use unicode_segmentation::UnicodeSegmentation;
+ 
+ use crate::line_truncation::line_width;
+ use crate::line_truncation::truncate_line_to_width;
+ use crate::markdown_copy::table::TableLine;
+-use crate::render::line_utils::line_to_borrowed;
+ use crate::terminal_hyperlinks::HyperlinkLine;
+ use crate::terminal_hyperlinks::HyperlinkParagraph;
+ use crate::terminal_hyperlinks::LineWrapPolicy;
+@@ -73,6 +76,7 @@
      pub(super) disclosure: bool,
      leading_blank_hidden: bool,
      disclosure_control: Option<DisclosureControl>,
@@ -23766,7 +23936,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
  }
  
  #[derive(Clone, Copy, PartialEq)]
-@@ -89,11 +95,14 @@
+@@ -89,11 +93,14 @@
  
  struct TextRow {
      visual: Option<Box<bidi::VisualRow>>,
@@ -23781,7 +23951,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
      first_column: usize,
      prefix_columns: usize,
      marker_only: bool,
-@@ -247,17 +256,22 @@
+@@ -247,17 +254,22 @@
      }
  
      fn reflow(&self, width: u16, images: Vec<images::InlineImage>) -> Self {
@@ -23813,7 +23983,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
              layout = layout.with_control(control.label.clone(), control.anchor);
          }
          layout.image = self.image.clone();
-@@ -291,6 +305,47 @@
+@@ -291,6 +303,47 @@
              .is_some_and(|offset| *offset <= range.end)
      }
  
@@ -23861,7 +24031,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
      /// Append a clipped interaction row outside the copied and searched source text.
      pub(super) fn with_disclosure_control(self, label: String) -> Self {
          let source_offset = self.text.len();
-@@ -304,12 +359,6 @@
+@@ -304,12 +357,6 @@
  
      pub(super) fn with_turn_disclosure(self, label: String) -> Self {
          self.with_control(label, DisclosureAnchor::Turn)
@@ -23874,7 +24044,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
      }
  
      fn with_control(mut self, label: String, anchor: DisclosureAnchor) -> Self {
-@@ -397,6 +446,7 @@
+@@ -397,6 +444,7 @@
              if let Some(control) = &mut self.disclosure_control {
                  control.row += 1;
              }
@@ -23882,7 +24052,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
          }
          self
      }
-@@ -412,6 +462,9 @@
+@@ -412,6 +460,9 @@
              index,
              TextRow {
                  visual: None,
@@ -23892,7 +24062,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
                  line: HyperlinkLine::from(line),
                  source: offset..offset,
                  line_end: None,
-@@ -750,6 +803,9 @@
+@@ -750,6 +801,9 @@
                      let edge = if i < before_len { 0 } else { self.text.len() };
                      TextRow {
                          visual: None,
@@ -23902,7 +24072,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
                          line,
                          source: edge..edge,
                          line_end: None,
-@@ -806,33 +862,80 @@
+@@ -806,33 +860,80 @@
          self.disclosure_control.as_ref().map(|control| control.row)
      }
  
@@ -23999,7 +24169,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
      pub(super) fn position_at(&self, row: usize, column: u16) -> usize {
          if let Some(end) = images::label_end_at(self, row, column) {
              return end;
-@@ -992,6 +1095,15 @@
+@@ -992,6 +1093,15 @@
          if self.visible_image().is_some() && offset >= self.text.len() {
              return self.row_count().saturating_sub(1);
          }
@@ -24015,7 +24185,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
          let before_control = if let Some(control_row) = self.disclosure_row() {
              let after_control = &self.rows[control_row + 1..];
              let matching_rows = after_control.partition_point(|row| row.source.start <= offset);
-@@ -1044,10 +1156,13 @@
+@@ -1044,10 +1154,13 @@
          start_row: usize,
      ) {
          for (screen_row, row) in self.visible_rows(area, start_row) {
@@ -24030,7 +24200,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
                          && row.source.start + bytes.start < range.end
                          && row.source.start + bytes.end > range.start
                      {
-@@ -1064,9 +1179,7 @@
+@@ -1064,9 +1177,7 @@
                  let start = row.source.start + offset;
                  let width = row.tabs.grapheme_width(offset, grapheme);
                  if start < range.end && start + grapheme.len() > range.start {
@@ -24041,7 +24211,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
                          buf[(area.x + selected_column as u16, area.y + screen_row)]
                              .set_style(Style::default().add_modifier(Modifier::REVERSED));
                      }
-@@ -1169,6 +1282,12 @@
+@@ -1169,6 +1280,12 @@
          stops
      }
  
@@ -24054,7 +24224,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
      /// Resolve an OSC-8 destination or a document target when the workspace enables previews.
      #[cfg(test)]
      pub(super) fn reader_link_at(
-@@ -1226,7 +1345,7 @@
+@@ -1226,7 +1343,7 @@
                  row.line_end = Some(text.len());
              }
          }
@@ -24063,7 +24233,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
              blocks: Default::default(),
              image: None,
              tool_image: None,
-@@ -1249,7 +1368,10 @@
+@@ -1249,7 +1366,10 @@
              disclosure: false,
              leading_blank_hidden: false,
              disclosure_control: None,
@@ -24075,7 +24245,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
      }
  }
  
-@@ -1339,10 +1461,13 @@
+@@ -1339,10 +1459,13 @@
              });
              TextRow {
                  visual: visual.map(Box::new),
