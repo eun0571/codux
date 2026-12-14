@@ -1,5 +1,5 @@
 name: Checks - Pull request
-run-name: "PR #${{ github.event.pull_request.number }} check (not published) | Codux 0.1.17 | Codex 0.172.0 | patch 68"
+run-name: "PR #${{ github.event.pull_request.number }} check (not published) | Codux 0.1.18 | Codex 0.177.4 | patch 69"
 
 on:
   pull_request:
