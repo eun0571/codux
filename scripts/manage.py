@@ -240,6 +240,8 @@ def fetch(lock: dict) -> None:
 
 
 def run_tui_regressions(options, cwd, env):
+    # A build must never accept snapshot changes or inherit a diagnostic bypass.
+    env = {**env, "INSTA_FORCE_PASS": "0", "INSTA_UPDATE": "no"}
     # Compile once before collecting failures. A compile failure cannot produce
     # meaningful behavioral results and must stop immediately.
     run("cargo", "test", *options, "--lib", "--no-run", cwd=cwd, env=env)
@@ -289,6 +291,7 @@ def run_tui_regressions(options, cwd, env):
         except subprocess.CalledProcessError:
             failed.append(selector)
     if failed:
+        collect_snapshot_diagnostics(options, cwd, env, failed)
         raise RuntimeError("TUI regression groups failed; packaging was not started: " + ", ".join(failed))
 
     # Compare the browser defaults against this exact compiled native renderer.
@@ -305,6 +308,26 @@ def run_tui_regressions(options, cwd, env):
         if catalog.read_bytes().replace(b"\r\n", b"\n") != (ROOT / "playground/palettes.js").read_bytes().replace(b"\r\n", b"\n"):
             raise RuntimeError("Playground catalog differs from the compiled native defaults")
     print("Compiled native defaults match the checked-in playground catalog.")
+
+
+def collect_snapshot_diagnostics(options, cwd, env, failed):
+    # One test can contain several snapshots. Record the later frames too, but
+    # retain the original failure above regardless of this diagnostic run's result.
+    print("Snapshot diagnostics only: original regression failures remain fatal.", flush=True)
+    diagnostic_env = {**env, "INSTA_FORCE_PASS": "1", "INSTA_UPDATE": "new"}
+    for selector in failed:
+        try:
+            run("cargo", "test", *options, "--lib", selector, "--", "--show-output",
+                cwd=cwd, env=diagnostic_env)
+        except subprocess.CalledProcessError:
+            print(f"Additional non-snapshot failures in diagnostic group: {selector}", flush=True)
+    try:
+        for snapshot in (Path(cwd) / "tui" / "src").rglob("*.snap.new"):
+            destination = BUILD / "logs" / "snapshots" / snapshot.relative_to(cwd)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(snapshot, destination)
+    except OSError as error:
+        print(f"Could not copy snapshot diagnostics: {error}", flush=True)
 
 
 def build(lock: dict, profile: str) -> None:

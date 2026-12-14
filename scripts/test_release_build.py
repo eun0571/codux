@@ -4,14 +4,64 @@ import base64
 import json
 import os
 from pathlib import Path
+import subprocess
 from types import SimpleNamespace
 import tempfile
 import unittest
 from unittest.mock import patch
 
 import candidate_provenance as provenance
+import manage
 import native_package
 import release_workflow as workflow
+
+
+class RegressionGate(unittest.TestCase):
+    def test_compile_failure_stops_before_diagnostic_or_packaging(self):
+        failure = subprocess.CalledProcessError(101, ["cargo", "test", "--no-run"])
+        with patch.object(manage, "run", side_effect=failure) as run, \
+                patch.object(manage, "collect_snapshot_diagnostics") as diagnostics:
+            with self.assertRaises(subprocess.CalledProcessError):
+                manage.run_tui_regressions([], Path("source"), {})
+        self.assertEqual(run.call_count, 1)
+        diagnostics.assert_not_called()
+
+    def test_diagnostics_cannot_turn_failed_regressions_into_a_package(self):
+        for diagnostic_failure in [False, True]:
+            with self.subTest(diagnostic_failure=diagnostic_failure), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                source = root / "rust"
+                snapshot = source / "tui/src/snapshots/fixture.snap"
+                snapshot.parent.mkdir(parents=True)
+                snapshot.write_bytes(b"expected snapshot")
+                calls = []
+                normal_failure = "thread_transcript::codux_history::tests"
+                inherited = {"INSTA_FORCE_PASS": "1", "INSTA_UPDATE": "always"}
+
+                def run(*args, **kwargs):
+                    env = kwargs["env"]
+                    calls.append((args, env.copy()))
+                    if env["INSTA_FORCE_PASS"] == "1":
+                        self.assertIn(normal_failure, args)
+                        self.assertEqual(env["INSTA_UPDATE"], "new")
+                        self.assertIn("--show-output", args)
+                        snapshot.with_suffix(".snap.new").write_bytes(b"actual snapshot")
+                        if diagnostic_failure:
+                            raise subprocess.CalledProcessError(101, args)
+                    else:
+                        self.assertEqual(env["INSTA_UPDATE"], "no")
+                        if normal_failure in args:
+                            raise subprocess.CalledProcessError(101, args)
+
+                with patch.object(manage, "BUILD", root / "build"), patch.object(manage, "run", side_effect=run):
+                    with self.assertRaisesRegex(RuntimeError, "packaging was not started"):
+                        manage.run_tui_regressions([], source, inherited)
+                self.assertEqual(snapshot.read_bytes(), b"expected snapshot")
+                self.assertEqual((root / "build/logs/snapshots/tui/src/snapshots/fixture.snap.new").read_bytes(),
+                                 b"actual snapshot")
+                self.assertEqual(inherited, {"INSTA_FORCE_PASS": "1", "INSTA_UPDATE": "always"})
+                self.assertEqual(sum(env["INSTA_FORCE_PASS"] == "1" for _, env in calls), 1)
+                self.assertFalse(any("--ignored" in args for args, _ in calls))
 
 
 class Packages(unittest.TestCase):

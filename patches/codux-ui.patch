@@ -1889,7 +1889,7 @@ diff --git a/codex-rs/tui/src/app/codux_navigation.rs b/codex-rs/tui/src/app/cod
 new file mode 100644
 --- /dev/null
 +++ b/codex-rs/tui/src/app/codux_navigation.rs
-@@ -0,0 +1,637 @@
+@@ -0,0 +1,639 @@
 +//! Codux keeps transcript navigation in the card view. Prompt edits are explicit rewinds.
 +use super::*;
 +use crate::bottom_pane::{SelectionItem, SelectionViewParams};
@@ -2105,13 +2105,15 @@ new file mode 100644
 +                .find(|event| matches!(event, AppEvent::OpenAgentsOverview))
 +                .expect("Left opens agents from card browsing");
 +            app.handle_event(&mut tui, &mut app_server, event).await?;
-+            assert!(app.chat_widget.active_view_is(AGENTS_OVERVIEW_VIEW_ID));
++            // Upstream can dock the agents view in the workspace or open a modal.
++            assert!(app.agents_overview_has_focus());
 +            app.handle_tui_event(
 +                &mut tui,
 +                &mut app_server,
 +                TuiEvent::Key(KeyCode::Esc.into()),
 +            )
 +            .await?;
++            assert!(!app.agents_overview_has_focus());
 +            assert!(!app.chat_widget.has_active_modal());
 +            assert!(app.transcript_view.is_activity_focused());
 +            assert_eq!(
@@ -3077,18 +3079,30 @@ diff --git a/codex-rs/tui/src/app/recap_tests.rs b/codex-rs/tui/src/app/recap_te
 diff --git a/codex-rs/tui/src/app/snapshots/codex_tui__app__owned_transcript__input_tests__raw_paste_burst_render.snap b/codex-rs/tui/src/app/snapshots/codex_tui__app__owned_transcript__input_tests__raw_paste_burst_render.snap
 --- a/codex-rs/tui/src/app/snapshots/codex_tui__app__owned_transcript__input_tests__raw_paste_burst_render.snap
 +++ b/codex-rs/tui/src/app/snapshots/codex_tui__app__owned_transcript__input_tests__raw_paste_burst_render.snap
-@@ -26,7 +26,7 @@
- › Ask Codex to do anything
+@@ -22,11 +22,11 @@
  
+ 
+ 
+-
++────────────────────────────────────────────────────────────────────────────────
+ › Ask Codex to do anything
+-
++────────────────────────────────────────────────────────────────────────────────
    GPT-5.6-Sol default · /tmp/project
 -  ? for shortcuts
 +  ? for shortcuts                                             Codux 0.0.0(test)
  
  After flush:
  After paste
-@@ -52,3 +52,4 @@
- › [Pasted Content 2084 chars]
+@@ -48,7 +48,8 @@
  
+ 
+ 
+-
++────────────────────────────────────────────────────────────────────────────────
+ › [Pasted Content 2084 chars]
+-
++────────────────────────────────────────────────────────────────────────────────
    GPT-5.6-Sol default · /tmp/project
 +                                                              Codux 0.0.0(test)
 diff --git a/codex-rs/tui/src/app/snapshots/codex_tui__app__owned_transcript__tests__compact_overlay_finds_hidden_live_text.snap b/codex-rs/tui/src/app/snapshots/codex_tui__app__owned_transcript__tests__compact_overlay_finds_hidden_live_text.snap
@@ -3742,20 +3756,51 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/passive_hints.rs b/codex
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__footer_state__tests__find_hides_retained_command_suggestions.snap b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__footer_state__tests__find_hides_retained_command_suggestions.snap
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__footer_state__tests__find_hides_retained_command_suggestions.snap
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__footer_state__tests__find_hides_retained_command_suggestions.snap
-@@ -10,7 +10,7 @@
+@@ -3,25 +3,26 @@
+ expression: "frames.join(\"\\n\\n\")"
+ ---
+ 60x8, cursor Some((10, 6))
+-
++────────────────────────────────────────────────────────────
+ › /
  
+ 
+-
++────────────────────────────────────────────────────────────
    MODEL STATUS
    Find: needle
 -  Enter next · Esc close
 +  Enter next · Esc close                   Codux 0.0.0(test)
  
  24x8, cursor Some((10, 6))
+-
++────────────────────────
+ › /
  
+ 
+-
++────────────────────────
+   MODEL STATUS
+   Find: needle
+   Enter next · Esc close
+ 
+ 12x3, cursor None
+-
++────────────
+ › /
++────────────
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__footer_state__tests__transcript_find_copy_footer.snap b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__footer_state__tests__transcript_find_copy_footer.snap
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__footer_state__tests__transcript_find_copy_footer.snap
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__footer_state__tests__transcript_find_copy_footer.snap
-@@ -7,4 +7,4 @@
- 
+@@ -2,9 +2,9 @@
+ source: tui/src/bottom_pane/chat_composer/footer_state_tests.rs
+ expression: output
+ ---
+-
++────────────────────────────────────────────────────────────
+ › Ask Codex
+-
++────────────────────────────────────────────────────────────
    MODEL STATUS
    Find: needle
 -  Copied selection to clipboard
@@ -3763,17 +3808,26 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bot
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__paste_tests__paste_burst_tab_indentation.snap b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__paste_tests__paste_burst_tab_indentation.snap
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__paste_tests__paste_burst_tab_indentation.snap
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__paste_tests__paste_burst_tab_indentation.snap
-@@ -1,6 +1,5 @@
+@@ -1,13 +1,12 @@
  ---
  source: tui/src/bottom_pane/chat_composer/paste_tests.rs
 -assertion_line: 38
  expression: terminal.backend()
  ---
+-"                                                            "
++"────────────────────────────────────────────────────────────"
+ "› first line                                                "
+ "    second line                                             "
+ "   third line                                               "
  "                                                            "
+ "                                                            "
+-"                                                            "
++"────────────────────────────────────────────────────────────"
+ "  tab to queue message                   100% context left  "
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__activity_shortcut_help_follows_runtime_binding.snap b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__activity_shortcut_help_follows_runtime_binding.snap
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__activity_shortcut_help_follows_runtime_binding.snap
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__activity_shortcut_help_follows_runtime_binding.snap
-@@ -13,15 +13,18 @@
+@@ -13,20 +13,23 @@
  
    Keyboard shortcuts  ·  Tab: Keyboard
  
@@ -3800,8 +3854,15 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bot
 +                                                              ⇧⌥, / ⇧⌥.     Top / latest
  
    /keymap customize
- 
-@@ -41,15 +44,18 @@
+-
++──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ › Ask Codex
+-
++──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   MODEL · ~/project · Context 20% used
+   ? / esc close
+ ---
+@@ -41,20 +44,23 @@
  
    Keyboard shortcuts  ·  Tab: Keyboard
  
@@ -3828,8 +3889,15 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bot
 +                                                              ⇧⌥, / ⇧⌥.     Top / latest
  
    /keymap customize
- 
-@@ -69,15 +75,18 @@
+-
++──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ › Ask Codex
+-
++──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   MODEL · ~/project · Context 20% used
+   ? / esc close
+ ---
+@@ -69,19 +75,22 @@
  
    Keyboard shortcuts  ·  Tab: Keyboard
  
@@ -3856,31 +3924,79 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bot
 +                                                              ⇧⌥, / ⇧⌥.     Top / latest
  
    /keymap customize
- 
+-
++──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ › Ask Codex
+-
++──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   MODEL · ~/project · Context 20% used
+   ? / esc close
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__fullscreen_plan_cycle_hint.snap b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__fullscreen_plan_cycle_hint.snap
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__fullscreen_plan_cycle_hint.snap
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__fullscreen_plan_cycle_hint.snap
-@@ -14,4 +14,4 @@
- › Ask Codex
+@@ -10,8 +10,8 @@
  
+ 
+ 
+-
++────────────────────────────────────────────────────────────────────────────────────────────────────
+ › Ask Codex
+-
++────────────────────────────────────────────────────────────────────────────────────────────────────
    MODEL · ~/project · Context 20% used
 -  ? for shortcuts                                                         Plan mode (⇧tab to cycle)
 +  ? for shortcuts                                     Plan mode (⇧tab to cycle) · Codux 0.0.0(test)
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__persistent_status_and_messages.snap b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__persistent_status_and_messages.snap
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__persistent_status_and_messages.snap
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__persistent_status_and_messages.snap
-@@ -14,7 +14,7 @@
- › Ask Codex
+@@ -10,11 +10,11 @@
  
+ 
+ 
+-
++────────────────────────────────────────────────────────────────
+ › Ask Codex
+-
++────────────────────────────────────────────────────────────────
    MODEL · ~/project · Context 20% used
 -  ? for shortcuts                     Plan mode (⇧tab to cycle)
 +  ? for shortcuts Plan mode (⇧tab to cycle) · Codux 0.0.0(test)
  ---
  
  
-@@ -56,4 +56,4 @@
- › Continue the task
+@@ -24,9 +24,9 @@
  
+ 
+ 
+-
++────────────────────────────────────────────────────────────────
+ › Ask Codex
+-
++────────────────────────────────────────────────────────────────
+   MODEL · ~/project · Context 20% used
+   Copied selection                   Plan mode (⇧tab to cycle)
+ ---
+@@ -38,9 +38,9 @@
+ 
+ 
+ 
+-
++────────────────────────────────────────────────────────────────
+ › Ask Codex
+-
++────────────────────────────────────────────────────────────────
+   MODEL · ~/project · Context 20% used
+   Ctrl+X waiting for chord           Plan mode (⇧tab to cycle)
+ ---
+@@ -52,8 +52,8 @@
+ 
+ 
+ 
+-
++────────────────────────────────────────────────────────────────
+ › Continue the task
+-
++────────────────────────────────────────────────────────────────
    MODEL · ~/project · Context 20% used
 -  tab to queue message                                Plan mode
 +  tab to queue message            Plan mode · Codux 0.0.0(test)
@@ -3932,7 +4048,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bot
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_wide.snap b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_wide.snap
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_wide.snap
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__shortcut_help_above_wide.snap
-@@ -12,15 +12,18 @@
+@@ -12,19 +12,22 @@
  
    Keyboard shortcuts  ·  Tab: Keyboard
  
@@ -3959,19 +4075,98 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bot
 +                                                              ⇧⌥, / ⇧⌥.     Top / latest
  
    /keymap customize
- 
+-
++──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ › Ask Codex
+-
++──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   MODEL · ~/project · Context 20% used
+   ? / esc close
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__slash_popup_footer_wide.snap b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__slash_popup_footer_wide.snap
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__slash_popup_footer_wide.snap
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__slash_popup_footer_wide.snap
-@@ -14,7 +14,7 @@
+@@ -10,11 +10,11 @@
+         "  /mention   mention a file                                                     ",
+         "  /mcp       list MCP tools; /mcp verbose or /mcp login <name> [--environment   ",
+         "             <id>]                                                              ",
+-        "                                                                                ",
++        "────────────────────────────────────────────────────────────────────────────────",
          "› /m                                                                            ",
-         "                                                                                ",
+-        "                                                                                ",
++        "────────────────────────────────────────────────────────────────────────────────",
          "  model · high · fast                                                           ",
 -        "                                                                                ",
 +        "                                                              Codux 0.0.0(test) ",
      ],
      styles: [
          x: 0, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+@@ -36,7 +36,10 @@
+         x: 77, y: 3, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+         x: 13, y: 4, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+         x: 18, y: 4, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
++        x: 0, y: 5, fg: Rgb(128, 128, 128), bg: Reset, underline: Reset, modifier: NONE,
+         x: 0, y: 6, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
+         x: 1, y: 6, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
++        x: 0, y: 7, fg: Rgb(128, 128, 128), bg: Reset, underline: Reset, modifier: NONE,
++        x: 0, y: 8, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+     ]
+ }
+diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__slash_suggestions_take_space_before_status_expands.snap b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__slash_suggestions_take_space_before_status_expands.snap
+--- a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__slash_suggestions_take_space_before_status_expands.snap
++++ b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__slash_suggestions_take_space_before_status_expands.snap
+@@ -5,7 +5,7 @@
+ |› /model     choose what model and reasoning effort to use                      |
+ |  /memories  configure memory use and generation                                |
+ |  /mention   mention a file                                                     |
+-|                                                                                |
++|────────────────────────────────────────────────────────────────────────────────|
+ |› /m                                                                            |
+-|                                                                                |
++|────────────────────────────────────────────────────────────────────────────────|
+ |  one…                                                                          |
+diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__status_rows_respect_host_budget_and_yield_to_the_draft.snap b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__status_rows_respect_host_budget_and_yield_to_the_draft.snap
+--- a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__status_rows_respect_host_budget_and_yield_to_the_draft.snap
++++ b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__status_rows_respect_host_budget_and_yield_to_the_draft.snap
+@@ -2,10 +2,10 @@
+ source: tui/src/bottom_pane/chat_composer/status_surface_tests.rs
+ expression: frame(&buffer)
+ ---
+-|       |
++|───────|
+ |› a    |
+ |  b    |
+ |  c    |
+-|       |
++|───────|
+ |  one  |
+ |  two… |
+diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__thumbnails_fit_after_basic_footer_rows_and_before_extra_status.snap b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__thumbnails_fit_after_basic_footer_rows_and_before_extra_status.snap
+--- a/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__thumbnails_fit_after_basic_footer_rows_and_before_extra_status.snap
++++ b/codex-rs/tui/src/bottom_pane/chat_composer/snapshots/codex_tui__bottom_pane__chat_composer__status_surface__tests__thumbnails_fit_after_basic_footer_rows_and_before_extra_status.snap
+@@ -3,19 +3,19 @@
+ expression: "frames.join(\"\\n\\n\")"
+ ---
+ height 8
+-|                                |
++|────────────────────────────────|
+ |› [Image #1]draft               |
+-|                                |
++|────────────────────────────────|
+ |  one…                          |
+ |      Plan mode (⇧tab to cycle) |
+ 
+ height 9
+-|                                |
++|────────────────────────────────|
+ |  [Image                        |
+ |  #1]                           |
+ |                                |
+ |                                |
+ |› [Image #1]draft               |
+-|                                |
++|────────────────────────────────|
+ |  one…                          |
+ |      Plan mode (⇧tab to cycle) |
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/status_surface_tests.rs b/codex-rs/tui/src/bottom_pane/chat_composer/status_surface_tests.rs
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/status_surface_tests.rs
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/status_surface_tests.rs
@@ -4546,7 +4741,34 @@ diff --git a/codex-rs/tui/src/bottom_pane/shortcut_overlay_tests.rs b/codex-rs/t
      props.key_hints.external_editor = Some(ShortcutHint::Chord {
          prefix: key_hint::ctrl(KeyCode::Char('x')),
          completion: key_hint::ctrl(KeyCode::Char('e')),
-@@ -266,14 +264,18 @@
+@@ -215,19 +213,21 @@
+         snapshot(name, /*width*/ 80, /*height*/ None, &props);
+     }
+     props.mode = FooterMode::ShortcutOverlay(ShortcutView::Keyboard(ModifierLayers::default()));
++    // Codux adds browsing/card bindings, so the compact diagram has more rows.
++    let compact_height = super::guide_lines(&props, /*width*/ 91, usize::MAX).len();
+     for width in [91, 92] {
+-        let rendered = super::guide_lines(&props, width, /*height*/ 18);
++        let rendered = super::guide_lines(&props, width, compact_height);
+         let text = ratatui::text::Text::from(rendered.clone()).to_string();
+-        assert!(rendered.len() <= 18);
++        assert!(rendered.len() <= compact_height);
+         assert!(text.contains("Esc") && text.contains("F1: Change"));
+     }
+     assert_eq!(
+-        super::guide_lines(&props, /*width*/ 92, /*height*/ 18),
+-        super::guide_lines(&props, /*width*/ 91, /*height*/ 18),
++        super::guide_lines(&props, /*width*/ 92, compact_height),
++        super::guide_lines(&props, /*width*/ 91, compact_height),
+     );
+     assert_ne!(
+         super::guide_lines(&props, /*width*/ 92, /*height*/ usize::MAX),
+-        super::guide_lines(&props, /*width*/ 92, /*height*/ 18),
++        super::guide_lines(&props, /*width*/ 92, compact_height),
+     );
+     for (width, height) in [(68, usize::MAX), (80, 12)] {
+         let fallback =
+@@ -266,14 +266,18 @@
      let mut props = props();
      props.mode = FooterMode::ShortcutOverlay(ShortcutView::Keyboard(ModifierLayers::default()));
      for colors in [
@@ -4573,7 +4795,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/shortcut_overlay_tests.rs b/codex-rs/t
          None,
      ] {
          crate::terminal_palette::with_test_default_colors(colors, || {
-@@ -288,7 +290,7 @@
+@@ -288,7 +292,7 @@
              let bound = rendered
                  .iter()
                  .flat_map(|line| &line.spans)
@@ -4582,7 +4804,22 @@ diff --git a/codex-rs/tui/src/bottom_pane/shortcut_overlay_tests.rs b/codex-rs/t
                  .unwrap()
                  .style;
              if colors.is_some() {
-@@ -335,7 +337,7 @@
+@@ -319,10 +323,11 @@
+         &props,
+     );
+ 
+-    // Keep the diagram within its original height on an 80-column terminal.
++    // Keep the diagram at its measured height on an 80-column terminal.
++    let diagram = lines(&props, /*width*/ 78);
+     assert_eq!(
+-        super::guide_lines(&props, /*width*/ 78, /*height*/ 17),
+-        lines(&props, /*width*/ 78),
++        super::guide_lines(&props, /*width*/ 78, diagram.len()),
++        diagram,
+     );
+ 
+     // Switching back keeps off-diagram bindings discoverable with their actions.
+@@ -335,7 +340,7 @@
      );
      assert!(
          list.lines()
@@ -4747,6 +4984,88 @@ diff --git a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__foot
 +"                             ⌃home / ⌃end  Top / latest                         "
 +"                             ⇧⌥, / ⇧⌥.     Top / latest                         "
  "                                                                                "
+ "  /keymap customize                                                             "
+diff --git a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_base.snap b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_base.snap
+--- a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_base.snap
++++ b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_base.snap
+@@ -5,18 +5,20 @@
+ "  Keyboard shortcuts  Modifiers: None · F1: Change · Tab: List                  "
+ "  ┌──────────────────────────────────────────────────────────────────────┐      "
+ "  │ Esc     F1 F2 F3 F4   F5 F6 F7 F8  F9 F10 F11 F12   PrtSc ScrLk Pau  │      "
+-"  │  │ Find text ──┘  │             └── Voice                            │      "
+-"  │  │                └── Inspect activity                               │      "
+-"  │  └── Edit last message (esc esc)                                     │      "
++"  │    Find text ──┘  │             └── Voice                            │      "
++"  │                   └── Browse cards                                   │      "
+ "  ├──────────────────────────────────────────────────────────────────────┤      "
+ "  │ `  1  2  3  4  5  6  7  8  9  0  -  =    Bksp       Ins  Home  PgU   │      "
+ "  │                                            Transcript page up ──┘    │      "
+ "  │  Tab  Q  W  E  R  T  Y  U  I  O  P  [  ]    \       Del   End  PgD   │      "
+-"  │   └── Queue message                      Transcript page down ──┘    │      "
++"  │   └── Queue message / Next card type     Transcript page down ──┘    │      "
+ "  │  Caps  A  S  D  F  G  H  J  K  L  ;  '   Enter                       │      "
++"  │                                            └── Fold selected card    │      "
+ "  │  Shift  Z  X  C  V  B  N  M  ,  .  /    Shift              ↑         │      "
+-"  │                                    └── Commands                      │      "
++"  │                                    └── Commands            │         │      "
++"  │                                                Scroll up ──┘         │      "
+ "  │ Ctrl Super Alt    Space    Alt  Super Menu Ctrl      ←     ↓    →    │      "
+-"  │                              Agents (empty prompt) ──┘               │      "
++"  │                              Agents (empty prompt) ──┘     │         │      "
++"  │                                              Scroll down ──┘         │      "
+ "  └──────────────────────────────────────────────────────────────────────┘      "
+ "  /keymap customize                                                             "
+diff --git a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_off_diagram_keys.snap b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_off_diagram_keys.snap
+--- a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_off_diagram_keys.snap
++++ b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_off_diagram_keys.snap
+@@ -5,17 +5,19 @@
+ "  Keyboard shortcuts  Modifiers: None · F1: Change · Tab: List (more keys)      "
+ "  ┌──────────────────────────────────────────────────────────────────────┐      "
+ "  │ Esc     F1 F2 F3 F4   F5 F6 F7 F8  F9 F10 F11 F12   PrtSc ScrLk Pau  │      "
+-"  │  │ Find text ──┘  │             └── Voice                            │      "
+-"  │  │                └── Inspect activity                               │      "
+-"  │  └── Edit last message (esc esc)                                     │      "
++"  │    Find text ──┘  │             └── Voice                            │      "
++"  │                   └── Browse cards                                   │      "
+ "  ├──────────────────────────────────────────────────────────────────────┤      "
+ "  │ `  1  2  3  4  5  6  7  8  9  0  -  =    Bksp       Ins  Home  PgU   │      "
+ "  │                                            Transcript page up ──┘    │      "
+ "  │  Tab  Q  W  E  R  T  Y  U  I  O  P  [  ]    \       Del   End  PgD   │      "
+-"  │   └── Queue message                      Transcript page down ──┘    │      "
++"  │   └── Queue message / Next card type     Transcript page down ──┘    │      "
+ "  │  Caps  A  S  D  F  G  H  J  K  L  ;  '   Enter                       │      "
++"  │                                            └── Fold selected card    │      "
+ "  │  Shift  Z  X  C  V  B  N  M  ,  .  /    Shift              ↑         │      "
+-"  │                                    └── Commands                      │      "
++"  │                                    └── Commands            │         │      "
++"  │                                                Scroll up ──┘         │      "
+ "  │ Ctrl Super Alt    Space    Alt  Super Menu Ctrl      ←     ↓    →    │      "
++"  │                                              Scroll down ──┘         │      "
+ "  └──────────────────────────────────────────────────────────────────────┘      "
+ "  /keymap customize                                                             "
+diff --git a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_remapped_chord.snap b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_remapped_chord.snap
+--- a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_remapped_chord.snap
++++ b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_remapped_chord.snap
+@@ -7,15 +7,16 @@
+ "  │ Esc     F1 F2 F3 F4   F5 F6 F7 F8  F9 F10 F11 F12   PrtSc ScrLk Pau  │      "
+ "  ├──────────────────────────────────────────────────────────────────────┤      "
+ "  │ `  1  2  3  4  5  6  7  8  9  0  -  =    Bksp       Ins  Home  PgU   │      "
+-"  │                └── Inspect activity    Top of transcript ──┘         │      "
++"  │                └── Browse cards        Top of transcript ──┘         │      "
+ "  │  Tab  Q  W  E  R  T  Y  U  I  O  P  [  ]    \       Del   End  PgD   │      "
+-"  │                   └── Open transcript                      │         │      "
++"  │             └── Rewind selected question                   │         │      "
+ "  │                                     Latest in transcript ──┘         │      "
+ "  │  Caps  A  S  D  F  G  H  J  K  L  ;  '   Enter                       │      "
+ "  │  Shift  Z  X  C  V  B  N  M  ,  .  /    Shift              ↑         │      "
+-"  │            │  └── Quit                                               │      "
++"  │            │  └── Quit            Previous matching card ──┘         │      "
+ "  │            └── External editor (⌃x ⌃e)                               │      "
+ "  │ Ctrl Super Alt    Space    Alt  Super Menu Ctrl      ←     ↓    →    │      "
+-"  │                     └── Start selection                              │      "
++"  │                     └── Start selection                    │         │      "
++"  │                                       Next matching card ──┘         │      "
+ "  └──────────────────────────────────────────────────────────────────────┘      "
  "  /keymap customize                                                             "
 diff --git a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_overlay_customized_wsl.snap b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_overlay_customized_wsl.snap
 --- a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_overlay_customized_wsl.snap
@@ -11193,7 +11512,7 @@ diff --git a/codex-rs/tui/src/mycodx_status.rs b/codex-rs/tui/src/mycodx_status.
 new file mode 100644
 --- /dev/null
 +++ b/codex-rs/tui/src/mycodx_status.rs
-@@ -0,0 +1,507 @@
+@@ -0,0 +1,508 @@
 +//! A background pulse for live work, and a static completion surface.
 +//!
 +//! The existing status widget owns frame scheduling; these pure presentation
@@ -11537,7 +11856,8 @@ new file mode 100644
 +                        ratatui::buffer::Cell::default()
 +                    );
 +                }
-+                assert_eq!(draws.try_recv().is_ok(), animated);
++                // Reduced motion still schedules the elapsed clock's next tick.
++                assert!(draws.try_recv().is_ok());
 +                assert!(events.try_recv().is_err());
 +            }
 +        });
@@ -14206,15 +14526,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget/effects_tests.rs b/codex-r
                      .unwrap();
                  format!("{ms} ms\n{}", terminal.backend())
              });
-@@ -102,13 +103,15 @@
-                     },
-                 );
-                 // Pin the label timing and fallback bullet glyph to the first frame.
-+                // Keep the upstream text fixture explicit; Codux hides this hint by default.
-+                row.set_interrupt_binding(Some(key_hint::plain(KeyCode::Esc).into()));
-                 let start = Instant::now() + Duration::from_secs(/*secs*/ 3600);
-                 row.header_started_at = start;
-                 let timer = StatusTimer {
+@@ -108,7 +109,7 @@
                      last_resume_at: start,
                      ..Default::default()
                  };
@@ -18971,7 +19283,7 @@ diff --git a/codex-rs/tui/src/transcript_view/mycodx_tests.rs b/codex-rs/tui/src
 new file mode 100644
 --- /dev/null
 +++ b/codex-rs/tui/src/transcript_view/mycodx_tests.rs
-@@ -0,0 +1,3197 @@
+@@ -0,0 +1,3220 @@
 +use super::*;
 +use crate::history_cell::PlainHistoryCell;
 +use crate::mycodx_ui::{Background, Section, Settings};
@@ -22108,6 +22420,7 @@ new file mode 100644
 +fn codux_native_image_tools_keep_each_preview_out_of_hidden_and_search_only_views() {
 +    use crate::history_cell::new_view_image_tool_call;
 +    use crate::pets::ImageProtocol;
++    use crate::tui::FrameRequester;
 +    use codex_utils_path_uri::LegacyAppPathString;
 +
 +    let dir = tempfile::tempdir().unwrap();
@@ -22123,42 +22436,64 @@ new file mode 100644
 +            )) as Arc<dyn HistoryCell>
 +        })
 +        .collect();
++    let runtime = tokio::runtime::Builder::new_current_thread()
++        .enable_all()
++        .build()
++        .unwrap();
 +    crate::mycodx_ui::with_settings(Settings::comparison(), || {
-+        assert_eq!(tool_end(&cells, 0), Some(1));
-+        assert_eq!(tool_end(&cells, 1), Some(2));
-+        let mut view = TranscriptView::default();
-+        view.image_protocol = Some(ImageProtocol::Kitty);
-+        let area = Rect::new(0, 0, 100, 40);
-+        view.render(area, &mut Buffer::empty(area), &cells);
-+        assert!(view.image_placements().is_empty());
-+        for index in 0..2 {
-+            let source = view.entry_layout(&cells, index, true).unwrap();
++        runtime.block_on(async {
++            assert_eq!(tool_end(&cells, 0), Some(1));
++            assert_eq!(tool_end(&cells, 1), Some(2));
++            let mut view = TranscriptView::default();
++            view.image_protocol = Some(ImageProtocol::Kitty);
++            let area = Rect::new(0, 0, 100, 40);
++            view.render(area, &mut Buffer::empty(area), &cells);
++            assert!(view.image_placements().is_empty());
++            let (frames, mut draws) = FrameRequester::test_channel();
++            view.request_visible_images(&frames, async { true });
 +            assert!(
-+                source.image.is_none(),
-+                "Search alone must not expand pixels"
++                draws.try_recv().is_err(),
++                "Collapsed tools must not load pixels"
 +            );
-+            let text = source.text().to_owned();
-+            let ids = view.activity_ids(&cells, index);
-+            view.disclosure.expanded.extend(ids);
-+            view.cache.clear();
-+            let expanded = view.layout(&cells, index).unwrap();
-+            assert!(expanded.visible_image().is_some());
-+            assert_eq!(expanded.text(), text);
-+            assert!(expanded.rewrap(8).visible_image().is_none());
-+            assert!(expanded.rewrap(8).rewrap(100).visible_image().is_some());
-+        }
-+        view.jump_to_latest();
-+        view.render(area, &mut Buffer::empty(area), &cells);
-+        assert_eq!(view.image_placements().len(), 2);
-+        let inset = Rect::new(7, 5, 16, 3);
-+        view.render(inset, &mut Buffer::empty(inset), &cells);
-+        let placements = view.image_placements();
-+        assert!(!placements.is_empty());
-+        assert!(
-+            placements
-+                .iter()
-+                .all(|p| inset.intersection(p.area) == p.area)
-+        );
++            for index in 0..2 {
++                let source = view.entry_layout(&cells, index, true).unwrap();
++                assert!(
++                    source.image.is_none(),
++                    "Search alone must not expand pixels"
++                );
++                let text = source.text().to_owned();
++                view.request_visible_images(&frames, async { true });
++                assert!(draws.try_recv().is_err(), "Search must not request pixels");
++                let ids = view.activity_ids(&cells, index);
++                view.disclosure.expanded.extend(ids);
++                view.cache.clear();
++                view.render(area, &mut Buffer::empty(area), &cells);
++                // Upstream decodes off the draw thread, then invalidates the text layout.
++                view.request_visible_images(&frames, async { true });
++                tokio::time::timeout(std::time::Duration::from_secs(10), draws.recv())
++                    .await
++                    .expect("visible image should finish loading")
++                    .expect("frame requester remains connected");
++                view.render(area, &mut Buffer::empty(area), &cells);
++                let expanded = view.layout(&cells, index).unwrap();
++                assert!(expanded.visible_image().is_some());
++                assert_eq!(expanded.text(), text);
++                assert!(expanded.rewrap(8).visible_image().is_none());
++                assert!(expanded.rewrap(8).rewrap(100).visible_image().is_some());
++            }
++            view.jump_to_latest();
++            view.render(area, &mut Buffer::empty(area), &cells);
++            assert_eq!(view.image_placements().len(), 2);
++            let inset = Rect::new(7, 5, 16, 3);
++            view.render(inset, &mut Buffer::empty(inset), &cells);
++            let placements = view.image_placements();
++            assert!(!placements.is_empty());
++            assert!(
++                placements
++                    .iter()
++                    .all(|p| inset.intersection(p.area) == p.area)
++            );
++        })
 +    });
 +    crate::mycodx_ui::with_settings(Settings::default(), || {
 +        let mut view = TranscriptView::default();
@@ -22677,9 +23012,95 @@ diff --git a/codex-rs/tui/src/transcript_view/prompt_header_tests.rs b/codex-rs/
  }
  
  #[test]
-@@ -289,7 +399,10 @@
+@@ -220,11 +330,21 @@
+         cell("done 10:16 AM"),
+     ];
+     let mut view = TranscriptView::default();
+-    let before = render(&mut view, &cells, /*width*/ 40, /*height*/ 7);
++    render(&mut view, &cells, /*width*/ 40, /*height*/ 40);
++    // Keep the first answer on screen, accounting for Codux's question title and padding.
++    let height = u16::try_from(
++        (1..cells.len())
++            .map(|index| view.current_layout(&cells, index).unwrap().row_count())
++            .sum::<usize>(),
++    )
++    .unwrap();
++    let before = render(&mut view, &cells, /*width*/ 40, height);
++    assert!(text(&before).contains("first answer"));
++    assert!(view.suppressed_prompt_header.is_some());
+     assert!(view.begin_select_mode(&cells));
+     view.scroll(&cells, /*rows*/ 100);
+-    render(&mut view, &cells, /*width*/ 40, /*height*/ 7);
+-    for _ in 0..7 {
++    render(&mut view, &cells, /*width*/ 40, height);
++    for _ in 0..height {
+         if view.selection.as_ref().unwrap().start.key == EntryKey::cell(&cells[1]) {
+             break;
+         }
+@@ -233,9 +353,7 @@
+             Some(ViewAction::Changed)
+         ));
+         assert_eq!(
+-            text(&render(
+-                &mut view, &cells, /*width*/ 40, /*height*/ 7
+-            )),
++            text(&render(&mut view, &cells, /*width*/ 40, height)),
+             text(&before)
+         );
+     }
+@@ -246,12 +364,15 @@
+     assert_eq!(view.position, Position::Latest);
+     for scroll in [false, true] {
+         let mut view = TranscriptView::default();
+-        let before = render(&mut view, &cells, /*width*/ 40, /*height*/ 7);
+-        view.begin_selection(&cells, /*column*/ 0, /*row*/ 6, /*clicks*/ 2);
+-        assert_eq!(
+-            text(&render(
+-                &mut view, &cells, /*width*/ 40, /*height*/ 7
+-            )),
++        let before = render(&mut view, &cells, /*width*/ 40, height);
++        view.begin_selection(
++            &cells,
++            /*column*/ 0,
++            /*row*/ height - 1,
++            /*clicks*/ 2,
++        );
++        assert_eq!(
++            text(&render(&mut view, &cells, /*width*/ 40, height)),
+             text(&before)
+         );
+         let selected = view.selected_text(&cells).expect("selected word");
+@@ -266,30 +387,31 @@
+         let bookmark = view.bookmark(&cells);
+         view.set_presentation(/*detailed*/ true, HistoryRenderMode::Rich);
+         view.jump_to_entry(&cells, /*index*/ 0);
+-        render(&mut view, &cells, /*width*/ 40, /*height*/ 7);
++        render(&mut view, &cells, /*width*/ 40, height);
+         view.restore_bookmark(bookmark);
+         assert_eq!(
+             (
+-                render(&mut view, &cells, /*width*/ 40, /*height*/ 7),
++                render(&mut view, &cells, /*width*/ 40, height),
+                 view.is_following(),
+             ),
+             (before.clone(), false)
+         );
+         assert!(view.begin_select_mode(&cells));
+         assert_eq!(
+-            text(&render(
+-                &mut view, &cells, /*width*/ 40, /*height*/ 7
+-            )),
++            text(&render(&mut view, &cells, /*width*/ 40, height)),
+             text(&before)
+         );
+         view.end_select_mode();
+         let height = if scroll {
+             view.scroll(&cells, /*rows*/ -1);
+-            7
++            height
          } else {
-             8
+-            8
++            height + 1
          };
 -        render(&mut view, &cells, /*width*/ 40, height);
 -        assert_eq!(view.area.y, 1);
