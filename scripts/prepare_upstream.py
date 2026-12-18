@@ -14,6 +14,10 @@ UPSTREAM = "https://github.com/openai/codex.git"
 STABLE = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 
 
+class PatchConflict(RuntimeError):
+    """An official update needs source adaptation, rather than a network retry."""
+
+
 def version(value):
     if not isinstance(value, str) or not STABLE.fullmatch(value):
         raise ValueError(f"Expected a stable version, got {value!r}")
@@ -116,10 +120,25 @@ def prepare(root, tag, repository=None, *, fetch_repository=UPSTREAM):
     # Cargo.lock release versions belong to this candidate, not the previous tag.
     # Apply the UI patch strictly and regenerate just that mechanical lock change.
     apply_args = ["--exclude=codex-rs/Cargo.lock"] if "codex-rs/Cargo.lock" in before else []
-    git(candidate, "apply", *apply_args, "--check", str(patch_path))
+    try:
+        git(candidate, "apply", *apply_args, "--check", str(patch_path))
+    except RuntimeError as error:
+        if any(message in str(error) for message in (
+                "patch does not apply", "patch failed:", ": No such file or directory", "already exists in working directory")):
+            raise PatchConflict(str(error)) from error
+        raise
     git(candidate, "apply", *apply_args, str(patch_path))
     if "codex-rs/Cargo.lock" in before:
         paths["codex-rs/Cargo.lock"].write_bytes(release_lockfile(before["codex-rs/Cargo.lock"], next_version))
+    return finalize(root, candidate, tag, commit, before, paths, lock, release)
+
+
+def finalize(root, candidate, tag, commit, before, paths, lock, release, *, refresh_catalog=False):
+    """Regenerate release inputs from a checked-out candidate, then verify the patch."""
+    next_version = tag.removeprefix("rust-v")
+    major, minor, patch = version(release["version"])
+    patch_path = safe_path(root, lock["patch"])
+    lock_path, release_path = root / "upstream.lock.json", root / "release.json"
     for name, path in paths.items():
         if name.endswith(".rs"):
             path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n"))
@@ -156,12 +175,13 @@ def prepare(root, tag, repository=None, *, fetch_repository=UPSTREAM):
         catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
         native_hashes = {name: lock["patched_sha256"].get(name)
                          for name in catalog["native_sha256"]}
-        if (native_hashes != catalog["native_sha256"]
+        if (not refresh_catalog and native_hashes != catalog["native_sha256"]
                 or digest((root / "playground/palettes.js").read_bytes()) != catalog["catalog_sha256"]):
             raise ValueError("Playground UI inputs changed; export the catalog from the candidate's native tests before publishing")
         # The catalog is still byte-for-byte backed by the same native UI sources.
         # Advance its provenance with the pin so the Pages verification remains valid.
         catalog["upstream_commit"] = commit
+        catalog["native_sha256"] = native_hashes
         writes[catalog_path] = encoded_json(catalog)
         files.append("playground/catalog.json")
     previous = {path: path.read_bytes() for path in writes}

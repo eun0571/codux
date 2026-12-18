@@ -1,0 +1,247 @@
+name: Checks - One API repair attempt
+
+on:
+  workflow_call:
+    inputs:
+      target_tag:
+        required: true
+        type: string
+      base_sha:
+        required: true
+        type: string
+      slot:
+        required: true
+        type: string
+    secrets:
+      OPENAI_API_KEY:
+        required: true
+    outputs:
+      success:
+        value: ${{ jobs.result.outputs.success }}
+        description: Native and browser checks both passed
+      retry_allowed:
+        value: ${{ jobs.claim.outputs.retry_allowed }}
+        description: Another API reservation is available within the two-attempt limit
+
+permissions:
+  contents: read
+
+jobs:
+  claim:
+    name: Reserve attempt before using API credits
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      run: ${{ steps.claim.outputs.run }}
+      attempt: ${{ steps.claim.outputs.attempt }}
+      model: ${{ steps.claim.outputs.model }}
+      retry_allowed: ${{ steps.claim.outputs.retry_allowed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.base_sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check required setup before reserving budget
+        env:
+          HAS_API_KEY: ${{ secrets.OPENAI_API_KEY != '' }}
+          REPAIR_MODEL: ${{ vars.CODUX_AI_REPAIR_MODEL }}
+        run: |
+          python - <<'PY'
+          import os
+          if os.environ['HAS_API_KEY'] != 'true' or not os.environ['REPAIR_MODEL'].strip():
+              raise SystemExit('Set the OPENAI_API_KEY repository secret and CODUX_AI_REPAIR_MODEL Actions variable first.')
+          PY
+      - id: claim
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPAIR_ENABLED: ${{ vars.CODUX_AI_REPAIR_ENABLED }}
+          REPAIR_MODEL: ${{ vars.CODUX_AI_REPAIR_MODEL }}
+          TARGET_TAG: ${{ inputs.target_tag }}
+          BASE_SHA: ${{ inputs.base_sha }}
+          REPAIR_SLOT: ${{ inputs.slot }}
+        run: python scripts/repair_upstream.py claim
+      - uses: actions/upload-artifact@v4
+        if: steps.claim.outputs.run == 'true'
+        with:
+          name: repair-claim-${{ inputs.slot }}
+          path: .build/repair/claim.json
+          overwrite: true
+
+  agent:
+    name: Codex source adaptation (API, maximum 30 minutes)
+    needs: claim
+    if: needs.claim.outputs.run == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    env:
+      REPAIR_SLOT: ${{ inputs.slot }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.base_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: repair-claim-${{ inputs.slot }}
+          path: .build/repair
+      - name: Prepare isolated upstream sources and diagnostics
+        id: workspace
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/repair_upstream.py workspace
+      - name: Install the target Rust formatter before the restricted agent runs
+        env:
+          TOOLCHAIN: ${{ steps.workspace.outputs.toolchain }}
+        run: rustup toolchain install "$TOOLCHAIN" --profile minimal --component rustfmt
+      - name: Adapt source with the configured API model
+        id: codex
+        timeout-minutes: 30
+        uses: openai/codex-action@7c536bb5d85a1862fb9196883f1e73ac7f857114
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          codex-version: '0.177.4'
+          model: ${{ needs.claim.outputs.model }}
+          effort: high
+          permission-profile: ':workspace'
+          safety-strategy: drop-sudo
+          allow-bots: true
+          working-directory: .build/repair-source
+          prompt-file: .build/repair-context/prompt.md
+          output-file: .build/agent-last-message.md
+          codex-args: '["--ephemeral"]'
+      - name: Collect source bytes with the trusted controller
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/repair_upstream.py collect
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repair-source-${{ inputs.slot }}
+          path: .build/repair-result/source.json
+          overwrite: true
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repair-notes-${{ inputs.slot }}
+          path: |
+            .build/agent-last-message.md
+            .build/repair-context/patch-errors.txt
+          overwrite: true
+          if-no-files-found: ignore
+
+  candidate:
+    name: Validate source transfer and regenerate patch
+    needs: agent
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+      pull-requests: write
+      statuses: write
+    outputs:
+      head_sha: ${{ steps.candidate.outputs.head_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.base_sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: repair-claim-${{ inputs.slot }}
+          path: .build/repair
+      - uses: actions/download-artifact@v4
+        with:
+          name: repair-source-${{ inputs.slot }}
+          path: .build/repair-result
+      - id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPAIR_SLOT: ${{ inputs.slot }}
+        run: python scripts/repair_upstream.py candidate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: upstream-report
+          path: .build/upstream-report.json
+          overwrite: true
+          if-no-files-found: error
+
+  native:
+    name: Windows verification of repaired source
+    needs: candidate
+    uses: ./.github/workflows/native-build.yml
+    with:
+      platform: windows
+      ref: ${{ needs.candidate.outputs.head_sha }}
+    permissions:
+      contents: read
+
+  browser:
+    name: Browser and packaging regressions
+    needs: candidate
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.candidate.outputs.head_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python scripts/test_release_build.py
+          python scripts/test_repair_upstream.py
+          node scripts/test_playground.cjs
+          python scripts/test_playground_server.py
+          python scripts/build_playground.py
+
+  result:
+    name: Record verification result and remaining attempt budget
+    needs: [claim, agent, candidate, native, browser]
+    if: always() && needs.claim.outputs.run == 'true'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+    outputs:
+      success: ${{ steps.report.outputs.success }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.base_sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: repair-claim-${{ inputs.slot }}
+          path: .build/repair
+      - id: report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPAIR_SLOT: ${{ inputs.slot }}
+          CANDIDATE_HEAD: ${{ needs.candidate.outputs.head_sha }}
+          NATIVE_RESULT: ${{ needs.native.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+        run: python scripts/repair_upstream.py report

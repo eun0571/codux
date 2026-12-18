@@ -70,6 +70,21 @@ def verified_pr_candidate(repository, source_sha, root=ROOT):
             # above already binds its head to this exact successful run and tree.
             if artifact(repository, run["id"], "npm-release-candidate"):
                 return str(run["id"]), head
+        # Token-created update PRs are verified by their update workflow. Its
+        # run head is the trusted controller base, while the native checkout is
+        # the candidate. Require the exact-head status and archive provenance.
+        statuses = api(f"repos/{repository}/commits/{head}/status?per_page=100")["statuses"]
+        status = next((s for s in statuses if s["context"] == "Codux / Windows native"), None)
+        prefix = f"https://github.com/{repository}/actions/runs/"
+        target = (status or {}).get("target_url", "") or ""
+        run_id = target.removeprefix(prefix)
+        if not status or status["state"] != "success" or not target.startswith(prefix) or not run_id.isdecimal():
+            continue
+        run = api(f"repos/{repository}/actions/runs/{run_id}")
+        from repair_upstream import trusted_run
+        if (trusted_run(run, repository) and run["head_branch"] == os.environ["DEFAULT_BRANCH"]
+                and artifact(repository, run_id, "npm-release-candidate")):
+            return run_id, head
     return "", ""
 
 

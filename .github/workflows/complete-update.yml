@@ -1,0 +1,43 @@
+name: 5. Promote verified Codex update
+run-name: "Promote update | verified run ${{ inputs.candidate_run }} | Codux 0.1.18 | Codex 0.177.4 | patch 69"
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_run:
+        description: Successful default-branch update run containing verified archives
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codux-update-promotion
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    name: Merge verified source and explicitly start npm publication
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+      statuses: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify immutable source, checks and archive provenance before promotion
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_RUN: ${{ inputs.candidate_run }}
+          AUTO_MERGE: ${{ vars.CODUX_UPSTREAM_AUTO_MERGE }}
+          PUBLISH_ENABLED: ${{ vars.CODUX_NPM_PUBLISH_ENABLED }}
+        run: python scripts/repair_upstream.py complete

@@ -13,10 +13,59 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  controller:
+    name: Automation regressions and workflow validation
+    runs-on: ubuntu-22.04
+    outputs:
+      native: ${{ steps.changes.outputs.native }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate controller behavior and public source
+        run: |
+          python scripts/test_release_build.py
+          python scripts/test_repair_upstream.py
+          python scripts/audit_public.py
+      - name: Validate GitHub Actions syntax
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 -color
+      - id: changes
+        name: Require a native build when application inputs change
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python - <<'PY'
+          import os, subprocess
+          automation = {
+              '.gitignore', 'docs/AUTOMATION.md', 'docs/RELEASE.md',
+              '.github/codex-repair.md', '.github/workflows/repair-upstream.yml',
+              '.github/workflows/repair-attempt.yml', '.github/workflows/complete-update.yml',
+              '.github/workflows/track-upstream.yml', '.github/workflows/verify-pr.yml',
+              '.github/workflows/publish-npm.yml',
+              'scripts/repair_upstream.py', 'scripts/test_repair_upstream.py',
+              'scripts/prepare_upstream.py', 'scripts/track_upstream.py',
+              'scripts/release_workflow.py', 'scripts/workflow_labels.py',
+              'scripts/test_release_build.py', 'scripts/public_source.py',
+          }
+          files = set(subprocess.check_output(['git', 'diff', '--name-only',
+              os.environ['BASE_SHA'], os.environ['HEAD_SHA']], text=True).splitlines())
+          native = bool(files - automation)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('native=' + str(native).lower() + '\n')
+          print('Native application verification required:', native)
+          PY
+
   verify:
     name: Validate proposed changes (does not publish)
     # The tracker verifies its own token-created PR; human edits are checked here.
-    if: github.actor != 'github-actions[bot]'
+    needs: controller
+    if: github.actor != 'github-actions[bot]' && needs.controller.outputs.native == 'true'
     uses: ./.github/workflows/native-build.yml
     with:
       platform: windows
