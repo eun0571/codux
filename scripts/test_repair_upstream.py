@@ -207,6 +207,19 @@ class SourceIsolation(Context):
             self.assertTrue(repair.report(self.root))
             self.assertEqual(api.call_args.args[1]["target_url"], "https://github.com/owner/repo/actions/runs/10")
 
+    def test_missing_or_moved_candidate_cannot_record_verification(self):
+        for head in ("", MERGED):
+            with self.subTest(head=head):
+                value = {**state(1), "pr_number": 7}
+                repair.write_json(self.root / ".build/repair/claim.json", value)
+                with patch.dict(os.environ, NATIVE_RESULT="success", BROWSER_RESULT="success", CANDIDATE_HEAD=head), \
+                        patch.object(repair, "check_claim", return_value=(pull(value), value)), \
+                        patch.object(repair, "save_state") as save, patch.object(repair, "api") as api:
+                    with self.assertRaisesRegex(ValueError, "Verified head"):
+                        repair.report(self.root)
+                    save.assert_not_called()
+                    api.assert_not_called()
+
 
 class RealPatchRoundTrip(Context):
     def setUp(self):

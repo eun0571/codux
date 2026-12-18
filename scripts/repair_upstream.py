@@ -363,11 +363,12 @@ def report(root=ROOT):
     value = json.loads((root / ".build/repair/claim.json").read_bytes())
     pr, state = check_claim(value, allow_new_head=True)
     ok = os.environ.get("NATIVE_RESULT") == "success" and os.environ.get("BROWSER_RESULT") == "success"
+    head = os.environ.get("CANDIDATE_HEAD")
+    if (head and pr["head"]["sha"] != head) or (ok and not head):
+        raise ValueError("Verified head is missing or moved")
     state.update(status="verified" if ok else "stopped" if state["attempts"] >= MAX_ATTEMPTS else "validation failed")
     save_state(value["pr_number"], state)
-    if os.environ.get("CANDIDATE_HEAD"):
-        if pr["head"]["sha"] != os.environ["CANDIDATE_HEAD"]:
-            raise ValueError("Verified head moved")
+    if head:
         api(f"repos/{repository()}/statuses/{pr['head']['sha']}", {
             "state": "success" if ok else "failure", "context": "Codux / Windows native",
             "description": "Windows and browser verification passed" if ok else "API repair did not pass verification",

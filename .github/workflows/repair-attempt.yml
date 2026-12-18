@@ -120,9 +120,9 @@ jobs:
           permission-profile: ':workspace'
           safety-strategy: drop-sudo
           allow-bots: true
-          working-directory: .build/repair-source
-          prompt-file: .build/repair-context/prompt.md
-          output-file: .build/agent-last-message.md
+          working-directory: ${{ github.workspace }}/.build/repair-source
+          prompt-file: ${{ github.workspace }}/.build/repair-context/prompt.md
+          output-file: ${{ github.workspace }}/.build/agent-last-message.md
           codex-args: '["--ephemeral"]'
       - name: Collect source bytes with the trusted controller
         env:

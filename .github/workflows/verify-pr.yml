@@ -33,7 +33,7 @@ jobs:
           python scripts/test_repair_upstream.py
           python scripts/audit_public.py
       - name: Validate GitHub Actions syntax
-        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 -color
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -color
       - id: changes
         name: Require a native build when application inputs change
         env:
