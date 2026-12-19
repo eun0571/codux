@@ -192,6 +192,8 @@ class CandidateSelection(unittest.TestCase):
             return {"workflow_runs": [self.run]}
         if "/artifacts?" in endpoint:
             return {"artifacts": [self.artifact]}
+        if "/status?" in endpoint:
+            return {"statuses": []}
         raise AssertionError(endpoint)
 
     def select(self):
@@ -295,4 +297,5 @@ class ReleaseSelection(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    with patch.dict(os.environ, GITHUB_OUTPUT="", GITHUB_STEP_SUMMARY=""):
+        unittest.main()

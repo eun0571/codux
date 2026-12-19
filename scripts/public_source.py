@@ -3,6 +3,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_FILES = [
+    "scripts/repair_upstream.py",
+    "scripts/test_repair_upstream.py",
+    "docs/AUTOMATION.md",
+    ".github/codex-repair.md",
+    ".github/workflows/repair-upstream.yml",
+    ".github/workflows/repair-attempt.yml",
+    ".github/workflows/complete-update.yml",
     "README.md", "LICENSE", "NOTICE", "release.json", "upstream.lock.json", ".gitignore", ".gitattributes",
     "patches/codux-ui.patch", "docs/DEVELOPMENT.md", "docs/RELEASE.md", "docs/MERMAID.md", "docs/COMPATIBILITY.md",
     "scripts/build.ps1", "scripts/manage.py", "scripts/migration_inputs.py", "scripts/release_info.py",

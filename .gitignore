@@ -16,16 +16,21 @@
 !/renderers/mermaid-product/
 !/renderers/mermaid-text/
 !/.gitattributes
+!/.github/codex-repair.md
 !/.github/workflows/cleanup-branches.yml
+!/.github/workflows/complete-update.yml
 !/.github/workflows/native-build.yml
 !/.github/workflows/playground.yml
 !/.github/workflows/publish-npm.yml
+!/.github/workflows/repair-attempt.yml
+!/.github/workflows/repair-upstream.yml
 !/.github/workflows/track-upstream.yml
 !/.github/workflows/verify-pr.yml
 !/.gitignore
 !/LICENSE
 !/NOTICE
 !/README.md
+!/docs/AUTOMATION.md
 !/docs/COMPATIBILITY.md
 !/docs/DEVELOPMENT.md
 !/docs/MERMAID.md
@@ -71,6 +76,7 @@
 !/scripts/release_info.py
 !/scripts/release_workflow.py
 !/scripts/repackage_npm.py
+!/scripts/repair_upstream.py
 !/scripts/serve_playground.py
 !/scripts/setup-runtime.ps1
 !/scripts/setup-windows.ps1
@@ -78,6 +84,7 @@
 !/scripts/test_playground.cjs
 !/scripts/test_playground_server.py
 !/scripts/test_release_build.py
+!/scripts/test_repair_upstream.py
 !/scripts/track_upstream.py
 !/scripts/workflow_labels.py
 !/upstream.lock.json

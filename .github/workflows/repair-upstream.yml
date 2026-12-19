@@ -1,0 +1,63 @@
+name: 4. Repair Codex update with API
+run-name: "API repair | target ${{ inputs.target_tag }} | Codux 0.1.18 | Codex 0.177.4 | patch 69"
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_tag:
+        description: Official stable Codex tag to adapt the patch to
+        required: true
+        type: string
+      base_sha:
+        description: Exact default-branch Codux commit authorizing this repair
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codux-api-repair
+  cancel-in-progress: false
+
+jobs:
+  first:
+    name: Bounded repair attempt
+    if: vars.CODUX_AI_REPAIR_ENABLED == 'true' && github.ref_name == github.event.repository.default_branch && inputs.base_sha == github.sha
+    uses: ./.github/workflows/repair-attempt.yml
+    with:
+      target_tag: ${{ inputs.target_tag }}
+      base_sha: ${{ inputs.base_sha }}
+      slot: '1'
+    secrets:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    permissions:
+      contents: write
+      pull-requests: write
+      statuses: write
+      actions: read
+
+  result:
+    name: Repair result, bounded retry or verified promotion
+    needs: first
+    if: ${{ !cancelled() && vars.CODUX_AI_REPAIR_ENABLED == 'true' && inputs.base_sha == github.sha && github.ref_name == github.event.repository.default_branch }}
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      actions: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.base_sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preserve failures and retry only within the reserved API budget
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTO_MERGE: ${{ vars.CODUX_UPSTREAM_AUTO_MERGE }}
+          ATTEMPT_RESULT: ${{ needs.first.result }}
+          REPAIR_SLOT: '1'
+        run: python scripts/repair_upstream.py retry-or-promote

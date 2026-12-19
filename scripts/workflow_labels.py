@@ -16,6 +16,8 @@ PREFIXES = {
     "track-upstream.yml": "Maintenance | current",
     "verify-pr.yml": "PR #${{ github.event.pull_request.number }} check (not published)",
     "native-build.yml": "Native ${{ inputs.platform || 'windows' }} check (not published)",
+    "repair-upstream.yml": "API repair | target ${{ inputs.target_tag }}",
+    "complete-update.yml": "Promote update | verified run ${{ inputs.candidate_run }}",
 }
 
 

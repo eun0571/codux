@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 
-from prepare_upstream import ROOT, encoded_json, git, prepare, version
+from prepare_upstream import ROOT, PatchConflict, encoded_json, git, prepare, version
 from workflow_labels import describe, identity
 
 
@@ -82,6 +82,17 @@ def main(root=ROOT):
     attempt = {"current": current, "target_upstream": "not resolved"}
     try:
         result = track(root, attempt)
+    except PatchConflict as error:
+        if os.environ.get("REPAIR_ENABLED") != "true":
+            report.write_bytes(encoded_json({**attempt, "changed": False, "error": str(error)}))
+            summary(f"## Codex patch conflict\n\nTarget: {attempt['target_upstream']}. "
+                    "Automatic API repair is disabled. No release was published.\n\n" + str(error))
+            raise
+        from repair_upstream import dispatch_repair
+        dispatch_repair("rust-v" + attempt["target_upstream"], git(root, "rev-parse", "HEAD"))
+        result = {"changed": False, "repair_requested": True,
+                  "reason": "Patch conflict detected. A bounded API repair workflow was queued; no candidate is verified yet.",
+                  "patch_error": str(error)}
     except Exception as error:
         report.write_bytes(encoded_json({**attempt, "changed": False, "error": str(error)}))
         summary(f"## Codex update preparation failed\n\nCurrent: {current['label']}\n\n"
