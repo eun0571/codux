@@ -35,7 +35,7 @@ class RegressionGate(unittest.TestCase):
                 snapshot.parent.mkdir(parents=True)
                 snapshot.write_bytes(b"expected snapshot")
                 calls = []
-                normal_failure = "thread_transcript::codux_history::tests"
+                normal_failure = "thread_transcript::"
                 inherited = {"INSTA_FORCE_PASS": "1", "INSTA_UPDATE": "always"}
 
                 def run(*args, **kwargs):

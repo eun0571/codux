@@ -1,5 +1,5 @@
 {
-  "upstream_commit": "50c90d2e9294930c2a5ee77eb106498f1e2a096e",
+  "upstream_commit": "def35dcf1e9d26e96d542cbe87d9db15d088cb6b",
   "native_sha256": {
     "codex-rs/tui/src/mycodx_ui.rs": "08d8300bde8b81266967733942cf0b6ee7a8557fe3206c0eb7aa4d705163d21f",
     "codex-rs/tui/src/mycodx_style.rs": "4b1c5363b6bb512a6a3d21e27077c848a71f7cc3a874701ec0f705db437f2dcf",

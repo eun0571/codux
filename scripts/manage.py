@@ -246,7 +246,8 @@ def run_tui_regressions(options, cwd, env):
     # meaningful behavioral results and must stop immediately.
     run("cargo", "test", *options, "--lib", "--no-run", cwd=cwd, env=env)
     selectors = [
-        "thread_transcript::codux_history::tests",
+        "thread_transcript::",
+        "app_server_session::history::tests",
         "transcript_view::mycodx::tests",
         "app::codux_navigation::tests",
         "transcript_view::follow_control::tests",

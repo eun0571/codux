@@ -6,980 +6,989 @@ diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
  [[package]]
  name = "app_test_support"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -1950,7 +1950,7 @@
+@@ -1972,7 +1972,7 @@
  
  [[package]]
  name = "codex-agent-graph-store"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-protocol",
   "codex-state",
-@@ -1965,7 +1965,7 @@
+@@ -1987,7 +1987,7 @@
  
  [[package]]
  name = "codex-agent-identity"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -1985,7 +1985,7 @@
+@@ -2007,7 +2007,7 @@
  
  [[package]]
  name = "codex-agent-message-board-client"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -2008,7 +2008,7 @@
+@@ -2030,7 +2030,7 @@
  
  [[package]]
  name = "codex-agent-message-board-extension"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-agent-message-board-client",
   "codex-config",
-@@ -2027,7 +2027,7 @@
+@@ -2049,7 +2049,7 @@
  
  [[package]]
  name = "codex-agent-message-board-host"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "chrono",
   "codex-agent-message-board-client",
-@@ -2044,7 +2044,7 @@
+@@ -2066,7 +2066,7 @@
  
  [[package]]
  name = "codex-agent-roles"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-config",
   "codex-file-system",
-@@ -2057,7 +2057,7 @@
+@@ -2079,7 +2079,7 @@
  
  [[package]]
  name = "codex-analytics"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-app-server-protocol",
   "codex-features",
-@@ -2086,7 +2086,7 @@
+@@ -2108,7 +2108,7 @@
  
  [[package]]
  name = "codex-ansi-escape"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "ansi-to-tui",
   "pretty_assertions",
-@@ -2097,7 +2097,7 @@
+@@ -2119,7 +2119,7 @@
  
  [[package]]
  name = "codex-api"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "assert_matches",
-@@ -2138,7 +2138,7 @@
+@@ -2160,7 +2160,7 @@
  
  [[package]]
  name = "codex-app-server"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "app_test_support",
-@@ -2263,7 +2263,7 @@
+@@ -2288,7 +2288,7 @@
  
  [[package]]
  name = "codex-app-server-client"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-api",
   "codex-app-server",
-@@ -2303,7 +2303,7 @@
+@@ -2329,7 +2329,7 @@
  
  [[package]]
  name = "codex-app-server-daemon"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "blake3",
-@@ -2336,7 +2336,7 @@
+@@ -2362,7 +2362,7 @@
  
  [[package]]
  name = "codex-app-server-protocol"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -2371,11 +2371,11 @@
+@@ -2400,11 +2400,11 @@
  
  [[package]]
  name = "codex-app-server-protocol-noop-macros"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  
  [[package]]
  name = "codex-app-server-remote-client"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-app-server-protocol",
   "codex-uds",
-@@ -2395,7 +2395,7 @@
+@@ -2424,7 +2424,7 @@
  
  [[package]]
  name = "codex-app-server-test-client"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "clap",
-@@ -2418,7 +2418,7 @@
+@@ -2447,7 +2447,7 @@
  
  [[package]]
  name = "codex-app-server-transport"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "axum",
-@@ -2469,7 +2469,7 @@
+@@ -2498,7 +2498,7 @@
  
  [[package]]
  name = "codex-apply-patch"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "assert_cmd",
-@@ -2490,7 +2490,7 @@
+@@ -2519,7 +2519,7 @@
  
  [[package]]
  name = "codex-arg0"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "codex-apply-patch",
-@@ -2515,7 +2515,7 @@
+@@ -2544,7 +2544,7 @@
  
  [[package]]
  name = "codex-async-utils"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "pretty_assertions",
   "rand 0.9.3",
-@@ -2525,7 +2525,7 @@
+@@ -2554,7 +2554,7 @@
  
  [[package]]
  name = "codex-attachment-store"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "pretty_assertions",
   "serde",
-@@ -2535,7 +2535,7 @@
+@@ -2564,7 +2564,7 @@
  
  [[package]]
  name = "codex-aws-auth"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "aws-config",
   "aws-credential-types",
-@@ -2561,7 +2561,7 @@
+@@ -2590,7 +2590,7 @@
  
  [[package]]
  name = "codex-backend-client"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -2588,7 +2588,7 @@
+@@ -2617,7 +2617,7 @@
  
  [[package]]
  name = "codex-backend-openapi-models"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "serde",
   "serde_json",
-@@ -2597,7 +2597,7 @@
+@@ -2626,7 +2626,7 @@
  
  [[package]]
  name = "codex-build-info"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-install-context",
   "pretty_assertions",
-@@ -2610,7 +2610,7 @@
+@@ -2639,7 +2639,7 @@
  
  [[package]]
  name = "codex-bwrap"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "cc",
   "libc",
-@@ -2619,7 +2619,7 @@
+@@ -2648,7 +2648,7 @@
  
  [[package]]
  name = "codex-chatgpt"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -2643,7 +2643,7 @@
+@@ -2672,7 +2672,7 @@
  
  [[package]]
  name = "codex-cli"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "app_test_support",
-@@ -2747,7 +2747,7 @@
+@@ -2776,7 +2776,7 @@
  
  [[package]]
  name = "codex-client"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-http-client",
   "eventsource-stream",
-@@ -2761,7 +2761,7 @@
+@@ -2790,7 +2790,7 @@
  
  [[package]]
  name = "codex-cloud-client"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "async-stream",
-@@ -2792,7 +2792,7 @@
+@@ -2821,7 +2821,7 @@
  
  [[package]]
  name = "codex-cloud-config"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "base64 0.22.1",
   "chrono",
-@@ -2822,7 +2822,7 @@
+@@ -2851,7 +2851,7 @@
  
  [[package]]
  name = "codex-code-mode"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-code-mode-protocol",
   "codex-http-client",
-@@ -2846,7 +2846,7 @@
+@@ -2875,7 +2875,7 @@
  
  [[package]]
  name = "codex-code-mode-host"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "axum",
-@@ -2878,7 +2878,7 @@
+@@ -2907,7 +2907,7 @@
  
  [[package]]
  name = "codex-code-mode-protocol"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-protocol",
   "glob",
-@@ -2897,7 +2897,7 @@
+@@ -2926,7 +2926,7 @@
  
  [[package]]
  name = "codex-code-mode-runtime"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "base64 0.22.1",
   "codex-code-mode-protocol",
-@@ -2921,11 +2921,11 @@
+@@ -2950,11 +2950,11 @@
  
  [[package]]
  name = "codex-collaboration-mode-templates"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  
  [[package]]
  name = "codex-config"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -2980,7 +2980,7 @@
+@@ -3009,7 +3009,7 @@
  
  [[package]]
  name = "codex-config-schema"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "clap",
-@@ -2989,7 +2989,7 @@
+@@ -3018,7 +3018,7 @@
  
  [[package]]
  name = "codex-connectors"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "codex-config",
-@@ -3011,7 +3011,7 @@
+@@ -3040,7 +3040,7 @@
  
  [[package]]
  name = "codex-connectors-extension"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-connectors",
   "codex-core-plugins",
-@@ -3025,7 +3025,7 @@
+@@ -3054,7 +3054,7 @@
  
  [[package]]
  name = "codex-context-fragments"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-protocol",
   "codex-protocol-test-support",
-@@ -3036,7 +3036,7 @@
+@@ -3065,7 +3065,7 @@
  
  [[package]]
  name = "codex-core"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "arc-swap",
-@@ -3202,7 +3202,7 @@
+@@ -3232,7 +3232,7 @@
  
  [[package]]
  name = "codex-core-api"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-analytics",
   "codex-app-server-protocol",
-@@ -3226,7 +3226,7 @@
+@@ -3256,7 +3256,7 @@
  
  [[package]]
  name = "codex-core-plugin-common"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-utils-absolute-path",
-  "semver",
-@@ -3237,7 +3237,7 @@
+  "codex-utils-path",
+@@ -3268,7 +3268,7 @@
  
  [[package]]
  name = "codex-core-plugins"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -3299,7 +3299,7 @@
+@@ -3330,7 +3330,7 @@
  
  [[package]]
  name = "codex-diagnostics"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "libc",
   "pretty_assertions",
-@@ -3307,7 +3307,7 @@
+@@ -3338,7 +3338,7 @@
  
  [[package]]
  name = "codex-direct-tool-timing"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-utils-critical-path",
   "pretty_assertions",
-@@ -3318,7 +3318,7 @@
+@@ -3349,7 +3349,7 @@
  
  [[package]]
  name = "codex-environment-id"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "codex-protocol",
-@@ -3332,7 +3332,7 @@
+@@ -3363,7 +3363,7 @@
  
  [[package]]
  name = "codex-exec"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "assert_cmd",
-@@ -3388,7 +3388,7 @@
+@@ -3419,7 +3419,7 @@
  
  [[package]]
  name = "codex-exec-server"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "arc-swap",
-@@ -3463,7 +3463,7 @@
+@@ -3496,7 +3496,7 @@
  
  [[package]]
  name = "codex-exec-server-cli"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "assert_matches",
-@@ -3507,7 +3507,7 @@
+@@ -3540,7 +3540,7 @@
  
  [[package]]
  name = "codex-exec-server-protocol"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "base64 0.22.1",
   "codex-file-system",
-@@ -3525,7 +3525,7 @@
+@@ -3558,7 +3558,7 @@
  
  [[package]]
  name = "codex-exec-server-test-support"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "codex-exec-server",
-@@ -3540,7 +3540,7 @@
+@@ -3573,7 +3573,7 @@
  
  [[package]]
  name = "codex-execpolicy"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "clap",
-@@ -3559,7 +3559,7 @@
+@@ -3592,7 +3592,7 @@
  
  [[package]]
  name = "codex-execpolicy-rules"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "caseless",
   "codex-utils-absolute-path",
-@@ -3572,7 +3572,7 @@
+@@ -3605,7 +3605,7 @@
  
  [[package]]
  name = "codex-experimental-api-macros"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "proc-macro2",
   "quote",
-@@ -3581,7 +3581,7 @@
+@@ -3614,7 +3614,7 @@
  
  [[package]]
  name = "codex-extension-api"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-api",
   "codex-config",
-@@ -3604,7 +3604,7 @@
+@@ -3637,7 +3637,7 @@
  
  [[package]]
  name = "codex-extension-items"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-utils-absolute-path",
   "codex-utils-path-uri",
-@@ -3618,7 +3618,7 @@
+@@ -3651,7 +3651,7 @@
  
  [[package]]
  name = "codex-external-agent-migration"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "chrono",
   "codex-analytics",
-@@ -3649,7 +3649,7 @@
+@@ -3682,7 +3682,7 @@
  
  [[package]]
  name = "codex-features"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-network-policy-types",
   "codex-protocol",
-@@ -3663,7 +3663,7 @@
+@@ -3696,7 +3696,7 @@
  
  [[package]]
  name = "codex-feedback"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "bytes",
-@@ -3691,7 +3691,7 @@
+@@ -3724,7 +3724,7 @@
  
  [[package]]
  name = "codex-file-search"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "clap",
-@@ -3708,7 +3708,7 @@
+@@ -3741,7 +3741,7 @@
  
  [[package]]
  name = "codex-file-system"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "bytes",
   "codex-protocol",
-@@ -3722,7 +3722,7 @@
+@@ -3755,7 +3755,7 @@
  
  [[package]]
  name = "codex-file-watcher"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "notify",
   "pretty_assertions",
-@@ -3733,7 +3733,7 @@
+@@ -3766,7 +3766,7 @@
  
  [[package]]
  name = "codex-git-attribution"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-backend-client",
   "codex-extension-api",
-@@ -3750,7 +3750,7 @@
+@@ -3783,7 +3783,7 @@
  
  [[package]]
  name = "codex-git-utils"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -3778,7 +3778,7 @@
+@@ -3811,7 +3811,7 @@
  
  [[package]]
  name = "codex-goal-extension"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -3803,7 +3803,7 @@
+@@ -3836,7 +3836,7 @@
  
  [[package]]
  name = "codex-guardian-context"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-context-fragments",
   "codex-history",
-@@ -3819,7 +3819,7 @@
+@@ -3852,7 +3852,7 @@
  
  [[package]]
  name = "codex-guardian-reviewer"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "codex-analytics",
-@@ -3857,7 +3857,7 @@
+@@ -3890,7 +3890,7 @@
  
  [[package]]
  name = "codex-guardian-v2"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -3902,7 +3902,7 @@
+@@ -3936,7 +3936,7 @@
  
  [[package]]
  name = "codex-guardian-v3"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -3944,7 +3944,7 @@
+@@ -3978,7 +3978,7 @@
  
  [[package]]
  name = "codex-history"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "codex-protocol",
-@@ -3960,7 +3960,7 @@
+@@ -3994,7 +3994,7 @@
  
  [[package]]
  name = "codex-history-notes-extension"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-analytics",
   "codex-client",
-@@ -3988,7 +3988,7 @@
+@@ -4022,7 +4022,7 @@
  
  [[package]]
  name = "codex-home"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-extension-api",
   "codex-utils-absolute-path",
-@@ -4000,7 +4000,7 @@
+@@ -4034,7 +4034,7 @@
  
  [[package]]
  name = "codex-hooks"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "async-channel",
-@@ -4030,7 +4030,7 @@
+@@ -4064,7 +4064,7 @@
  
  [[package]]
  name = "codex-http-client"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "bytes",
   "codex-utils-cargo-bin",
-@@ -4071,7 +4071,7 @@
+@@ -4105,7 +4105,7 @@
  
  [[package]]
  name = "codex-http-headers-helper"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "codex-utils-process",
-@@ -4084,7 +4084,7 @@
+@@ -4118,7 +4118,7 @@
  
  [[package]]
  name = "codex-image-generation-extension"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "base64 0.22.1",
   "codex-api",
-@@ -4115,7 +4115,7 @@
+@@ -4149,7 +4149,7 @@
  
  [[package]]
  name = "codex-install-context"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-utils-absolute-path",
   "codex-utils-home-dir",
-@@ -4128,7 +4128,7 @@
+@@ -4162,7 +4162,7 @@
  
  [[package]]
  name = "codex-keyring-store"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "keyring",
   "pretty_assertions",
-@@ -4139,7 +4139,7 @@
+@@ -4173,7 +4173,7 @@
  
  [[package]]
  name = "codex-linux-sandbox"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "async-lock",
   "clap",
-@@ -4175,7 +4175,7 @@
+@@ -4209,7 +4209,7 @@
  
  [[package]]
  name = "codex-lmstudio"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-core",
   "codex-http-client",
-@@ -4190,7 +4190,7 @@
+@@ -4224,7 +4224,7 @@
  
  [[package]]
  name = "codex-login"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -4239,7 +4239,7 @@
+@@ -4273,7 +4273,7 @@
  
  [[package]]
  name = "codex-mcp"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "arc-swap",
-@@ -4295,7 +4295,7 @@
+@@ -4330,7 +4330,7 @@
  
  [[package]]
  name = "codex-mcp-extension"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "axum",
-@@ -4328,7 +4328,7 @@
+@@ -4363,7 +4363,7 @@
  
  [[package]]
  name = "codex-memories-extension"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-core",
   "codex-extension-api",
-@@ -4350,7 +4350,7 @@
+@@ -4385,7 +4385,7 @@
  
  [[package]]
  name = "codex-memories-read"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-protocol",
   "codex-shell-command",
-@@ -4360,7 +4360,7 @@
+@@ -4395,7 +4395,7 @@
  
  [[package]]
  name = "codex-memories-write"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -4400,7 +4400,7 @@
+@@ -4435,7 +4435,7 @@
  
  [[package]]
  name = "codex-mermaid"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "insta",
   "pretty_assertions",
-@@ -4409,7 +4409,7 @@
+@@ -4444,7 +4444,7 @@
  
  [[package]]
  name = "codex-message-board"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "base64 0.22.1",
   "caseless",
-@@ -4435,7 +4435,7 @@
+@@ -4470,7 +4470,7 @@
  
  [[package]]
  name = "codex-message-board-mcp"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "axum",
-@@ -4468,7 +4468,7 @@
+@@ -4503,7 +4503,7 @@
  
  [[package]]
  name = "codex-message-history"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-config",
   "memchr",
-@@ -4482,7 +4482,7 @@
+@@ -4517,7 +4517,7 @@
  
  [[package]]
  name = "codex-model-provider"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -4522,7 +4522,7 @@
+@@ -4557,7 +4557,7 @@
  
  [[package]]
  name = "codex-model-provider-info"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-client",
   "codex-http-client",
-@@ -4540,7 +4540,7 @@
+@@ -4575,7 +4575,7 @@
  
  [[package]]
  name = "codex-models-manager"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "chrono",
   "codex-http-client",
-@@ -4561,7 +4561,7 @@
+@@ -4596,7 +4596,7 @@
  
  [[package]]
  name = "codex-multi-env-copy-file"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "codex-config",
-@@ -4587,7 +4587,7 @@
+@@ -4622,7 +4622,7 @@
  
  [[package]]
  name = "codex-mxc-sandbox"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "codex-network-proxy",
-@@ -4607,7 +4607,7 @@
+@@ -4642,7 +4642,7 @@
  
  [[package]]
  name = "codex-network-policy-types"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "schemars 0.8.22",
   "serde",
-@@ -4615,7 +4615,7 @@
+@@ -4650,7 +4650,7 @@
  
  [[package]]
  name = "codex-network-proxy"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "aws-credential-types",
-@@ -4669,7 +4669,7 @@
+@@ -4704,7 +4704,7 @@
  
  [[package]]
  name = "codex-ollama"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "assert_matches",
   "async-stream",
-@@ -4690,7 +4690,7 @@
+@@ -4725,7 +4725,7 @@
  
  [[package]]
  name = "codex-otel"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "arc-swap",
   "bytes",
-@@ -4734,7 +4734,7 @@
+@@ -4770,7 +4770,7 @@
  
  [[package]]
  name = "codex-otel-trace-websocket"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "axum",
-@@ -4745,7 +4745,7 @@
+@@ -4781,7 +4781,7 @@
  
  [[package]]
  name = "codex-plugin"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-config",
   "codex-core-plugin-common",
-@@ -4760,7 +4760,7 @@
+@@ -4796,7 +4796,7 @@
  
  [[package]]
  name = "codex-plugin-archive-verification"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "app_test_support",
-@@ -4789,7 +4789,7 @@
+@@ -4825,7 +4825,7 @@
  
  [[package]]
  name = "codex-plugin-host"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-utils-cargo-bin",
   "codex-utils-process",
-@@ -4806,7 +4806,7 @@
+@@ -4842,7 +4842,7 @@
+ 
+ [[package]]
+ name = "codex-plugin-materialization"
+-version = "0.0.0"
++version = "0.179.0"
+ dependencies = [
+  "chrono",
+  "codex-api",
+@@ -4880,7 +4880,7 @@
  
  [[package]]
  name = "codex-process-hardening"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "libc",
   "pretty_assertions",
-@@ -4814,7 +4814,7 @@
+@@ -4888,7 +4888,7 @@
  
  [[package]]
  name = "codex-prompts"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "codex-collaboration-mode-templates",
-@@ -4834,7 +4834,7 @@
+@@ -4908,7 +4908,7 @@
  
  [[package]]
  name = "codex-protocol"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "chardetng",
-@@ -4882,14 +4882,14 @@
+@@ -4955,14 +4955,14 @@
  
  [[package]]
  name = "codex-protocol-test-support"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-protocol",
  ]
@@ -987,178 +996,178 @@ diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
  [[package]]
  name = "codex-queue-extension"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "codex-core",
-@@ -4911,7 +4911,7 @@
+@@ -4984,7 +4984,7 @@
  
  [[package]]
  name = "codex-realtime-webrtc"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "codex-build-info",
-@@ -4930,7 +4930,7 @@
+@@ -5003,7 +5003,7 @@
  
  [[package]]
  name = "codex-response-debug-context"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "base64 0.22.1",
   "codex-api",
-@@ -4942,7 +4942,7 @@
+@@ -5015,7 +5015,7 @@
  
  [[package]]
  name = "codex-responses-api-proxy"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "bytes",
-@@ -4966,7 +4966,7 @@
+@@ -5039,7 +5039,7 @@
  
  [[package]]
  name = "codex-rmcp-client"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "axum",
-@@ -5019,7 +5019,7 @@
+@@ -5092,7 +5092,7 @@
  
  [[package]]
  name = "codex-rollout"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -5053,7 +5053,7 @@
+@@ -5126,7 +5126,7 @@
  
  [[package]]
  name = "codex-rollout-trace"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "codex-code-mode",
-@@ -5072,7 +5072,7 @@
+@@ -5145,7 +5145,7 @@
  
  [[package]]
  name = "codex-runtime-agent-instance"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "base64 0.22.1",
   "bytes",
-@@ -5101,7 +5101,7 @@
+@@ -5174,7 +5174,7 @@
  
  [[package]]
  name = "codex-sandboxing"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "codex-mxc-sandbox",
-@@ -5129,7 +5129,7 @@
+@@ -5206,7 +5206,7 @@
  
  [[package]]
  name = "codex-secrets"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "age",
   "anyhow",
-@@ -5150,7 +5150,7 @@
+@@ -5227,7 +5227,7 @@
  
  [[package]]
  name = "codex-shell-command"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -5174,7 +5174,7 @@
+@@ -5251,7 +5251,7 @@
  
  [[package]]
  name = "codex-skills"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-protocol",
   "codex-shell-command",
-@@ -5191,7 +5191,7 @@
+@@ -5268,7 +5268,7 @@
  
  [[package]]
  name = "codex-skills-extension"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "assert_matches",
   "blake3",
-@@ -5230,7 +5230,7 @@
+@@ -5307,7 +5307,7 @@
  
  [[package]]
  name = "codex-state"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -5261,7 +5261,7 @@
+@@ -5338,7 +5338,7 @@
  
  [[package]]
  name = "codex-statsig"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "bytes",
-@@ -5285,7 +5285,7 @@
+@@ -5362,7 +5362,7 @@
  
  [[package]]
  name = "codex-tcp-tunnel"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "bytes",
-@@ -5311,7 +5311,7 @@
+@@ -5388,7 +5388,7 @@
  
  [[package]]
  name = "codex-terminal-detection"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "pretty_assertions",
   "supports-color 3.0.2",
-@@ -5320,7 +5320,7 @@
+@@ -5397,7 +5397,7 @@
  
  [[package]]
  name = "codex-test-binary-support"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-arg0",
   "tempfile",
-@@ -5328,7 +5328,7 @@
+@@ -5405,7 +5405,7 @@
  
  [[package]]
  name = "codex-thread-context-ids"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-protocol",
   "codex-thread-context-ids-test-support",
-@@ -5338,14 +5338,14 @@
+@@ -5415,14 +5415,14 @@
  
  [[package]]
  name = "codex-thread-context-ids-test-support"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-thread-context-ids",
  ]
@@ -1166,25 +1175,25 @@ diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
  [[package]]
  name = "codex-thread-manager-sample"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "clap",
-@@ -5356,7 +5356,7 @@
+@@ -5433,7 +5433,7 @@
  
  [[package]]
  name = "codex-thread-store"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "caseless",
   "chrono",
-@@ -5389,14 +5389,14 @@
+@@ -5466,14 +5466,14 @@
  
  [[package]]
  name = "codex-tool-call-id"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "serde",
  ]
@@ -1192,70 +1201,70 @@ diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
  [[package]]
  name = "codex-tools"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "bitflags 2.13.1",
   "codex-attachment-store",
-@@ -5422,7 +5422,7 @@
+@@ -5499,7 +5499,7 @@
  
  [[package]]
  name = "codex-tui"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "app_test_support",
-@@ -5568,7 +5568,7 @@
+@@ -5648,7 +5648,7 @@
  
  [[package]]
  name = "codex-turn-milestones"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-protocol",
   "pretty_assertions",
-@@ -5576,7 +5576,7 @@
+@@ -5656,7 +5656,7 @@
  
  [[package]]
  name = "codex-uds"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "async-io",
   "libc",
-@@ -5590,7 +5590,7 @@
+@@ -5670,7 +5670,7 @@
  
  [[package]]
  name = "codex-user-input"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
-  "codex-protocol",
-@@ -5604,7 +5604,7 @@
+  "codex-file-system",
+@@ -5687,7 +5687,7 @@
  
  [[package]]
  name = "codex-user-verification"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "base64 0.22.1",
   "block2",
-@@ -5625,7 +5625,7 @@
+@@ -5708,7 +5708,7 @@
  
  [[package]]
  name = "codex-utils-absolute-path"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "dirs",
   "dunce",
-@@ -5639,14 +5639,14 @@
+@@ -5722,14 +5722,14 @@
  
  [[package]]
  name = "codex-utils-approval-presets"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-protocol",
  ]
@@ -1263,52 +1272,52 @@ diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
  [[package]]
  name = "codex-utils-audio"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "base64 0.22.1",
   "codex-protocol",
-@@ -5661,7 +5661,7 @@
+@@ -5744,7 +5744,7 @@
  
  [[package]]
  name = "codex-utils-cache"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "lru",
   "sha1 0.10.6",
-@@ -5670,7 +5670,7 @@
+@@ -5753,7 +5753,7 @@
  
  [[package]]
  name = "codex-utils-cached-str"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "schemars 0.8.22",
   "serde",
-@@ -5681,7 +5681,7 @@
+@@ -5764,7 +5764,7 @@
  
  [[package]]
  name = "codex-utils-cargo-bin"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "assert_cmd",
   "runfiles",
-@@ -5690,7 +5690,7 @@
+@@ -5773,7 +5773,7 @@
  
  [[package]]
  name = "codex-utils-cli"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "clap",
   "codex-protocol",
-@@ -5702,25 +5702,25 @@
+@@ -5785,25 +5785,25 @@
  
  [[package]]
  name = "codex-utils-critical-path"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "pretty_assertions",
  ]
@@ -1316,12 +1325,12 @@ diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
  [[package]]
  name = "codex-utils-elapsed"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  
  [[package]]
  name = "codex-utils-fuzzy-match"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "nucleo",
  ]
@@ -1329,16 +1338,16 @@ diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
  [[package]]
  name = "codex-utils-git-discovery"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-git-utils",
   "codex-utils-absolute-path",
-@@ -5733,14 +5733,14 @@
+@@ -5816,14 +5816,14 @@
  
  [[package]]
  name = "codex-utils-head-tail-buffer"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "pretty_assertions",
  ]
@@ -1346,115 +1355,115 @@ diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
  [[package]]
  name = "codex-utils-home-dir"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-utils-absolute-path",
   "dirs",
-@@ -5750,7 +5750,7 @@
+@@ -5833,7 +5833,7 @@
  
  [[package]]
  name = "codex-utils-image"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "base64 0.22.1",
   "blake3",
-@@ -5766,7 +5766,7 @@
+@@ -5849,7 +5849,7 @@
  
  [[package]]
  name = "codex-utils-json-to-toml"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "pretty_assertions",
   "serde_json",
-@@ -5775,7 +5775,7 @@
+@@ -5858,7 +5858,7 @@
  
  [[package]]
  name = "codex-utils-model-facing-id"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "blake3",
   "pretty_assertions",
-@@ -5788,7 +5788,7 @@
+@@ -5871,7 +5871,7 @@
  
  [[package]]
  name = "codex-utils-oss"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-http-client",
   "codex-lmstudio",
-@@ -5800,7 +5800,7 @@
+@@ -5883,7 +5883,7 @@
  
  [[package]]
  name = "codex-utils-output-truncation"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-protocol",
   "codex-utils-string",
-@@ -5810,7 +5810,7 @@
+@@ -5893,7 +5893,7 @@
  
  [[package]]
  name = "codex-utils-path"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-utils-absolute-path",
   "dunce",
-@@ -5821,7 +5821,7 @@
+@@ -5905,7 +5905,7 @@
  
  [[package]]
  name = "codex-utils-path-uri"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "base64 0.22.1",
   "codex-utils-absolute-path",
-@@ -5837,7 +5837,7 @@
+@@ -5921,7 +5921,7 @@
  
  [[package]]
  name = "codex-utils-plugins"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-exec-server-protocol",
   "codex-utils-absolute-path",
-@@ -5847,7 +5847,7 @@
+@@ -5931,7 +5931,7 @@
  
  [[package]]
  name = "codex-utils-process"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "pretty_assertions",
   "tokio",
-@@ -5855,7 +5855,7 @@
+@@ -5939,7 +5939,7 @@
  
  [[package]]
  name = "codex-utils-pty"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "codex-utils-cargo-bin",
-@@ -5875,7 +5875,7 @@
+@@ -5959,7 +5959,7 @@
  
  [[package]]
  name = "codex-utils-redacted-string"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "schemars 0.8.22",
   "serde",
-@@ -5883,14 +5883,14 @@
+@@ -5967,14 +5967,14 @@
  
  [[package]]
  name = "codex-utils-rustls-provider"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "rustls",
  ]
@@ -1462,25 +1471,25 @@ diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
  [[package]]
  name = "codex-utils-sandbox-summary"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-protocol",
   "codex-utils-absolute-path",
-@@ -5900,7 +5900,7 @@
+@@ -5984,7 +5984,7 @@
  
  [[package]]
  name = "codex-utils-sleep-inhibitor"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "core-foundation 0.9.4",
   "libc",
-@@ -5910,14 +5910,14 @@
+@@ -5994,14 +5994,14 @@
  
  [[package]]
  name = "codex-utils-stream-parser"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "pretty_assertions",
  ]
@@ -1488,16 +1497,16 @@ diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
  [[package]]
  name = "codex-utils-string"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "pretty_assertions",
   "regex-lite",
-@@ -5927,14 +5927,14 @@
+@@ -6011,14 +6011,14 @@
  
  [[package]]
  name = "codex-utils-template"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "pretty_assertions",
  ]
@@ -1505,70 +1514,70 @@ diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
  [[package]]
  name = "codex-v8-poc"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "pretty_assertions",
   "v8",
-@@ -5942,7 +5942,7 @@
+@@ -6026,7 +6026,7 @@
  
  [[package]]
  name = "codex-voice-host"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "codex-install-context",
-@@ -5971,7 +5971,7 @@
+@@ -6055,7 +6055,7 @@
  
  [[package]]
  name = "codex-web-search-extension"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-api",
   "codex-core",
-@@ -5995,7 +5995,7 @@
+@@ -6079,7 +6079,7 @@
  
  [[package]]
  name = "codex-websocket-auth"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -6014,7 +6014,7 @@
+@@ -6098,7 +6098,7 @@
  
  [[package]]
  name = "codex-websocket-client"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "codex-http-client",
   "codex-utils-rustls-provider",
-@@ -6031,7 +6031,7 @@
+@@ -6115,7 +6115,7 @@
  
  [[package]]
  name = "codex-windows-sandbox"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -6061,7 +6061,7 @@
+@@ -6145,7 +6145,7 @@
  
  [[package]]
  name = "codex-windows-sandbox-service"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "codex-cloud-config",
-@@ -6079,14 +6079,14 @@
+@@ -6163,14 +6163,14 @@
  
  [[package]]
  name = "codex-windows-sandbox-test-support"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "dirs",
  ]
@@ -1576,25 +1585,25 @@ diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
  [[package]]
  name = "codex-workload-identity"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "base64 0.22.1",
   "codex-http-client",
-@@ -6108,7 +6108,7 @@
+@@ -6192,7 +6192,7 @@
  
  [[package]]
  name = "codex-worktree"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "codex-git-utils",
-@@ -6383,7 +6383,7 @@
+@@ -6468,7 +6468,7 @@
  
  [[package]]
  name = "core_test_support"
 -version = "0.0.0"
-+version = "0.177.4"
++version = "0.179.0"
  dependencies = [
   "anyhow",
   "assert_cmd",
@@ -1661,7 +1670,7 @@ diff --git a/codex-rs/app-server-daemon/src/manual_update.rs b/codex-rs/app-serv
 diff --git a/codex-rs/app-server-daemon/src/update_loop.rs b/codex-rs/app-server-daemon/src/update_loop.rs
 --- a/codex-rs/app-server-daemon/src/update_loop.rs
 +++ b/codex-rs/app-server-daemon/src/update_loop.rs
-@@ -584,6 +584,18 @@
+@@ -785,6 +785,18 @@
      Migration,
  }
  
@@ -1680,9 +1689,9 @@ diff --git a/codex-rs/app-server-daemon/src/update_loop.rs b/codex-rs/app-server
  async fn run_installer_script(
      script: &[u8],
      mode: InstallerMode<'_>,
-@@ -601,7 +613,16 @@
-     let mut command = {
-         let mut command = Command::new("powershell.exe");
+@@ -808,7 +820,16 @@
+         let mut command =
+             Command::new(system_root.join(r"System32\WindowsPowerShell\v1.0\powershell.exe"));
          command.creation_flags(windows_sys::Win32::System::Threading::CREATE_NO_WINDOW);
 -        command.args(["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); try { Invoke-Expression ([Console]::In.ReadToEnd()) } catch { Write-Error $_; exit 1 }"])
 +        command
@@ -1773,7 +1782,7 @@ diff --git a/codex-rs/app-server-daemon/src/update_loop_tests.rs b/codex-rs/app-
 diff --git a/codex-rs/app-server/src/lib.rs b/codex-rs/app-server/src/lib.rs
 --- a/codex-rs/app-server/src/lib.rs
 +++ b/codex-rs/app-server/src/lib.rs
-@@ -1513,9 +1513,11 @@
+@@ -1539,9 +1539,11 @@
  }
  
  fn loader_overrides_with_test_user_config_file(
@@ -1824,16 +1833,19 @@ diff --git a/codex-rs/cli/src/main.rs b/codex-rs/cli/src/main.rs
  )]
  struct MultitoolCli {
      #[clap(flatten)]
-@@ -184,7 +191,7 @@
+@@ -184,10 +191,7 @@
      /// Generate shell completion scripts.
      Completion(CompletionCommand),
  
 -    /// Update Codex to the latest version.
+-    ///
+-    /// If automatic updates are enabled, this also updates the managed background
+-    /// server. Restarting the server may interrupt active or queued work.
 +    /// Update an npm-installed Codux package.
      Update,
  
      /// Diagnose local Codex installation, config, auth, and runtime health.
-@@ -791,6 +798,28 @@
+@@ -797,6 +801,28 @@
      action: UpdateAction,
      cli_executable: Option<&std::path::Path>,
  ) -> anyhow::Result<()> {
@@ -1862,7 +1874,7 @@ diff --git a/codex-rs/cli/src/main.rs b/codex-rs/cli/src/main.rs
      if let UpdateAction::Daemon(source) = action {
          let executable = cli_executable
              .ok_or_else(|| anyhow::anyhow!("Cannot locate the launching Codex CLI"))?;
-@@ -1103,6 +1132,11 @@
+@@ -1160,6 +1186,11 @@
          mut interactive,
          subcommand,
      } = cli;
@@ -1877,7 +1889,7 @@ diff --git a/codex-rs/cli/src/main.rs b/codex-rs/cli/src/main.rs
 diff --git a/codex-rs/tui/src/app.rs b/codex-rs/tui/src/app.rs
 --- a/codex-rs/tui/src/app.rs
 +++ b/codex-rs/tui/src/app.rs
-@@ -227,6 +227,7 @@
+@@ -233,6 +233,7 @@
  mod dynamic_tool_tasks;
  #[cfg(test)]
  pub(crate) use cloud_switch_wait::wait_for_cloud_switch;
@@ -2555,27 +2567,31 @@ new file mode 100644
 diff --git a/codex-rs/tui/src/app/conversation_workspace.rs b/codex-rs/tui/src/app/conversation_workspace.rs
 --- a/codex-rs/tui/src/app/conversation_workspace.rs
 +++ b/codex-rs/tui/src/app/conversation_workspace.rs
-@@ -277,7 +277,15 @@
+@@ -389,7 +389,19 @@
+                 dispatch_docked_key(view, &mut thread_view.chat_widget, key, activation);
              }
              if view.is_complete() {
-                 self.agents_overview.workspace.focus = None;
--                self.focus_workspace_composer(tui);
+-                self.close_command_center(tui, app_server).await;
 +                if self.keymap.list.action_for(key) == Some(crate::keymap::ListAction::Cancel)
 +                    && self.transcript_view.is_activity_focused()
 +                {
-+                    // Dismissing agents returns to the selected Codux card. Explicit
-+                    // composer focus and thread activation still clear browsing normally.
++                    // Dismissing agents retains the selected Codux card, while still
++                    // cancelling upstream Cloud inventory work owned by the closed pane.
++                    self.agents_overview.workspace.focus = None;
 +                    self.cancel_pending_key_chord();
++                    self.conversation_frame = Default::default();
++                    self.cancel_cloud_inventory_refresh(app_server).await;
++                    self.leave_reconnect_overview();
 +                } else {
-+                    self.focus_workspace_composer(tui);
++                    self.close_command_center(tui, app_server).await;
 +                }
-                 self.conversation_frame = Default::default();
              }
          }
+         tui.frame_requester().schedule_frame();
 diff --git a/codex-rs/tui/src/app/event_dispatch.rs b/codex-rs/tui/src/app/event_dispatch.rs
 --- a/codex-rs/tui/src/app/event_dispatch.rs
 +++ b/codex-rs/tui/src/app/event_dispatch.rs
-@@ -1004,6 +1004,12 @@
+@@ -1083,6 +1083,12 @@
                  if self.chat_widget.thread_id() != Some(thread_id) {
                      return Ok(AppRunControl::Continue);
                  }
@@ -2588,7 +2604,7 @@ diff --git a/codex-rs/tui/src/app/event_dispatch.rs b/codex-rs/tui/src/app/event
                  if self.app_server_target.uses_remote_workspace()
                      && (!prompt.local_images.is_empty()
                          || prompt.text.trim_start().starts_with(['/', '!']))
-@@ -1272,6 +1278,7 @@
+@@ -1356,6 +1362,7 @@
                  tui.frame_requester().schedule_frame();
              }
              AppEvent::EndInitialHistoryReplayBuffer => {
@@ -2596,7 +2612,7 @@ diff --git a/codex-rs/tui/src/app/event_dispatch.rs b/codex-rs/tui/src/app/event
                  self.scrollback_has_older_history = self
                      .chat_widget
                      .thread_id()
-@@ -2277,6 +2284,9 @@
+@@ -2450,6 +2457,9 @@
                      };
                      match origin {
                          RateLimitRefreshOrigin::Recovery | RateLimitRefreshOrigin::Periodic => {
@@ -2606,7 +2622,7 @@ diff --git a/codex-rs/tui/src/app/event_dispatch.rs b/codex-rs/tui/src/app/event
                              for snapshot in snapshots {
                                  self.chat_widget.on_rate_limit_snapshot(Some(snapshot));
                              }
-@@ -2308,7 +2318,11 @@
+@@ -2481,7 +2491,11 @@
                              tui.frame_requester().schedule_frame();
                          }
                          RateLimitRefreshOrigin::StatusCommand { request_id } => {
@@ -2619,7 +2635,7 @@ diff --git a/codex-rs/tui/src/app/event_dispatch.rs b/codex-rs/tui/src/app/event
                          }
                          RateLimitRefreshOrigin::UsageMenu { request_id } => {
                              self.chat_widget.finish_usage_menu_rate_limit_refresh(
-@@ -4292,6 +4306,45 @@
+@@ -4559,6 +4573,45 @@
                          self.chat_widget.report_config_save_error(message);
                      }
                  }
@@ -2680,7 +2696,7 @@ diff --git a/codex-rs/tui/src/app/history_pagination_tests.rs b/codex-rs/tui/src
 diff --git a/codex-rs/tui/src/app/input.rs b/codex-rs/tui/src/app/input.rs
 --- a/codex-rs/tui/src/app/input.rs
 +++ b/codex-rs/tui/src/app/input.rs
-@@ -836,11 +836,13 @@
+@@ -923,11 +923,13 @@
  
          let find_transcript = self.keymap.app.find_transcript.is_pressed(key_event);
          let select_transcript = self.keymap.app.select_transcript.is_pressed(key_event);
@@ -2699,7 +2715,7 @@ diff --git a/codex-rs/tui/src/app/input.rs b/codex-rs/tui/src/app/input.rs
              self.scrollback_has_older_history = self
                  .chat_widget
                  .thread_id()
-@@ -1047,7 +1049,9 @@
+@@ -1137,7 +1139,9 @@
      }
  
      pub(crate) fn should_handle_backtrack_esc(&self, key_event: KeyEvent) -> bool {
@@ -2710,7 +2726,7 @@ diff --git a/codex-rs/tui/src/app/input.rs b/codex-rs/tui/src/app/input.rs
              && !self.chat_widget.has_provider_error()
              && !self.chat_widget.side_conversation_active()
              && !self.chat_widget.shortcut_overlay_visible()
-@@ -1057,7 +1061,8 @@
+@@ -1147,7 +1151,8 @@
      }
  
      pub(super) fn should_reject_side_backtrack_esc(&self, key_event: KeyEvent) -> bool {
@@ -2723,7 +2739,7 @@ diff --git a/codex-rs/tui/src/app/input.rs b/codex-rs/tui/src/app/input.rs
 diff --git a/codex-rs/tui/src/app/owned_transcript.rs b/codex-rs/tui/src/app/owned_transcript.rs
 --- a/codex-rs/tui/src/app/owned_transcript.rs
 +++ b/codex-rs/tui/src/app/owned_transcript.rs
-@@ -21,7 +21,6 @@
+@@ -22,7 +22,6 @@
  use crate::custom_terminal::Frame;
  use crate::empty_state_animation::ComposerState;
  use crate::footer_hint::HintFocus;
@@ -2731,7 +2747,7 @@ diff --git a/codex-rs/tui/src/app/owned_transcript.rs b/codex-rs/tui/src/app/own
  use crate::history_cell::HistoryRenderMode;
  use crate::keymap::KeymapContext;
  use crate::keymap::bindings_for_action;
-@@ -177,6 +176,10 @@
+@@ -182,6 +181,10 @@
          settings: &crate::local_settings::LocalSettings,
          keymap: &RuntimeKeymap,
      ) -> bool {
@@ -2742,7 +2758,7 @@ diff --git a/codex-rs/tui/src/app/owned_transcript.rs b/codex-rs/tui/src/app/own
          let chat_widget = &self.chat_widget;
          let transcript_width = chat_widget.history_wrap_width(width);
          let view = &mut self.transcript_view;
-@@ -185,12 +188,19 @@
+@@ -190,12 +193,19 @@
          view.copy_on_select_clear_selection = settings.tui.copy_on_select_clear_selection;
          view.set_keymap_bindings(keymap);
          view.set_presentation(view.is_detailed(), chat_widget.history_render_mode());
@@ -2766,7 +2782,7 @@ diff --git a/codex-rs/tui/src/app/owned_transcript.rs b/codex-rs/tui/src/app/own
          let active_key = chat_widget.active_cell_transcript_key();
          let detailed = view.is_detailed();
          let search_changed = view.sync_search_live_tail(transcript_width, active_key, |width| {
-@@ -201,8 +211,8 @@
+@@ -206,8 +216,8 @@
                  chat_widget.active_cell_transcript_hyperlink_lines(width)
              })
          } else {
@@ -2777,7 +2793,7 @@ diff --git a/codex-rs/tui/src/app/owned_transcript.rs b/codex-rs/tui/src/app/own
              })
          };
          changed || search_changed
-@@ -883,6 +893,7 @@
+@@ -904,6 +914,7 @@
          self.conversation_frame.restore_header = None;
          let area = self.conversation_area(viewport);
          self.resize_owned_conversation(area.width);
@@ -2785,15 +2801,15 @@ diff --git a/codex-rs/tui/src/app/owned_transcript.rs b/codex-rs/tui/src/app/own
          self.sync_warnings();
          let motion = MotionMode::from_animations_enabled(
              self.local_settings.tui.animations && self.local_settings.tui.effects.shimmer,
-@@ -1120,6 +1131,7 @@
-         );
+@@ -1185,6 +1196,7 @@
+         }
          let first_image = frame.image_placements.len();
          prepared.paint_foreground(frame, chat_widget, view, &bottom, bottom_area);
 +        crate::codux_mermaid::clear_occluded_rows(frame.buffer);
          let animating =
              view.is_following() && active_key.is_some_and(|key| key.animation_tick.is_some());
          let loading = view.is_loading_history() && motion == MotionMode::Animated;
-@@ -1315,6 +1327,7 @@
+@@ -1393,6 +1405,7 @@
              );
          }
          dialog.render(area, frame.buffer);
@@ -2801,7 +2817,7 @@ diff --git a/codex-rs/tui/src/app/owned_transcript.rs b/codex-rs/tui/src/app/own
          frame.cursor_position = dialog.cursor_pos(area).map(Into::into);
          frame.set_cursor_style(dialog.cursor_style(area));
      }
-@@ -1474,6 +1487,28 @@
+@@ -1552,6 +1565,28 @@
                  return Ok(false);
              }
          }
@@ -2830,7 +2846,7 @@ diff --git a/codex-rs/tui/src/app/owned_transcript.rs b/codex-rs/tui/src/app/own
          // Raw pastes can arrive as thousands of Char/Enter/Tab events. Honor the composer's
          // paste batching instead of rendering the entire screen before each buffered key.
          // Keys owned by the transcript and non-text keys still need fresh geometry immediately.
-@@ -1481,6 +1516,9 @@
+@@ -1559,6 +1594,9 @@
              && key.kind != KeyEventKind::Release
              // Route this key against the hint it arrived on, before refreshing geometry.
              && !self.chat_widget.interrupts_acknowledged_steer(*key)
@@ -2840,7 +2856,7 @@ diff --git a/codex-rs/tui/src/app/owned_transcript.rs b/codex-rs/tui/src/app/own
              && (!self.chat_widget.is_in_paste_burst()
                  || self.transcript_view.is_search_editing()
                  || self.transcript_view.is_activity_focused()
-@@ -1518,6 +1556,15 @@
+@@ -1596,6 +1634,15 @@
              tui.frame_requester().schedule_frame();
              return Ok(true);
          }
@@ -2856,7 +2872,7 @@ diff --git a/codex-rs/tui/src/app/owned_transcript.rs b/codex-rs/tui/src/app/own
          // Read-only Escape belongs to session navigation, even when the transcript is scrolled.
          // Search and selection still consume Escape first to dismiss their interaction.
          if let TuiEvent::Key(key) = event
-@@ -1549,25 +1596,6 @@
+@@ -1627,25 +1674,6 @@
              && self.handle_owned_backtrack_event(tui, event)?
          {
              self.request_owned_history(tui, app_server);
@@ -3096,7 +3112,7 @@ diff --git a/codex-rs/tui/src/app/owned_transcript_tests.rs b/codex-rs/tui/src/a
          presentation: Default::default(),
          message: message.to_string(),
          text_elements: Vec::new(),
-@@ -1877,8 +1879,8 @@
+@@ -2013,8 +2015,8 @@
          &tui.terminal,
      ));
      assert!(
@@ -3160,7 +3176,7 @@ diff --git a/codex-rs/tui/src/app/snapshots/codex_tui__app__owned_transcript__te
 diff --git a/codex-rs/tui/src/app/tests.rs b/codex-rs/tui/src/app/tests.rs
 --- a/codex-rs/tui/src/app/tests.rs
 +++ b/codex-rs/tui/src/app/tests.rs
-@@ -4448,7 +4448,7 @@
+@@ -4461,7 +4461,7 @@
      let size = Size::new(/*width*/ 100, /*height*/ 18);
      let composer_gutter = |app: &mut App, tui: &mut crate::tui::Tui| -> Result<String> {
          crate::terminal_palette::with_test_default_colors(
@@ -3169,7 +3185,7 @@ diff --git a/codex-rs/tui/src/app/tests.rs b/codex-rs/tui/src/app/tests.rs
                  fg: (220, 220, 220),
                  bg: (20, 20, 20),
              },
-@@ -5537,11 +5537,11 @@
+@@ -5572,11 +5572,11 @@
          assert_eq!(app.current_displayed_thread_id(), Some(expected));
      }
  
@@ -3183,7 +3199,7 @@ diff --git a/codex-rs/tui/src/app/tests.rs b/codex-rs/tui/src/app/tests.rs
          fg: (80, 80, 106),
          bg: (238, 241, 246),
      };
-@@ -8908,6 +8908,8 @@
+@@ -8917,6 +8917,8 @@
  
      let user_cell = |text: &str| -> Arc<dyn HistoryCell> {
          Arc::new(UserHistoryCell {
@@ -3192,7 +3208,7 @@ diff --git a/codex-rs/tui/src/app/tests.rs b/codex-rs/tui/src/app/tests.rs
              presentation: Default::default(),
              message: text.to_string(),
              text_elements: Vec::new(),
-@@ -10874,6 +10876,8 @@
+@@ -10933,6 +10935,8 @@
                       remote_image_urls: Vec<String>|
       -> Arc<dyn HistoryCell> {
          Arc::new(UserHistoryCell {
@@ -3201,7 +3217,7 @@ diff --git a/codex-rs/tui/src/app/tests.rs b/codex-rs/tui/src/app/tests.rs
              presentation: Default::default(),
              message: text.to_string(),
              text_elements,
-@@ -13220,6 +13224,8 @@
+@@ -13288,6 +13292,8 @@
      app.chat_widget
          .apply_external_edit("draft prompt".to_string());
      app.transcript_cells = vec![Arc::new(UserHistoryCell {
@@ -3332,7 +3348,7 @@ diff --git a/codex-rs/tui/src/app/transcript_export_tests.rs b/codex-rs/tui/src/
 diff --git a/codex-rs/tui/src/app/view_history.rs b/codex-rs/tui/src/app/view_history.rs
 --- a/codex-rs/tui/src/app/view_history.rs
 +++ b/codex-rs/tui/src/app/view_history.rs
-@@ -144,6 +144,9 @@
+@@ -174,6 +174,9 @@
                  phase,
                  interrupted_item,
                  completed_item_id,
@@ -3342,7 +3358,7 @@ diff --git a/codex-rs/tui/src/app/view_history.rs b/codex-rs/tui/src/app/view_hi
                  source,
                  copy_source,
                  cwd,
-@@ -157,7 +160,10 @@
+@@ -187,7 +190,10 @@
                      inline_visualization_context,
                  )
                  .with_copy_source(copy_source)
@@ -3354,7 +3370,7 @@ diff --git a/codex-rs/tui/src/app/view_history.rs b/codex-rs/tui/src/app/view_hi
                  cell.interrupted_item = interrupted_item;
                  cell.phase = phase;
                  self.consolidate_agent_message(
-@@ -177,8 +183,17 @@
+@@ -207,8 +213,17 @@
                      );
                  let start = range.start;
                  let end = start + fragments;
@@ -3377,7 +3393,7 @@ diff --git a/codex-rs/tui/src/app/view_history.rs b/codex-rs/tui/src/app/view_hi
 diff --git a/codex-rs/tui/src/app_backtrack.rs b/codex-rs/tui/src/app_backtrack.rs
 --- a/codex-rs/tui/src/app_backtrack.rs
 +++ b/codex-rs/tui/src/app_backtrack.rs
-@@ -547,6 +547,33 @@
+@@ -556,6 +556,33 @@
          let selection = self.backtrack_selection(self.backtrack.nth_user_message);
          self.reset_backtrack_state();
          selection
@@ -3411,7 +3427,7 @@ diff --git a/codex-rs/tui/src/app_backtrack.rs b/codex-rs/tui/src/app_backtrack.
      }
  
      fn backtrack_selection(&self, nth_user_message: usize) -> Option<BacktrackSelection> {
-@@ -1279,6 +1306,8 @@
+@@ -1338,6 +1365,8 @@
          assert!(!has_backtrack_target(&cells));
  
          cells.push(Arc::new(UserHistoryCell {
@@ -3423,7 +3439,7 @@ diff --git a/codex-rs/tui/src/app_backtrack.rs b/codex-rs/tui/src/app_backtrack.
 diff --git a/codex-rs/tui/src/app_event.rs b/codex-rs/tui/src/app_event.rs
 --- a/codex-rs/tui/src/app_event.rs
 +++ b/codex-rs/tui/src/app_event.rs
-@@ -1486,6 +1486,9 @@
+@@ -1587,6 +1587,9 @@
          phase: Option<codex_protocol::models::MessagePhase>,
          interrupted_item: Option<(String, String)>,
          completed_item_id: Option<String>,
@@ -3433,7 +3449,7 @@ diff --git a/codex-rs/tui/src/app_event.rs b/codex-rs/tui/src/app_event.rs
          source: String,
          copy_source: Option<String>,
          cwd: PathBuf,
-@@ -2043,6 +2046,20 @@
+@@ -2173,6 +2176,20 @@
  
      /// Runtime syntax theme preview changed; refresh theme-derived UI colors.
      SyntaxThemePreviewed,
@@ -3457,19 +3473,19 @@ diff --git a/codex-rs/tui/src/app_event.rs b/codex-rs/tui/src/app_event.rs
 diff --git a/codex-rs/tui/src/app_server_session/history.rs b/codex-rs/tui/src/app_server_session/history.rs
 --- a/codex-rs/tui/src/app_server_session/history.rs
 +++ b/codex-rs/tui/src/app_server_session/history.rs
-@@ -434,9 +434,10 @@
-         let Some(mut state) = self.history_pagination.get(&thread_id).cloned() else {
-             return Ok(Vec::new());
-         };
+@@ -492,9 +492,10 @@
+             }
+             state.next_item_cursor = None;
+         }
 -        let items = self
 +        let mut items = self
              .merge_thread_item_page(thread_id, page, &mut state, turns, usize::MAX)
              .await?;
 +        crate::thread_transcript::codux_history::enrich_page(thread_id, turns, &mut items);
-         mark_loaded_interruptions(turns, state.next_item_cursor.as_deref());
+         mark_loaded_notices(turns, &mut state);
          state.loading_older = false;
          self.history_pagination.insert(thread_id, state);
-@@ -624,6 +625,8 @@
+@@ -729,6 +730,8 @@
                  thread.turns = latest.turns;
              }
              self.history_pagination.entry(thread_id).or_default();
@@ -3478,19 +3494,19 @@ diff --git a/codex-rs/tui/src/app_server_session/history.rs b/codex-rs/tui/src/a
              return Ok(());
          }
  
-@@ -787,6 +790,8 @@
+@@ -920,6 +923,8 @@
              // Keep incomplete history ineligible even where an older item cursor would suffice.
              state.next_item_cursor = None;
          }
 +        crate::thread_transcript::codux_history::prepare(thread, !self.uses_remote_workspace())
 +            .await;
-         mark_loaded_interruptions(&mut thread.turns, state.next_item_cursor.as_deref());
+         mark_loaded_notices(&mut thread.turns, &mut state);
          if config.is_some() {
              self.history_pagination.insert(thread_id, state);
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer.rs b/codex-rs/tui/src/bottom_pane/chat_composer.rs
 --- a/codex-rs/tui/src/bottom_pane/chat_composer.rs
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer.rs
-@@ -26,6 +26,8 @@
+@@ -28,6 +28,8 @@
  //! Fullscreen limits the composer height; wheel browsing preserves the caret until editor input.
  //! Transcript interactions borrow the hint footer through `ComposerRenderOptions`;
  //! its resolved presentation drives height, painting, and the focused cursor together.
@@ -3499,7 +3515,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer.rs b/codex-rs/tui/src/bo
  //!
  //! Preset submenu hints borrow slots and reflow with the composer.
  //!
-@@ -309,6 +311,8 @@
+@@ -308,6 +310,8 @@
  //! Mouse edits flush pending typing; selection and copy behavior lives in [`mouse`]. Confirmed
  //! explicit copies clear the selection while preserving the draft and cursor. Footer text uses a separate
  //! read-only selection owner over its final rendered cells.
@@ -3508,7 +3524,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer.rs b/codex-rs/tui/src/bo
  //!
  //! See `codex-rs/tui/src/bottom_pane/paste_burst.rs` for the detailed state machine.
  //!
-@@ -594,6 +598,7 @@
+@@ -591,6 +595,7 @@
                  | SlashCommand::Usage
                  | SlashCommand::Ide
                  | SlashCommand::DebugConfig
@@ -3516,7 +3532,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer.rs b/codex-rs/tui/src/bo
                  | SlashCommand::Theme
                  | SlashCommand::Pets
                  | SlashCommand::Ps
-@@ -815,6 +820,7 @@
+@@ -800,6 +805,7 @@
              dots_enabled: false,
              dot_images: false,
              footer: Box::new(FooterState {
@@ -3524,7 +3540,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer.rs b/codex-rs/tui/src/bo
                  quit_shortcut_expires_at: None,
                  quit_shortcut_key: key_hint::ctrl(KeyCode::Char('c')),
                  esc_backtrack_hint: false,
-@@ -4585,6 +4591,14 @@
+@@ -4586,6 +4592,14 @@
      /// Returning `false` means the value was unchanged, so callers can skip redraw work. This
      /// field is intentionally just cached presentation state; `ChatComposer` does not infer which
      /// thread is active on its own.
@@ -3539,7 +3555,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer.rs b/codex-rs/tui/src/bo
      pub(crate) fn set_active_agent_label(&mut self, active_agent_label: Option<String>) -> bool {
          if self.footer.active_agent_label == active_agent_label {
              return false;
-@@ -4896,6 +4910,12 @@
+@@ -4811,6 +4825,12 @@
                          } else {
                              Some(self.right_footer_line_with_context())
                          };
@@ -3552,7 +3568,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer.rs b/codex-rs/tui/src/bo
                      let right_width = right_line.as_ref().map(|l| l.width() as u16).unwrap_or(0);
                      let can_show_left_and_context =
                          can_show_left_with_context(hint_rect, left_width, right_width);
-@@ -5208,7 +5228,7 @@
+@@ -5123,7 +5143,7 @@
  
      #[test]
      fn composer_with_light_or_missing_palette() {
@@ -3580,15 +3596,15 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/composer_layout.rs b/cod
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/footer_state.rs b/codex-rs/tui/src/bottom_pane/chat_composer/footer_state.rs
 --- a/codex-rs/tui/src/bottom_pane/chat_composer/footer_state.rs
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer/footer_state.rs
-@@ -105,7 +105,6 @@
-     pub(super) fn footer_props(&self) -> FooterProps {
-         FooterProps {
-             mode: self.footer_mode(),
+@@ -108,7 +108,6 @@
+                 crate::terminal_capabilities::keyboard_modes::supports_modifier_key_reporting(
+                     self.enhanced_keys_supported,
+                 ),
 -            esc_backtrack_hint: self.footer.esc_backtrack_hint,
              is_task_running: self.is_task_running,
              queue_submissions: self.queue_submissions,
              quit_shortcut_key: self.footer.quit_shortcut_key,
-@@ -369,16 +368,25 @@
+@@ -400,16 +399,25 @@
                  line.extend(shortcuts.spans);
              }
          }
@@ -3624,7 +3640,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/footer_state.rs b/codex-
          }
          Paragraph::new(text).render(hint_area, buf);
      }
-@@ -396,6 +404,7 @@
+@@ -427,6 +435,7 @@
  }
  
  pub(super) struct FooterState {
@@ -3787,7 +3803,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/passive_hints.rs b/codex
          hints.add(Shell, self.shell_mode_footer_line());
          hints.add(Vim, self.vim_mode_indicator_span().map(Line::from));
          let can_navigate = self.has_focus && self.draft.input_enabled && !self.popup_active();
-@@ -370,7 +398,7 @@
+@@ -365,7 +393,7 @@
              && self.footer.side_conversation_context_label.is_none()
              && !self.is_bang_shell_command()
          {
@@ -4300,7 +4316,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/status_surface_tests.rs 
          Some("ctrl+o t/f4 inspect activity")
      );
  }
-@@ -919,9 +930,11 @@
+@@ -955,9 +966,11 @@
      composer.set_input_enabled(/*enabled*/ false, /*placeholder*/ None);
      assert_eq!(composer.footer_hint_height(/*width*/ 18, options), 0);
      let (text, _) = render(&composer, /*width*/ 80, /*footer*/ None);
@@ -4315,7 +4331,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/status_surface_tests.rs 
      );
  }
  
-@@ -932,7 +945,7 @@
+@@ -968,7 +981,7 @@
      for (width, height, extra_prompt_rows, snapshot) in [
          (130, None, 0, Some("shortcut_help_above_wide")),
          (40, None, 0, Some("shortcut_help_above_narrow")),
@@ -4324,7 +4340,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/status_surface_tests.rs 
          (80, Some(12), 0, None),
      ] {
          if height == Some(24) {
-@@ -1070,7 +1083,10 @@
+@@ -1112,7 +1125,10 @@
              /*footer*/ None,
              /*height*/ Some(8),
          );
@@ -4339,16 +4355,15 @@ diff --git a/codex-rs/tui/src/bottom_pane/chat_composer/status_surface_tests.rs 
 diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pane/footer.rs
 --- a/codex-rs/tui/src/bottom_pane/footer.rs
 +++ b/codex-rs/tui/src/bottom_pane/footer.rs
-@@ -53,7 +53,7 @@
- #[derive(Clone, Debug)]
+@@ -54,7 +54,6 @@
  pub(crate) struct FooterProps {
      pub(crate) mode: FooterMode,
+     pub(crate) supports_modifier_key_reporting: bool,
 -    pub(crate) esc_backtrack_hint: bool,
-+
      pub(crate) is_task_running: bool,
      pub(crate) queue_submissions: bool,
      pub(crate) collaboration_modes_enabled: bool,
-@@ -121,7 +121,7 @@
+@@ -124,7 +123,7 @@
              insert_newline: Some(key_hint::ctrl(KeyCode::Char('j')).into()),
              external_editor: Some(key_hint::ctrl(KeyCode::Char('g')).into()),
              edit_previous: Some(key_hint::plain(KeyCode::Esc).into()),
@@ -4357,7 +4372,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
              find_transcript: Some(key_hint::plain(KeyCode::F(3)).into()),
              focus_activity: Some(key_hint::plain(KeyCode::F(4)).into()),
              history_search: Some(key_hint::ctrl(KeyCode::Char('r')).into()),
-@@ -722,6 +722,53 @@
+@@ -734,6 +733,53 @@
      }
  }
  
@@ -4411,7 +4426,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
  pub(crate) fn inset_footer_hint_area(mut area: Rect) -> Rect {
      if area.width > 2 {
          area.x += 2;
-@@ -779,7 +826,7 @@
+@@ -791,7 +837,7 @@
              )]
          }
          FooterMode::ShortcutOverlay(_) => shortcut_overlay::lines(props, u16::MAX),
@@ -4420,7 +4435,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
          FooterMode::ComposerHasDraft => {
              let state = LeftSideState {
                  hint: if show_queue_hint {
-@@ -918,19 +965,13 @@
+@@ -930,19 +976,13 @@
      line
  }
  
@@ -4447,7 +4462,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
  }
  
  pub(crate) fn context_window_line(percent: Option<i64>, used_tokens: Option<i64>) -> Line<'static> {
-@@ -963,6 +1004,53 @@
+@@ -975,6 +1015,53 @@
      use ratatui::Terminal;
      use ratatui::backend::Backend;
      use ratatui::backend::TestBackend;
@@ -4501,205 +4516,186 @@ diff --git a/codex-rs/tui/src/bottom_pane/footer.rs b/codex-rs/tui/src/bottom_pa
  
      #[test]
      fn voice_live_microphone_indicator_is_red() {
-@@ -1280,7 +1368,7 @@
-             "footer_shortcuts_default",
+@@ -1293,7 +1380,6 @@
              FooterProps {
                  mode: FooterMode::ComposerEmpty,
+                 supports_modifier_key_reporting: false,
 -                esc_backtrack_hint: false,
-+
                  is_task_running: false,
                  queue_submissions: false,
                  collaboration_modes_enabled: false,
-@@ -1296,7 +1384,6 @@
-             "footer_shortcuts_shift_and_esc",
+@@ -1310,7 +1396,6 @@
              FooterProps {
                  mode: FooterMode::ShortcutOverlay(Default::default()),
+                 supports_modifier_key_reporting: false,
 -                esc_backtrack_hint: true,
                  is_task_running: false,
                  queue_submissions: false,
                  collaboration_modes_enabled: false,
-@@ -1315,7 +1402,6 @@
-             "footer_shortcuts_collaboration_modes_enabled",
+@@ -1330,7 +1415,6 @@
              FooterProps {
                  mode: FooterMode::ShortcutOverlay(Default::default()),
+                 supports_modifier_key_reporting: false,
 -                esc_backtrack_hint: false,
                  is_task_running: false,
                  queue_submissions: false,
                  collaboration_modes_enabled: true,
-@@ -1331,7 +1417,6 @@
-             "footer_shortcuts_running",
+@@ -1347,7 +1431,6 @@
              FooterProps {
                  mode: FooterMode::ShortcutOverlay(Default::default()),
+                 supports_modifier_key_reporting: false,
 -                esc_backtrack_hint: false,
                  is_task_running: true,
                  queue_submissions: false,
                  collaboration_modes_enabled: false,
-@@ -1347,7 +1432,7 @@
-             "footer_ctrl_c_quit_idle",
+@@ -1364,7 +1447,6 @@
              FooterProps {
                  mode: FooterMode::QuitShortcutReminder,
+                 supports_modifier_key_reporting: false,
 -                esc_backtrack_hint: false,
-+
                  is_task_running: false,
                  queue_submissions: false,
                  collaboration_modes_enabled: false,
-@@ -1363,7 +1448,7 @@
-             "footer_esc_hint_idle",
+@@ -1381,7 +1463,6 @@
              FooterProps {
                  mode: FooterMode::EscHint,
+                 supports_modifier_key_reporting: false,
 -                esc_backtrack_hint: false,
-+
                  is_task_running: false,
                  queue_submissions: false,
                  collaboration_modes_enabled: false,
-@@ -1379,7 +1464,7 @@
-             "footer_esc_hint_primed",
+@@ -1398,7 +1479,6 @@
              FooterProps {
                  mode: FooterMode::EscHint,
+                 supports_modifier_key_reporting: false,
 -                esc_backtrack_hint: true,
-+
                  is_task_running: false,
                  queue_submissions: false,
                  collaboration_modes_enabled: false,
-@@ -1395,7 +1480,7 @@
-             "footer_shortcuts_context_running",
+@@ -1415,7 +1495,6 @@
              FooterProps {
                  mode: FooterMode::ComposerEmpty,
+                 supports_modifier_key_reporting: false,
 -                esc_backtrack_hint: false,
-+
                  is_task_running: true,
                  queue_submissions: false,
                  collaboration_modes_enabled: false,
-@@ -1413,7 +1498,7 @@
-             "footer_context_tokens_used",
+@@ -1434,7 +1513,6 @@
              FooterProps {
                  mode: FooterMode::ComposerEmpty,
+                 supports_modifier_key_reporting: false,
 -                esc_backtrack_hint: false,
-+
                  is_task_running: false,
                  queue_submissions: false,
                  collaboration_modes_enabled: false,
-@@ -1431,7 +1516,7 @@
-             "footer_composer_has_draft_queue_hint_enabled",
+@@ -1453,7 +1531,6 @@
              FooterProps {
                  mode: FooterMode::ComposerHasDraft,
+                 supports_modifier_key_reporting: false,
 -                esc_backtrack_hint: false,
-+
                  is_task_running: true,
                  queue_submissions: false,
                  collaboration_modes_enabled: false,
-@@ -1445,7 +1530,7 @@
- 
+@@ -1468,7 +1545,6 @@
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
+             supports_modifier_key_reporting: false,
 -            esc_backtrack_hint: false,
-+
              is_task_running: false,
              queue_submissions: false,
              collaboration_modes_enabled: true,
-@@ -1472,7 +1557,7 @@
- 
+@@ -1496,7 +1572,6 @@
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
+             supports_modifier_key_reporting: false,
 -            esc_backtrack_hint: false,
-+
              is_task_running: true,
              queue_submissions: false,
              collaboration_modes_enabled: true,
-@@ -1492,7 +1577,7 @@
- 
+@@ -1517,7 +1592,6 @@
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
+             supports_modifier_key_reporting: false,
 -            esc_backtrack_hint: false,
-+
              is_task_running: false,
              queue_submissions: false,
              collaboration_modes_enabled: false,
-@@ -1507,7 +1592,7 @@
- 
+@@ -1533,7 +1607,6 @@
          let props = FooterProps {
              mode: FooterMode::ComposerHasDraft,
+             supports_modifier_key_reporting: false,
 -            esc_backtrack_hint: false,
-+
              is_task_running: true,
              queue_submissions: false,
              collaboration_modes_enabled: false,
-@@ -1522,7 +1607,7 @@
- 
+@@ -1549,7 +1622,6 @@
          let props = FooterProps {
              mode: FooterMode::ComposerHasDraft,
+             supports_modifier_key_reporting: false,
 -            esc_backtrack_hint: false,
-+
              is_task_running: false,
              queue_submissions: false,
              collaboration_modes_enabled: false,
-@@ -1537,7 +1622,7 @@
- 
+@@ -1565,7 +1637,6 @@
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
+             supports_modifier_key_reporting: false,
 -            esc_backtrack_hint: false,
-+
              is_task_running: false,
              queue_submissions: false,
              collaboration_modes_enabled: true,
-@@ -1566,7 +1651,7 @@
- 
+@@ -1595,7 +1666,6 @@
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
+             supports_modifier_key_reporting: false,
 -            esc_backtrack_hint: false,
-+
              is_task_running: false,
              queue_submissions: false,
              collaboration_modes_enabled: true,
-@@ -1587,7 +1672,7 @@
- 
+@@ -1617,7 +1687,6 @@
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
+             supports_modifier_key_reporting: false,
 -            esc_backtrack_hint: false,
-+
              is_task_running: false,
              queue_submissions: false,
              collaboration_modes_enabled: false,
-@@ -1609,7 +1694,7 @@
- 
+@@ -1640,7 +1709,6 @@
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
+             supports_modifier_key_reporting: false,
 -            esc_backtrack_hint: false,
-+
              is_task_running: false,
              queue_submissions: false,
              collaboration_modes_enabled: true,
-@@ -1636,7 +1721,7 @@
- 
+@@ -1668,7 +1736,6 @@
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
+             supports_modifier_key_reporting: false,
 -            esc_backtrack_hint: false,
-+
              is_task_running: false,
              queue_submissions: false,
              collaboration_modes_enabled: false,
-@@ -1651,7 +1736,7 @@
- 
+@@ -1684,7 +1751,6 @@
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
+             supports_modifier_key_reporting: false,
 -            esc_backtrack_hint: false,
-+
              is_task_running: false,
              queue_submissions: false,
              collaboration_modes_enabled: false,
-@@ -1669,7 +1754,7 @@
-     fn footer_status_line_truncates_to_keep_mode_indicator() {
+@@ -1703,7 +1769,6 @@
          let props = FooterProps {
              mode: FooterMode::ComposerEmpty,
+                 supports_modifier_key_reporting: false,
 -            esc_backtrack_hint: false,
-+
              is_task_running: false,
              queue_submissions: false,
              collaboration_modes_enabled: true,
 diff --git a/codex-rs/tui/src/bottom_pane/mod.rs b/codex-rs/tui/src/bottom_pane/mod.rs
 --- a/codex-rs/tui/src/bottom_pane/mod.rs
 +++ b/codex-rs/tui/src/bottom_pane/mod.rs
-@@ -2874,6 +2874,12 @@
+@@ -2952,6 +2952,12 @@
      ///
      /// This keeps the footer plumbing cheap during thread transitions where `App` may recompute
      /// the label several times while the visible thread settles.
@@ -4712,7 +4708,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/mod.rs b/codex-rs/tui/src/bottom_pane/
      pub(crate) fn set_active_agent_label(&mut self, active_agent_label: Option<String>) {
          if self.composer.set_active_agent_label(active_agent_label) {
              self.request_redraw();
-@@ -4394,7 +4400,7 @@
+@@ -4472,7 +4478,7 @@
      }
  
      #[test]
@@ -4721,7 +4717,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/mod.rs b/codex-rs/tui/src/bottom_pane/
          let (tx_raw, mut rx) = unbounded_channel::<AppEvent>();
          let tx = AppEventSender::new(tx_raw);
          let mut pane = BottomPane::new(BottomPaneParams {
-@@ -4414,16 +4420,16 @@
+@@ -4492,16 +4498,16 @@
          pane.handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
  
          assert!(
@@ -4747,7 +4743,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/mod.rs b/codex-rs/tui/src/bottom_pane/
 diff --git a/codex-rs/tui/src/bottom_pane/shortcut_overlay.rs b/codex-rs/tui/src/bottom_pane/shortcut_overlay.rs
 --- a/codex-rs/tui/src/bottom_pane/shortcut_overlay.rs
 +++ b/codex-rs/tui/src/bottom_pane/shortcut_overlay.rs
-@@ -192,13 +192,6 @@
+@@ -236,13 +236,6 @@
  fn bindings(props: &FooterProps) -> [(&'static str, Vec<Entry>); 3] {
      use KeyCode as K;
      let hints = props.key_hints;
@@ -4761,7 +4757,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/shortcut_overlay.rs b/codex-rs/tui/src
      let compose = vec![
          Entry::key(key_hint::plain(K::Char('/')), "Commands"),
          Entry::key(key_hint::plain(K::Char('@')), "Mention files"),
-@@ -207,7 +200,6 @@
+@@ -251,7 +244,6 @@
          Entry::hint(hints.shortcut_guide.paste_image, "Paste image"),
          Entry::hint(hints.external_editor, "External editor"),
          Entry::hint(hints.history_search, "Search history"),
@@ -4769,7 +4765,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/shortcut_overlay.rs b/codex-rs/tui/src
      ];
  
      let session = vec![
-@@ -236,7 +228,7 @@
+@@ -280,7 +272,7 @@
                  (next_agent_shortcut(), "Next subagent"),
              ],
          ),
@@ -4778,7 +4774,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/shortcut_overlay.rs b/codex-rs/tui/src
          Entry::key(
              key_hint::ctrl(K::Char('c')),
              if props.is_task_running {
-@@ -249,8 +241,31 @@
+@@ -293,8 +285,31 @@
  
      let alt_shift = KeyModifiers::ALT | KeyModifiers::SHIFT;
      let transcript = vec![
@@ -4811,7 +4807,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/shortcut_overlay.rs b/codex-rs/tui/src
          Entry::pair(
              "Scroll",
              [
-@@ -285,7 +300,7 @@
+@@ -329,7 +344,7 @@
      [
          ("Compose", compose),
          ("Session", session),
@@ -4823,15 +4819,15 @@ diff --git a/codex-rs/tui/src/bottom_pane/shortcut_overlay.rs b/codex-rs/tui/src
 diff --git a/codex-rs/tui/src/bottom_pane/shortcut_overlay_tests.rs b/codex-rs/tui/src/bottom_pane/shortcut_overlay_tests.rs
 --- a/codex-rs/tui/src/bottom_pane/shortcut_overlay_tests.rs
 +++ b/codex-rs/tui/src/bottom_pane/shortcut_overlay_tests.rs
-@@ -21,7 +21,6 @@
- fn props() -> FooterProps {
+@@ -25,7 +25,6 @@
      FooterProps {
          mode: FooterMode::ShortcutOverlay(Default::default()),
+         supports_modifier_key_reporting: true,
 -        esc_backtrack_hint: false,
          is_task_running: true,
          queue_submissions: false,
          collaboration_modes_enabled: true,
-@@ -80,7 +79,6 @@
+@@ -84,7 +83,6 @@
      let config = toml::from_str(r#"pager.mark_markdown = "alt-v""#).unwrap();
      let keymap = crate::keymap::RuntimeKeymap::from_config(&config).unwrap();
      props.key_hints.shortcut_guide = ShortcutGuideKeys::from_keymap(&keymap, paste);
@@ -4839,9 +4835,9 @@ diff --git a/codex-rs/tui/src/bottom_pane/shortcut_overlay_tests.rs b/codex-rs/t
      props.key_hints.external_editor = Some(ShortcutHint::Chord {
          prefix: key_hint::ctrl(KeyCode::Char('x')),
          completion: key_hint::ctrl(KeyCode::Char('e')),
-@@ -215,20 +213,23 @@
-         snapshot(name, /*width*/ 80, /*height*/ None, &props);
-     }
+@@ -277,20 +275,23 @@
+         &props,
+     );
      props.mode = FooterMode::ShortcutOverlay(ShortcutView::Keyboard(ModifierLayers::default()));
 +    // Callout lengths can make the roomy diagram shorter than the compact one.
 +    let compact = super::guide_lines(&props, /*width*/ 91, usize::MAX);
@@ -4873,7 +4869,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/shortcut_overlay_tests.rs b/codex-rs/t
      for (width, height) in [(68, usize::MAX), (80, 12)] {
          let fallback =
              ratatui::text::Text::from(super::guide_lines(&props, width, height)).to_string();
-@@ -266,14 +267,18 @@
+@@ -329,14 +330,18 @@
      let mut props = props();
      props.mode = FooterMode::ShortcutOverlay(ShortcutView::Keyboard(ModifierLayers::default()));
      for colors in [
@@ -4900,7 +4896,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/shortcut_overlay_tests.rs b/codex-rs/t
          None,
      ] {
          crate::terminal_palette::with_test_default_colors(colors, || {
-@@ -288,7 +293,7 @@
+@@ -351,7 +356,7 @@
              let bound = rendered
                  .iter()
                  .flat_map(|line| &line.spans)
@@ -4909,7 +4905,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/shortcut_overlay_tests.rs b/codex-rs/t
                  .unwrap()
                  .style;
              if colors.is_some() {
-@@ -319,10 +324,11 @@
+@@ -382,10 +387,11 @@
          &props,
      );
  
@@ -4924,7 +4920,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/shortcut_overlay_tests.rs b/codex-rs/t
      );
  
      // Switching back keeps off-diagram bindings discoverable with their actions.
-@@ -335,7 +341,7 @@
+@@ -398,7 +404,7 @@
      );
      assert!(
          list.lines()
@@ -5094,7 +5090,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shor
 --- a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_base.snap
 +++ b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_base.snap
 @@ -5,18 +5,20 @@
- "  Keyboard shortcuts  Modifiers: None · F1: Change · Tab: List                  "
+ "  Keyboard shortcuts  Modifiers: None · F1: Change · Tab: List · Hold modifiers "
  "  ┌──────────────────────────────────────────────────────────────────────┐      "
  "  │ Esc     F1 F2 F3 F4   F5 F6 F7 F8  F9 F10 F11 F12   PrtSc ScrLk Pau  │      "
 -"  │  │ Find text ──┘  │             └── Voice                            │      "
@@ -5198,7 +5194,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shor
 --- a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_roomy.snap
 +++ b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_roomy.snap
 @@ -5,19 +5,18 @@
- "  Keyboard shortcuts  Modifiers: None · F1: Change · Tab: List                                  "
+ "  Keyboard shortcuts  Modifiers: None · F1: Change · Tab: List · Hold modifiers                 "
  "  ┌──────────────────────────────────────────────────────────────────────────────────────────┐  "
  "  │  Esc  F1  F2  F3  F4   F5   F6   F7   F8   F9   F10   F11   F12    PrtSc   ScrLk   Pau   │  "
 -"  │   │            │   │                   └── Voice                                         │  "
@@ -5227,7 +5223,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shor
 --- a/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_shift.snap
 +++ b/codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__shortcut_overlay__tests__shortcut_keyboard_shift.snap
 @@ -5,13 +5,13 @@
- "  Keyboard shortcuts  Modifiers: Shift · F1: Change · Tab: List                 "
+ "  Keyboard shortcuts  Modifiers: Shift · F1: Change · Tab: List · Hold modifiers"
  "  ┌──────────────────────────────────────────────────────────────────────┐      "
  "  │ Esc     F1 F2 F3 F4   F5 F6 F7 F8  F9 F10 F11 F12   PrtSc ScrLk Pau  │      "
 -"  │                                                                      │      "
@@ -5344,7 +5340,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/status_line_setup.rs b/codex-rs/tui/sr
              StatusLineItem::ContextWindowSize => StatusSurfacePreviewItem::ContextWindowSize,
              StatusLineItem::UsedTokens => StatusSurfacePreviewItem::UsedTokens,
              StatusLineItem::TotalInputTokens => StatusSurfacePreviewItem::TotalInputTokens,
-@@ -361,11 +390,14 @@
+@@ -357,11 +386,14 @@
              on_activate: None,
          });
  
@@ -5364,7 +5360,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/status_line_setup.rs b/codex-rs/tui/sr
  
          Self {
              picker: MultiSelectPicker::builder(
-@@ -565,6 +597,41 @@
+@@ -561,6 +593,41 @@
      }
  
      #[test]
@@ -5547,7 +5543,7 @@ diff --git a/codex-rs/tui/src/chatwidget.rs b/codex-rs/tui/src/chatwidget.rs
  //!
  //! Slash-command parsing lives in the bottom-pane composer, but slash-command acceptance lives
  //! here. That split lets the composer stage a recall entry before clearing input while this module
-@@ -1314,7 +1314,21 @@
+@@ -1355,7 +1355,21 @@
          self.add_boxed_history(Box::new(cell));
      }
  
@@ -5570,7 +5566,7 @@ diff --git a/codex-rs/tui/src/chatwidget.rs b/codex-rs/tui/src/chatwidget.rs
          let Err(cell) = self.absorb_activity_detail(cell) else {
              return;
          };
-@@ -1827,8 +1841,8 @@
+@@ -1878,8 +1892,8 @@
      pub(crate) fn on_terminal_resize(&mut self, width: u16) {
          let had_rendered_width = self.last_rendered_width.get().is_some();
          self.last_rendered_width.set(Some(width));
@@ -5760,7 +5756,7 @@ diff --git a/codex-rs/tui/src/chatwidget/activity_presentation.rs b/codex-rs/tui
 diff --git a/codex-rs/tui/src/chatwidget/input_flow.rs b/codex-rs/tui/src/chatwidget/input_flow.rs
 --- a/codex-rs/tui/src/chatwidget/input_flow.rs
 +++ b/codex-rs/tui/src/chatwidget/input_flow.rs
-@@ -108,6 +108,7 @@
+@@ -118,6 +118,7 @@
                  | SlashCommand::Title
                  | SlashCommand::Status
                  | SlashCommand::Statusline
@@ -5771,7 +5767,7 @@ diff --git a/codex-rs/tui/src/chatwidget/input_flow.rs b/codex-rs/tui/src/chatwi
 diff --git a/codex-rs/tui/src/chatwidget/protocol.rs b/codex-rs/tui/src/chatwidget/protocol.rs
 --- a/codex-rs/tui/src/chatwidget/protocol.rs
 +++ b/codex-rs/tui/src/chatwidget/protocol.rs
-@@ -150,6 +150,13 @@
+@@ -155,6 +155,13 @@
                  }
                  if replay_kind.is_none() {
                      self.set_awaiting_cloud_turn(/*awaiting*/ false);
@@ -5785,7 +5781,7 @@ diff --git a/codex-rs/tui/src/chatwidget/protocol.rs b/codex-rs/tui/src/chatwidg
                  }
                  self.turn_lifecycle.has_turn_history = true;
                  if self
-@@ -682,10 +689,25 @@
+@@ -695,10 +702,25 @@
              }
              ThreadItemPayload::AgentMessage {
                  id,
@@ -5814,7 +5810,7 @@ diff --git a/codex-rs/tui/src/chatwidget/protocol.rs b/codex-rs/tui/src/chatwidg
 diff --git a/codex-rs/tui/src/chatwidget/replay.rs b/codex-rs/tui/src/chatwidget/replay.rs
 --- a/codex-rs/tui/src/chatwidget/replay.rs
 +++ b/codex-rs/tui/src/chatwidget/replay.rs
-@@ -894,7 +894,12 @@
+@@ -942,7 +942,12 @@
                  output,
                  ..
              } => {
@@ -5877,7 +5873,7 @@ diff --git a/codex-rs/tui/src/chatwidget/settings_popups.rs b/codex-rs/tui/src/c
 diff --git a/codex-rs/tui/src/chatwidget/slash_dispatch.rs b/codex-rs/tui/src/chatwidget/slash_dispatch.rs
 --- a/codex-rs/tui/src/chatwidget/slash_dispatch.rs
 +++ b/codex-rs/tui/src/chatwidget/slash_dispatch.rs
-@@ -639,6 +639,7 @@
+@@ -652,6 +652,7 @@
              SlashCommand::Statusline => {
                  self.open_status_line_setup();
              }
@@ -5885,7 +5881,7 @@ diff --git a/codex-rs/tui/src/chatwidget/slash_dispatch.rs b/codex-rs/tui/src/ch
              SlashCommand::Config => {
                  self.config_panel_reasoning_summary = None;
                  self.open_config_panel();
-@@ -1464,6 +1465,7 @@
+@@ -1493,6 +1494,7 @@
              | SlashCommand::Hooks
              | SlashCommand::Title
              | SlashCommand::Statusline
@@ -5928,7 +5924,7 @@ diff --git a/codex-rs/tui/src/chatwidget/status_surfaces.rs b/codex-rs/tui/src/c
      }
  
      pub(super) fn configured_status_line_items(&self) -> Vec<String> {
-@@ -890,6 +906,58 @@
+@@ -898,6 +914,58 @@
                  self.status_line_limit_display(Some(window), &label)
              }
              StatusLineItem::CodexVersion => Some(CODEX_CLI_VERSION.to_string()),
@@ -5987,7 +5983,7 @@ diff --git a/codex-rs/tui/src/chatwidget/status_surfaces.rs b/codex-rs/tui/src/c
              StatusLineItem::ContextWindowSize => self
                  .status_line_context_window_size()
                  .map(|cws| format!("{} window", format_tokens_compact(cws))),
-@@ -967,7 +1035,11 @@
+@@ -975,7 +1043,11 @@
              StatusSurfacePreviewItem::ContextUsed => StatusLineItem::ContextUsed,
              StatusSurfacePreviewItem::FiveHourLimit => StatusLineItem::FiveHourLimit,
              StatusSurfacePreviewItem::WeeklyLimit => StatusLineItem::WeeklyLimit,
@@ -6002,7 +5998,7 @@ diff --git a/codex-rs/tui/src/chatwidget/status_surfaces.rs b/codex-rs/tui/src/c
 diff --git a/codex-rs/tui/src/chatwidget/streaming.rs b/codex-rs/tui/src/chatwidget/streaming.rs
 --- a/codex-rs/tui/src/chatwidget/streaming.rs
 +++ b/codex-rs/tui/src/chatwidget/streaming.rs
-@@ -26,6 +26,25 @@
+@@ -32,6 +32,25 @@
              return true;
          }
          false
@@ -6028,7 +6024,7 @@ diff --git a/codex-rs/tui/src/chatwidget/streaming.rs b/codex-rs/tui/src/chatwid
      }
  
      pub(super) fn on_reasoning_item_started(&mut self, id: String) {
-@@ -90,6 +109,12 @@
+@@ -96,6 +115,12 @@
          completed_message: Option<&str>,
          phase: Option<MessagePhase>,
      ) {
@@ -6041,7 +6037,7 @@ diff --git a/codex-rs/tui/src/chatwidget/streaming.rs b/codex-rs/tui/src/chatwid
          let had_stream_controller = self.stream_controller.is_some();
          if let Some(mut controller) = self.stream_controller.take() {
              let had_live_tail = controller.has_live_tail();
-@@ -143,10 +168,9 @@
+@@ -149,10 +174,9 @@
              } else {
                  ConsolidationScrollbackReflow::IfResizeReflowRan
              };
@@ -6054,7 +6050,7 @@ diff --git a/codex-rs/tui/src/chatwidget/streaming.rs b/codex-rs/tui/src/chatwid
              }
              let deferred_history_cell = match scrollback_reflow {
                  ConsolidationScrollbackReflow::Required
-@@ -180,6 +204,9 @@
+@@ -181,6 +205,9 @@
                      phase,
                      interrupted_item,
                      completed_item_id,
@@ -6064,7 +6060,7 @@ diff --git a/codex-rs/tui/src/chatwidget/streaming.rs b/codex-rs/tui/src/chatwid
                      source,
                      copy_source,
                      cwd: self.config.cwd.to_path_buf(),
-@@ -319,12 +346,13 @@
+@@ -324,12 +351,13 @@
          }
          self.transcript.plan_delta_buffer.push_str(&delta);
          if self.plan_stream_controller.is_none() {
@@ -6079,7 +6075,7 @@ diff --git a/codex-rs/tui/src/chatwidget/streaming.rs b/codex-rs/tui/src/chatwid
                      &self.config.cwd,
                      self.history_render_mode(),
                  )
-@@ -394,13 +422,17 @@
+@@ -399,13 +427,17 @@
                      .send(AppEvent::ConsolidateProposedPlan(source));
              }
          } else if !plan_text.is_empty() {
@@ -6098,7 +6094,7 @@ diff --git a/codex-rs/tui/src/chatwidget/streaming.rs b/codex-rs/tui/src/chatwid
          if should_restore_after_stream {
              self.status_state.pending_status_indicator_restore = true;
              self.maybe_restore_status_indicator_after_stream_idle();
-@@ -672,6 +704,23 @@
+@@ -677,6 +709,23 @@
          if !unrelated_activity && current_copy && (completing || !cloud) {
              self.transcript.last_completed_agent_message = Some(key.clone());
          }
@@ -6122,17 +6118,17 @@ diff --git a/codex-rs/tui/src/chatwidget/streaming.rs b/codex-rs/tui/src/chatwid
          if correcting && owns_stream && !unrelated_activity {
              // Commit any resumed stream fragment before replacing all fragments with
              // the authoritative message. Markdown references can span interruptions.
-@@ -685,7 +734,7 @@
+@@ -690,7 +739,7 @@
              if !unrelated_activity {
                  self.prepare_assistant_message();
                  self.mark_safety_buffering_agent_message_started();
 -                self.bottom_pane.hide_status_indicator();
 +                self.sync_stream_status_indicator();
              }
-             let context = self.thread_id.and_then(|thread_id| {
-                 crate::inline_visualization::InlineVisualizationContext::from_config(
+             let mut cell = history_cell::AgentMarkdownCell::from_parsed_message(
+                 parsed.visible_markdown.clone(),
 @@ -700,7 +749,13 @@
-                 context,
+                     .for_message(&parsed.visible_markdown, questions),
                  questions,
              )
 -            .with_phase(item.phase.clone());
@@ -6178,8 +6174,8 @@ diff --git a/codex-rs/tui/src/chatwidget/streaming.rs b/codex-rs/tui/src/chatwid
              self.add_boxed_history(cell);
          }
          if scope == CommitTickScope::AnyMode || outcome.has_controller {
-@@ -894,7 +952,7 @@
-             });
+@@ -892,7 +950,7 @@
+                 .and_then(|id| InlineVisualizationContext::from_config(&self.config, id));
              self.stream_controller = Some(
                  StreamController::new_with_inline_visualizations(
 -                    self.current_stream_width(/*reserved_cols*/ 2),
@@ -6187,7 +6183,7 @@ diff --git a/codex-rs/tui/src/chatwidget/streaming.rs b/codex-rs/tui/src/chatwid
                      &self.config.cwd,
                      self.history_render_mode(),
                      inline_visualization_context,
-@@ -940,11 +998,11 @@
+@@ -938,11 +996,11 @@
                  return self.clear_active_stream_tail();
              }
  
@@ -6200,7 +6196,7 @@ diff --git a/codex-rs/tui/src/chatwidget/streaming.rs b/codex-rs/tui/src/chatwid
              if self
                  .transcript
                  .active_cell
-@@ -969,11 +1027,11 @@
+@@ -967,11 +1025,11 @@
                  return self.clear_active_stream_tail();
              }
  
@@ -6216,7 +6212,7 @@ diff --git a/codex-rs/tui/src/chatwidget/streaming.rs b/codex-rs/tui/src/chatwid
 diff --git a/codex-rs/tui/src/chatwidget/tests/composer_submission.rs b/codex-rs/tui/src/chatwidget/tests/composer_submission.rs
 --- a/codex-rs/tui/src/chatwidget/tests/composer_submission.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/composer_submission.rs
-@@ -2592,8 +2592,12 @@
+@@ -2673,8 +2673,12 @@
  }
  
  #[tokio::test]
@@ -6230,7 +6226,7 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/composer_submission.rs b/codex-rs
      let prompt = "revise this prompt";
      chat.thread_id = Some(ThreadId::new());
      chat.submit_user_message(UserMessage::from(prompt));
-@@ -2656,6 +2660,10 @@
+@@ -2737,6 +2741,10 @@
  #[tokio::test]
  async fn pending_steer_esc_does_not_steal_vim_insert_escape() {
      let (mut chat, _rx, mut op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
@@ -6241,7 +6237,7 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/composer_submission.rs b/codex-rs
      let esc = KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE);
  
      chat.bottom_pane.set_task_running(/*running*/ true);
-@@ -4027,11 +4035,13 @@
+@@ -4206,11 +4214,13 @@
                      assert_eq!(chat.bottom_pane.composer_text(), "describe\nnew draft");
                  } else if scenario == "escape" || scenario == "ctrl_c" {
                      chat.on_task_started();
@@ -6275,7 +6271,7 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/review_mode.rs b/codex-rs/tui/src
      chat.thread_id = Some(ThreadId::new());
      handle_turn_started(&mut chat, "turn-1");
      handle_entered_review_mode(&mut chat, "feature branch");
-@@ -871,6 +876,11 @@
+@@ -873,6 +878,11 @@
  #[tokio::test]
  async fn esc_interrupt_sends_all_pending_steers_immediately_and_keeps_existing_draft() {
      let (mut chat, mut rx, mut op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
@@ -6287,7 +6283,7 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/review_mode.rs b/codex-rs/tui/src
      chat.thread_id = Some(ThreadId::new());
      chat.on_task_started();
      chat.on_agent_message_delta("Final answer line\n".to_string());
-@@ -988,6 +998,11 @@
+@@ -990,6 +1000,11 @@
  #[tokio::test]
  async fn esc_with_pending_steers_overrides_agent_command_interrupt_behavior() {
      let (mut chat, _rx, mut op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
@@ -6302,7 +6298,7 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/review_mode.rs b/codex-rs/tui/src
 diff --git a/codex-rs/tui/src/chatwidget/tests/slash_commands.rs b/codex-rs/tui/src/chatwidget/tests/slash_commands.rs
 --- a/codex-rs/tui/src/chatwidget/tests/slash_commands.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/slash_commands.rs
-@@ -1270,6 +1270,11 @@
+@@ -1626,6 +1626,11 @@
  #[tokio::test]
  async fn interrupted_merged_message_history_encodes_mentions_once() {
      let (mut chat, mut rx, mut op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
@@ -6317,10 +6313,13 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/slash_commands.rs b/codex-rs/tui/
 diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
 --- a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
-@@ -1104,6 +1104,139 @@
- }
- 
- #[tokio::test]
+@@ -1186,6 +1186,139 @@
+         chat.status_line_value_for_item(crate::bottom_pane::StatusLineItem::WeeklyLimit),
+         Some("weekly 6% left".to_string())
+     );
++}
++
++#[tokio::test]
 +async fn codux_reset_statusline_uses_matching_windows_and_local_clock() {
 +    use crate::bottom_pane::StatusLineItem;
 +    use crate::bottom_pane::StatusSurfacePreviewItem;
@@ -6451,13 +6450,10 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/t
 +            expected
 +        );
 +    }
-+}
-+
-+#[tokio::test]
- async fn status_line_shows_secondary_non_weekly_when_primary_is_weekly() {
-     let (mut chat, _rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
+ }
  
-@@ -2563,6 +2696,111 @@
+ #[tokio::test]
+@@ -2784,6 +2917,111 @@
  }
  
  #[tokio::test]
@@ -6569,7 +6565,7 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/t
  async fn streaming_final_answer_keeps_task_running_state() {
      let (mut chat, mut rx, mut op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
      chat.thread_id = Some(ThreadId::new());
-@@ -2687,6 +2925,11 @@
+@@ -2908,6 +3146,11 @@
  #[tokio::test]
  async fn esc_interrupt_pauses_active_goal_turn() {
      let (mut chat, mut rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
@@ -6581,7 +6577,7 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/t
      chat.show_welcome_banner = false;
      let thread_id = start_active_goal_turn(&mut chat);
  
-@@ -2713,6 +2956,11 @@
+@@ -2934,6 +3177,11 @@
          KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL),
      ] {
          let (mut chat, mut rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
@@ -6593,7 +6589,7 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/t
          let thread_id = start_active_goal_turn(&mut chat);
          chat.handle_request_user_input_now(crate::bottom_pane::UserInputRequest {
              request_id: codex_app_server_protocol::RequestId::String("call-1".to_string()),
-@@ -3209,7 +3457,7 @@
+@@ -3434,7 +3682,7 @@
      chat.local_settings.tui.animations = true;
      chat.local_settings.tui.effects.starfield = true;
      crate::terminal_palette::with_test_default_colors(
@@ -6736,16 +6732,16 @@ diff --git a/codex-rs/tui/src/chatwidget/usage.rs b/codex-rs/tui/src/chatwidget/
      pub(super) fn open_usage_menu(&mut self) {
          self.clear_pending_rate_limit_reset_hint();
          let should_refresh_reset_availability = self.available_rate_limit_reset_credits == Some(0);
-@@ -84,7 +95,7 @@
+@@ -86,7 +97,7 @@
              self.on_rate_limit_snapshot(Some(snapshot));
          }
          if let Ok(response) = result {
 -            self.available_rate_limit_reset_credits = Some(response.available_count);
 +            self.set_codux_reset_credits(Some(response.available_count));
          }
-         let params = self.usage_menu_params();
+         let params = self.usage_menu_params(chrono::Local::now().date_naive());
          if self
-@@ -142,7 +153,7 @@
+@@ -144,7 +155,7 @@
                          "You don't have any usage limit resets available.",
                      )
                  };
@@ -6754,7 +6750,7 @@ diff --git a/codex-rs/tui/src/chatwidget/usage.rs b/codex-rs/tui/src/chatwidget/
                  params
              }
              Err(_) => {
-@@ -370,7 +381,7 @@
+@@ -372,7 +383,7 @@
                          | ConsumeAccountRateLimitResetCreditOutcome::AlreadyRedeemed
                  ) =>
              {
@@ -6763,7 +6759,7 @@ diff --git a/codex-rs/tui/src/chatwidget/usage.rs b/codex-rs/tui/src/chatwidget/
                  self.replace_rate_limit_reset_popup(Self::rate_limit_reset_success_loading_params());
                  true
              }
-@@ -381,14 +392,14 @@
+@@ -383,14 +394,14 @@
                          "Your usage does not need a reset right now."
                      }
                      ConsumeAccountRateLimitResetCreditOutcome::NoCredit if credit_id.is_some() => {
@@ -6780,7 +6776,7 @@ diff --git a/codex-rs/tui/src/chatwidget/usage.rs b/codex-rs/tui/src/chatwidget/
                          "No usage limit resets are available."
                      }
                      ConsumeAccountRateLimitResetCreditOutcome::Reset
-@@ -446,7 +457,7 @@
+@@ -448,7 +459,7 @@
          let message = match result {
              Ok(response) => {
                  let available_count = response.available_count;
@@ -6789,7 +6785,7 @@ diff --git a/codex-rs/tui/src/chatwidget/usage.rs b/codex-rs/tui/src/chatwidget/
                  format!(
                      "Usage reset. You have {available_count} {} left.",
                      reset_label(available_count)
-@@ -507,7 +518,7 @@
+@@ -509,7 +520,7 @@
          }
          if let Ok(response) = result {
              let available_count = response.available_count;
@@ -6798,7 +6794,7 @@ diff --git a/codex-rs/tui/src/chatwidget/usage.rs b/codex-rs/tui/src/chatwidget/
              self.set_rate_limit_reset_available_hint(available_count);
          }
          true
-@@ -518,7 +529,7 @@
+@@ -520,7 +531,7 @@
          self.pending_rate_limit_reset_idempotency_key = None;
          self.rate_limit_reset_picker_request_id = None;
          self.pending_usage_menu_rate_limit_request_id = None;
@@ -8462,16 +8458,15 @@ new file mode 100644
 diff --git a/codex-rs/tui/src/custom_terminal.rs b/codex-rs/tui/src/custom_terminal.rs
 --- a/codex-rs/tui/src/custom_terminal.rs
 +++ b/codex-rs/tui/src/custom_terminal.rs
-@@ -76,7 +76,7 @@
- pub struct Frame<'a> {
+@@ -77,6 +77,7 @@
      /// Where should the cursor be after drawing this frame?
      ///
--    /// If `None`, the cursor is hidden and its position is controlled by the backend. If `Some((x,
-+    /// If `None`, the cursor is hidden and kept at its previous input position. If `Some((x,
-     /// y))`, the cursor is shown and placed at `(x, y)` after the call to `Terminal::draw()`.
+     /// If `None`, the cursor is hidden. Otherwise it is shown at the requested position.
++    /// Without an explicit hidden anchor, preserve the previous input position.
      pub(crate) cursor_position: Option<Position>,
  
-@@ -413,6 +413,18 @@
+     /// Optional IME anchor for terminals that compose text even when the cursor is hidden.
+@@ -418,6 +419,18 @@
          if screen_size != self.last_known_screen_size {
              self.resize(screen_size)?;
          }
@@ -8490,7 +8485,7 @@ diff --git a/codex-rs/tui/src/custom_terminal.rs b/codex-rs/tui/src/custom_termi
          let mut frame = self.get_frame();
  
          render_callback(&mut frame);
-@@ -498,6 +510,10 @@
+@@ -504,6 +517,10 @@
                  redraw.push(index);
              }
          }
@@ -8501,30 +8496,23 @@ diff --git a/codex-rs/tui/src/custom_terminal.rs b/codex-rs/tui/src/custom_termi
          if !updates.is_empty() && !self.hidden_cursor {
              self.hide_cursor()?;
          }
-@@ -539,8 +555,14 @@
-         }
- 
-         match cursor_position {
--            None if !self.hidden_cursor => self.hide_cursor()?,
--            None => {}
-+            None => {
-+                if !self.hidden_cursor {
-+                    self.hide_cursor()?;
-+                }
-+                if restore_hidden_cursor && screen_size.width > 0 && screen_size.height > 0 {
+@@ -551,6 +568,8 @@
+                 }
+                 if let Some(position) = hidden_cursor_position {
+                     self.set_cursor_position(position)?;
++                } else if restore_hidden_cursor && screen_size.width > 0 && screen_size.height > 0 {
 +                    self.set_cursor_position(parked_cursor)?;
-+                }
-+            }
+                 }
+             }
              Some(position) => {
-                 if self.cursor_style_changed || cursor_style != SetCursorStyle::DefaultUserShape {
-                     self.set_cursor_style_with_repair(cursor_style)?;
 diff --git a/codex-rs/tui/src/custom_terminal/tests/cursor_tests.rs b/codex-rs/tui/src/custom_terminal/tests/cursor_tests.rs
 --- a/codex-rs/tui/src/custom_terminal/tests/cursor_tests.rs
 +++ b/codex-rs/tui/src/custom_terminal/tests/cursor_tests.rs
-@@ -1,6 +1,60 @@
- use super::*;
- use crate::terminal_palette::rgb_color;
- use pretty_assertions::assert_eq;
+@@ -40,6 +40,88 @@
+     ☁️  │ Task…
+     ☕️☁️  Task… │
+     ");
++}
 +
 +#[test]
 +fn codux_hidden_cursor_keeps_ime_anchor_while_transcript_selection_changes() {
@@ -8567,6 +8555,34 @@ diff --git a/codex-rs/tui/src/custom_terminal/tests/cursor_tests.rs b/codex-rs/t
 +}
 +
 +#[test]
++fn codux_explicit_hidden_ime_anchor_overrides_the_retained_input_position() {
++    let mut terminal = Terminal::with_options(CaptureBackend::new(40, 8)).expect("terminal");
++    terminal.set_viewport_area(Rect::new(0, 0, 40, 8));
++    terminal
++        .draw(|frame| frame.set_cursor_position((30, 6)))
++        .expect("initial cursor");
++    terminal
++        .draw(|frame| {
++            frame.hidden_cursor_position = Some(Position::new(8, 5));
++            frame
++                .buffer_mut()
++                .set_string(0, 1, "selection", Style::default());
++        })
++        .expect("hidden cursor with upstream anchor");
++    assert!(terminal.hidden_cursor);
++    assert_eq!(terminal.last_known_cursor_pos, Position::new(8, 5));
++    terminal
++        .draw(|frame| {
++            frame
++                .buffer_mut()
++                .set_string(0, 1, "selection changed", Style::default());
++        })
++        .expect("retain the most recent input anchor");
++    assert!(terminal.hidden_cursor);
++    assert_eq!(terminal.last_known_cursor_pos, Position::new(8, 5));
++}
++
++#[test]
 +fn codux_hidden_cursor_anchor_stays_inside_a_resized_terminal() {
 +    let mut terminal = Terminal::with_options(CaptureBackend::new(40, 8)).expect("terminal");
 +    terminal.set_viewport_area(Rect::new(0, 0, 40, 8));
@@ -8578,10 +8594,9 @@ diff --git a/codex-rs/tui/src/custom_terminal/tests/cursor_tests.rs b/codex-rs/t
 +        .expect("resize");
 +    assert!(terminal.hidden_cursor);
 +    assert_eq!(terminal.last_known_cursor_pos, Position::new(19, 3));
-+}
+ }
  
  #[test]
- fn terminal_draw_keeps_intermediate_cursor_positions_hidden() {
 diff --git a/codex-rs/tui/src/history_cell/async_replies.rs b/codex-rs/tui/src/history_cell/async_replies.rs
 --- a/codex-rs/tui/src/history_cell/async_replies.rs
 +++ b/codex-rs/tui/src/history_cell/async_replies.rs
@@ -8647,7 +8662,7 @@ diff --git a/codex-rs/tui/src/history_cell/async_replies.rs b/codex-rs/tui/src/h
 diff --git a/codex-rs/tui/src/history_cell/messages.rs b/codex-rs/tui/src/history_cell/messages.rs
 --- a/codex-rs/tui/src/history_cell/messages.rs
 +++ b/codex-rs/tui/src/history_cell/messages.rs
-@@ -15,6 +15,8 @@
+@@ -18,6 +18,8 @@
  
  #[derive(Debug)]
  pub(crate) struct UserHistoryCell {
@@ -8656,7 +8671,7 @@ diff --git a/codex-rs/tui/src/history_cell/messages.rs b/codex-rs/tui/src/histor
      pub message: String,
      pub text_elements: Vec<TextElement>,
      pub local_image_paths: Vec<PathBuf>,
-@@ -201,6 +203,7 @@
+@@ -140,6 +142,7 @@
          replies: Vec<AsyncQuestionReply>,
          cwd: &Path,
      ) -> Self {
@@ -8664,7 +8679,7 @@ diff --git a/codex-rs/tui/src/history_cell/messages.rs b/codex-rs/tui/src/histor
          if !replies.is_empty() {
              self.presentation.kind = UserMessageKind::AsyncReplies {
                  replies,
-@@ -239,6 +242,41 @@
+@@ -178,6 +181,41 @@
                      .iter()
                      .any(|element| element.placeholder(&self.message) == Some(label.as_str()))
              })
@@ -8706,7 +8721,7 @@ diff --git a/codex-rs/tui/src/history_cell/messages.rs b/codex-rs/tui/src/histor
      }
  }
  
-@@ -525,6 +563,9 @@
+@@ -464,6 +502,9 @@
  
  #[derive(Debug)]
  pub(crate) struct AgentMessageCell {
@@ -8716,7 +8731,7 @@ diff --git a/codex-rs/tui/src/history_cell/messages.rs b/codex-rs/tui/src/histor
      lines: Vec<HyperlinkLine>,
      is_first_line: bool,
  }
-@@ -533,6 +574,9 @@
+@@ -472,6 +513,9 @@
      #[cfg(test)]
      pub(crate) fn new(lines: Vec<Line<'static>>, is_first_line: bool) -> Self {
          Self {
@@ -8726,7 +8741,7 @@ diff --git a/codex-rs/tui/src/history_cell/messages.rs b/codex-rs/tui/src/histor
              lines: plain_hyperlink_lines(lines),
              is_first_line,
          }
-@@ -541,6 +585,9 @@
+@@ -480,6 +524,9 @@
      pub(crate) fn new_hyperlink_lines(mut lines: Vec<HyperlinkLine>, is_first_line: bool) -> Self {
          crate::terminal_hyperlinks::bidi::prepare_message(&mut lines);
          Self {
@@ -8736,7 +8751,7 @@ diff --git a/codex-rs/tui/src/history_cell/messages.rs b/codex-rs/tui/src/histor
              lines,
              is_first_line,
          }
-@@ -632,6 +679,9 @@
+@@ -611,6 +658,9 @@
      rendered_lines: Option<MarkdownRenderCache>,
      spoken_artifacts: bool,
      question_titles: Vec<std::ops::Range<usize>>,
@@ -8746,7 +8761,7 @@ diff --git a/codex-rs/tui/src/history_cell/messages.rs b/codex-rs/tui/src/histor
  }
  
  impl AgentMarkdownCell {
-@@ -645,6 +695,31 @@
+@@ -624,6 +674,31 @@
          Self::new_with_inline_visualizations(visible_markdown, cwd, context)
              .with_questions(questions)
              .with_copy_source(Some(source))
@@ -8778,7 +8793,7 @@ diff --git a/codex-rs/tui/src/history_cell/messages.rs b/codex-rs/tui/src/histor
      }
  
      pub(crate) fn with_copy_source(mut self, source: Option<String>) -> Self {
-@@ -687,6 +762,9 @@
+@@ -666,6 +741,9 @@
              rendered_lines,
              spoken_artifacts: false,
              question_titles: Vec::new(),
@@ -8788,7 +8803,7 @@ diff --git a/codex-rs/tui/src/history_cell/messages.rs b/codex-rs/tui/src/histor
          }
      }
  
-@@ -898,6 +976,8 @@
+@@ -886,6 +964,8 @@
      remote_image_urls: Vec<String>,
  ) -> UserHistoryCell {
      UserHistoryCell {
@@ -8800,7 +8815,7 @@ diff --git a/codex-rs/tui/src/history_cell/messages.rs b/codex-rs/tui/src/histor
 diff --git a/codex-rs/tui/src/history_cell/notices.rs b/codex-rs/tui/src/history_cell/notices.rs
 --- a/codex-rs/tui/src/history_cell/notices.rs
 +++ b/codex-rs/tui/src/history_cell/notices.rs
-@@ -18,6 +18,33 @@
+@@ -19,6 +19,33 @@
  
  #[cfg_attr(debug_assertions, allow(dead_code))]
  impl UpdateAvailableHistoryCell {
@@ -8834,7 +8849,7 @@ diff --git a/codex-rs/tui/src/history_cell/notices.rs b/codex-rs/tui/src/history
      pub(crate) fn new(latest_version: String, update_action: Option<UpdateAction>) -> Self {
          Self {
              latest_version,
-@@ -51,14 +78,12 @@
+@@ -52,14 +79,12 @@
                  "✨\u{200A}".bold().fg(accent_color()),
                  "Update available!".bold().fg(accent_color()),
                  " ",
@@ -8852,7 +8867,7 @@ diff --git a/codex-rs/tui/src/history_cell/notices.rs b/codex-rs/tui/src/history
          ];
  
          let inner_width = content
-@@ -77,11 +102,15 @@
+@@ -78,11 +103,15 @@
          };
          vec![
              Line::from("Update available!"),
@@ -9040,7 +9055,7 @@ diff --git a/codex-rs/tui/src/history_cell/tests.rs b/codex-rs/tui/src/history_c
              fg: (30, 30, 30),
              bg: (255, 255, 255),
          },
-@@ -2173,6 +2173,8 @@
+@@ -2184,6 +2184,8 @@
  fn user_history_cell_wraps_and_prefixes_each_line_snapshot() {
      let msg = "_count_r\x1b[13;2:3uows";
      let cell = UserHistoryCell {
@@ -9049,7 +9064,7 @@ diff --git a/codex-rs/tui/src/history_cell/tests.rs b/codex-rs/tui/src/history_c
          presentation: Default::default(),
          message: msg.to_string(),
          text_elements: Vec::new(),
-@@ -2197,6 +2199,8 @@
+@@ -2208,6 +2210,8 @@
      );
      let image_start = message.find("[Image #1]").unwrap();
      let cell = UserHistoryCell {
@@ -9058,7 +9073,7 @@ diff --git a/codex-rs/tui/src/history_cell/tests.rs b/codex-rs/tui/src/history_c
          presentation: Default::default(),
          message,
          text_elements: vec![TextElement::new(
-@@ -2248,6 +2252,8 @@
+@@ -2259,6 +2263,8 @@
  #[test]
  fn user_history_cell_renders_remote_image_urls() {
      let cell = UserHistoryCell {
@@ -9067,7 +9082,7 @@ diff --git a/codex-rs/tui/src/history_cell/tests.rs b/codex-rs/tui/src/history_c
          presentation: Default::default(),
          message: "describe these".to_string(),
          text_elements: Vec::new(),
-@@ -2269,6 +2275,8 @@
+@@ -2280,6 +2286,8 @@
  
      let placeholder = "[Image #1]";
      let cell = UserHistoryCell {
@@ -9076,7 +9091,7 @@ diff --git a/codex-rs/tui/src/history_cell/tests.rs b/codex-rs/tui/src/history_c
          presentation: Default::default(),
          message: format!("{placeholder} describe these"),
          text_elements: vec![TextElement::new(
-@@ -2288,7 +2296,7 @@
+@@ -2299,7 +2307,7 @@
          ((150, 150, 150), (95, 95, 95)),
      ] {
          crate::terminal_palette::with_test_default_colors(
@@ -9085,7 +9100,7 @@ diff --git a/codex-rs/tui/src/history_cell/tests.rs b/codex-rs/tui/src/history_c
              || {
                  let area = Rect::new(
                      /*x*/ 0, /*y*/ 0, /*width*/ 32, /*height*/ 5,
-@@ -2305,6 +2313,8 @@
+@@ -2316,6 +2324,8 @@
  #[test]
  fn user_history_cell_summarizes_inline_data_urls() {
      let mut cell = UserHistoryCell {
@@ -9094,7 +9109,7 @@ diff --git a/codex-rs/tui/src/history_cell/tests.rs b/codex-rs/tui/src/history_c
          presentation: Default::default(),
          message: "describe inline image".to_string(),
          text_elements: Vec::new(),
-@@ -2331,6 +2341,8 @@
+@@ -2342,6 +2352,8 @@
  #[test]
  fn user_history_cell_numbers_multiple_remote_images() {
      let cell = UserHistoryCell {
@@ -9103,7 +9118,7 @@ diff --git a/codex-rs/tui/src/history_cell/tests.rs b/codex-rs/tui/src/history_c
          presentation: Default::default(),
          message: "describe both".to_string(),
          text_elements: Vec::new(),
-@@ -2351,6 +2363,8 @@
+@@ -2362,6 +2374,8 @@
  #[test]
  fn user_history_cell_height_matches_rendered_lines_with_remote_images() {
      let cell = UserHistoryCell {
@@ -9112,7 +9127,7 @@ diff --git a/codex-rs/tui/src/history_cell/tests.rs b/codex-rs/tui/src/history_c
          presentation: Default::default(),
          message: "line one\nline two".to_string(),
          text_elements: Vec::new(),
-@@ -2374,6 +2388,8 @@
+@@ -2385,6 +2399,8 @@
  #[test]
  fn user_history_cell_trims_trailing_blank_message_lines() {
      let cell = UserHistoryCell {
@@ -9121,7 +9136,7 @@ diff --git a/codex-rs/tui/src/history_cell/tests.rs b/codex-rs/tui/src/history_c
          presentation: Default::default(),
          message: "line one\n\n   \n\t \n".to_string(),
          text_elements: Vec::new(),
-@@ -2395,6 +2411,8 @@
+@@ -2406,6 +2422,8 @@
  fn user_history_cell_trims_trailing_blank_message_lines_with_text_elements() {
      let message = "tokenized\n\n\n".to_string();
      let cell = UserHistoryCell {
@@ -9130,7 +9145,7 @@ diff --git a/codex-rs/tui/src/history_cell/tests.rs b/codex-rs/tui/src/history_c
          presentation: Default::default(),
          message,
          text_elements: vec![TextElement::new(
-@@ -2419,6 +2437,8 @@
+@@ -2430,6 +2448,8 @@
  fn render_uses_wrapping_for_long_url_like_line() {
      let url = "https://example.test/api/v1/projects/alpha-team/releases/2026-02-17/builds/1234567890/artifacts/reports/performance/summary/detail/with/a/very/long/path/that/keeps/going/for/testing/purposes-only-and-does/not/need/to/resolve/index.html?session_id=abc123def456ghi789jkl012mno345pqr678stu901vwx234yz";
      let cell: Box<dyn HistoryCell> = Box::new(UserHistoryCell {
@@ -9139,7 +9154,7 @@ diff --git a/codex-rs/tui/src/history_cell/tests.rs b/codex-rs/tui/src/history_c
          presentation: Default::default(),
          message: url.to_string(),
          text_elements: Vec::new(),
-@@ -2911,6 +2931,8 @@
+@@ -2922,6 +2942,8 @@
  #[test]
  fn wrapped_and_prefixed_cells_handle_tiny_widths() {
      let user_cell = UserHistoryCell {
@@ -9148,7 +9163,7 @@ diff --git a/codex-rs/tui/src/history_cell/tests.rs b/codex-rs/tui/src/history_c
          presentation: Default::default(),
          message: "tiny width coverage for wrapped user history".to_string(),
          text_elements: Vec::new(),
-@@ -3018,6 +3040,8 @@
+@@ -3029,6 +3051,8 @@
  
      // Build a transcript with: [UserCell, AgentMsg(head), AgentMsg(cont), AgentMsg(cont)]
      let user = Arc::new(UserHistoryCell {
@@ -9160,7 +9175,7 @@ diff --git a/codex-rs/tui/src/history_cell/tests.rs b/codex-rs/tui/src/history_c
 diff --git a/codex-rs/tui/src/insert_history.rs b/codex-rs/tui/src/insert_history.rs
 --- a/codex-rs/tui/src/insert_history.rs
 +++ b/codex-rs/tui/src/insert_history.rs
-@@ -891,7 +891,7 @@
+@@ -1125,7 +1125,7 @@
          // Markdown with five levels (ordered → unordered → ordered → unordered → unordered).
          let md = "1. First\n   - Second level\n     1. Third level (ordered)\n        - Fourth level (bullet)\n          - Fifth level to test indent consistency\n";
          let text = crate::terminal_palette::with_test_default_colors(
@@ -9169,7 +9184,7 @@ diff --git a/codex-rs/tui/src/insert_history.rs b/codex-rs/tui/src/insert_histor
                  fg: (240, 240, 240),
                  bg: (24, 24, 24),
              },
-@@ -1003,7 +1003,7 @@
+@@ -1237,7 +1237,7 @@
          use crate::history_cell::new_spoken_user_prompt;
  
          crate::terminal_palette::with_test_default_colors(
@@ -9178,7 +9193,7 @@ diff --git a/codex-rs/tui/src/insert_history.rs b/codex-rs/tui/src/insert_histor
              || {
                  let width = 30;
                  let lines = new_spoken_user_prompt("hello from voice".into())
-@@ -1204,6 +1204,8 @@
+@@ -1477,6 +1477,8 @@
  
          let url = "https://example.test/forwarded/threads/10930?page=1&queue=customer_support_unprocessed&forwardedScope=all";
          let cell = UserHistoryCell {
@@ -9190,7 +9205,7 @@ diff --git a/codex-rs/tui/src/insert_history.rs b/codex-rs/tui/src/insert_histor
 diff --git a/codex-rs/tui/src/keymap.rs b/codex-rs/tui/src/keymap.rs
 --- a/codex-rs/tui/src/keymap.rs
 +++ b/codex-rs/tui/src/keymap.rs
-@@ -838,6 +838,20 @@
+@@ -884,6 +884,20 @@
          let open_warnings_defaults: Vec<_> = defaults
              .app
              .open_warnings
@@ -9211,7 +9226,7 @@ diff --git a/codex-rs/tui/src/keymap.rs b/codex-rs/tui/src/keymap.rs
              .iter()
              .copied()
              .filter(|binding| {
-@@ -946,7 +960,7 @@
+@@ -993,7 +1007,7 @@
              )?,
              open_transcript: resolve_bindings(
                  keymap.global.open_transcript.as_ref(),
@@ -9220,7 +9235,7 @@ diff --git a/codex-rs/tui/src/keymap.rs b/codex-rs/tui/src/keymap.rs
                  "tui.keymap.global.open_transcript",
              )?,
              find_transcript: resolve_bindings(
-@@ -2034,7 +2048,7 @@
+@@ -2096,7 +2110,7 @@
                  move_divider_right: Vec::new(),
                  toggle_pane_zoom: Vec::new(),
                  open_agents: default_bindings![],
@@ -9229,7 +9244,7 @@ diff --git a/codex-rs/tui/src/keymap.rs b/codex-rs/tui/src/keymap.rs
                  find_transcript: default_bindings![plain(KeyCode::F(3))],
                  select_transcript: default_bindings![],
                  focus_activity: default_bindings![plain(KeyCode::F(4))],
-@@ -2055,7 +2069,8 @@
+@@ -2117,7 +2131,8 @@
                  toggle_voice: default_bindings![plain(KeyCode::F(8))],
                  toggle_voice_mute: default_bindings![plain(KeyCode::F(9))],
                  chord_hints: Arc::default(),
@@ -9239,7 +9254,7 @@ diff --git a/codex-rs/tui/src/keymap.rs b/codex-rs/tui/src/keymap.rs
                  decrease_reasoning_effort: default_bindings![
                      alt(KeyCode::Char(',')),
                      shift(KeyCode::Down)
-@@ -3594,6 +3609,42 @@
+@@ -3669,6 +3684,42 @@
      }
  
      #[test]
@@ -9282,7 +9297,7 @@ diff --git a/codex-rs/tui/src/keymap.rs b/codex-rs/tui/src/keymap.rs
      fn invalid_global_open_external_editor_binding_reports_global_path() {
          let mut keymap = TuiKeymap::default();
          keymap.global.open_external_editor = Some(one("meta-g"));
-@@ -3649,10 +3700,7 @@
+@@ -3724,10 +3775,7 @@
              vec![key_hint::ctrl(KeyCode::Char('l'))]
          );
          assert_eq!(runtime.app.toggle_fast_mode, Vec::new());
@@ -9294,7 +9309,7 @@ diff --git a/codex-rs/tui/src/keymap.rs b/codex-rs/tui/src/keymap.rs
          assert_eq!(
              runtime.chat.decrease_reasoning_effort,
              vec![
-@@ -4411,9 +4459,11 @@
+@@ -4487,9 +4535,11 @@
          expect_conflict(&keymap, "rename", "stop");
  
          keymap.agents.stop = Some(one("f10"));
@@ -9307,7 +9322,7 @@ diff --git a/codex-rs/tui/src/keymap.rs b/codex-rs/tui/src/keymap.rs
          keymap.global.open_agents = Some(one("f12"));
          keymap.agents.stop = Some(one("ctrl-c"));
          expect_conflict(&keymap, "stop", "fixed.interrupt_or_quit");
-@@ -4633,9 +4683,13 @@
+@@ -4724,9 +4774,13 @@
      }
  
      #[test]
@@ -9325,7 +9340,7 @@ diff --git a/codex-rs/tui/src/keymap.rs b/codex-rs/tui/src/keymap.rs
 diff --git a/codex-rs/tui/src/keymap/chords.rs b/codex-rs/tui/src/keymap/chords.rs
 --- a/codex-rs/tui/src/keymap/chords.rs
 +++ b/codex-rs/tui/src/keymap/chords.rs
-@@ -89,10 +89,9 @@
+@@ -90,10 +90,9 @@
          Self(context_bit(context))
      }
  
@@ -9338,7 +9353,7 @@ diff --git a/codex-rs/tui/src/keymap/chords.rs b/codex-rs/tui/src/keymap/chords.
      }
  
      /// Offer backend cycling only while the new conversation control is visible.
-@@ -301,7 +300,11 @@
+@@ -306,7 +305,11 @@
                  || action.context != KeymapContext::Global
                  || matches!(
                      action.action,
@@ -9351,7 +9366,7 @@ diff --git a/codex-rs/tui/src/keymap/chords.rs b/codex-rs/tui/src/keymap/chords.
                  ))
              && (self.0 & TRANSCRIPT_CLOSE == 0
                  || action.context != KeymapContext::Pager
-@@ -653,7 +656,12 @@
+@@ -678,7 +681,12 @@
              .map(|(action, keys)| {
                  ShortcutHud::item(
                      keys.join(" / "),
@@ -9368,7 +9383,7 @@ diff --git a/codex-rs/tui/src/keymap/chords.rs b/codex-rs/tui/src/keymap/chords.
 diff --git a/codex-rs/tui/src/keymap/chords_tests.rs b/codex-rs/tui/src/keymap/chords_tests.rs
 --- a/codex-rs/tui/src/keymap/chords_tests.rs
 +++ b/codex-rs/tui/src/keymap/chords_tests.rs
-@@ -545,7 +545,7 @@
+@@ -604,7 +604,7 @@
  }
  
  #[test]
@@ -9377,7 +9392,7 @@ diff --git a/codex-rs/tui/src/keymap/chords_tests.rs b/codex-rs/tui/src/keymap/c
      let config = serde_json::from_value(serde_json::json!({
          "global": {"copy": "ctrl-x c", "focus_activity": "f12 t"},
          "list": {"jump_top": "ctrl-x c"},
-@@ -565,8 +565,8 @@
+@@ -624,8 +624,8 @@
              KeymapContextSet::activity(),
              KeyEvent::new(KeyCode::Char('x'), KeyModifiers::CONTROL),
              KeyCode::Char('c'),
@@ -9387,7 +9402,7 @@ diff --git a/codex-rs/tui/src/keymap/chords_tests.rs b/codex-rs/tui/src/keymap/c
          ),
          (
              KeymapContextSet::activity(),
-@@ -600,7 +600,7 @@
+@@ -659,7 +659,7 @@
          matcher.pending.unwrap().actions(&runtime.chords)[0]
              .0
              .action,
@@ -9428,7 +9443,7 @@ diff --git a/codex-rs/tui/src/keymap/voice_tests.rs b/codex-rs/tui/src/keymap/vo
 diff --git a/codex-rs/tui/src/lib.rs b/codex-rs/tui/src/lib.rs
 --- a/codex-rs/tui/src/lib.rs
 +++ b/codex-rs/tui/src/lib.rs
-@@ -188,6 +188,7 @@
+@@ -189,6 +189,7 @@
  mod local_settings;
  mod rendered_selection;
  pub use live_wrap::RowBuilder;
@@ -9436,7 +9451,7 @@ diff --git a/codex-rs/tui/src/lib.rs b/codex-rs/tui/src/lib.rs
  mod local_chatgpt_auth;
  mod managed_new_thread_defaults;
  mod markdown;
-@@ -199,6 +200,7 @@
+@@ -200,6 +201,7 @@
  mod model_migration;
  mod motion;
  mod multi_agents;
@@ -9444,7 +9459,7 @@ diff --git a/codex-rs/tui/src/lib.rs b/codex-rs/tui/src/lib.rs
  mod named_session_lookup;
  mod notifications;
  #[cfg(any(not(debug_assertions), test))]
-@@ -2198,6 +2200,12 @@
+@@ -2244,6 +2246,12 @@
          config.startup_warnings.push(w);
      }
  
@@ -9460,7 +9475,7 @@ diff --git a/codex-rs/tui/src/lib.rs b/codex-rs/tui/src/lib.rs
 diff --git a/codex-rs/tui/src/markdown_copy.rs b/codex-rs/tui/src/markdown_copy.rs
 --- a/codex-rs/tui/src/markdown_copy.rs
 +++ b/codex-rs/tui/src/markdown_copy.rs
-@@ -134,6 +134,8 @@
+@@ -136,6 +136,8 @@
      pub(crate) code_language: Option<Arc<str>>,
      /// Source shared by rows when rendering replaces code with a diagram or table.
      pub(crate) code_source: Option<Arc<str>>,
@@ -9488,7 +9503,7 @@ diff --git a/codex-rs/tui/src/markdown_render.rs b/codex-rs/tui/src/markdown_ren
                      for span in hl_line.spans {
                          self.push_span(span);
                      }
-@@ -3092,7 +3094,7 @@
+@@ -3097,7 +3099,7 @@
          for info in &["rust,no_run", "rust no_run", "rust title=\"demo\""] {
              let markdown = format!("```{info}\nfn main() {{}}\n```\n");
              let rendered = crate::terminal_palette::with_test_default_colors(
@@ -13674,7 +13689,7 @@ diff --git a/codex-rs/tui/src/pets/mod.rs b/codex-rs/tui/src/pets/mod.rs
 diff --git a/codex-rs/tui/src/slash_command.rs b/codex-rs/tui/src/slash_command.rs
 --- a/codex-rs/tui/src/slash_command.rs
 +++ b/codex-rs/tui/src/slash_command.rs
-@@ -67,6 +67,7 @@
+@@ -68,6 +68,7 @@
      Title,
      Statusline,
      Theme,
@@ -13682,7 +13697,7 @@ diff --git a/codex-rs/tui/src/slash_command.rs b/codex-rs/tui/src/slash_command.
      #[strum(to_string = "pets", serialize = "pet")]
      Pets,
      Mcp,
-@@ -130,6 +131,7 @@
+@@ -131,6 +132,7 @@
              SlashCommand::DebugConfig => "show config layers and requirement sources for debugging",
              SlashCommand::Title => "configure which items appear in the terminal title",
              SlashCommand::Statusline => "configure which items appear in the status line",
@@ -13690,7 +13705,7 @@ diff --git a/codex-rs/tui/src/slash_command.rs b/codex-rs/tui/src/slash_command.
              SlashCommand::Theme => "choose a syntax highlighting theme",
              SlashCommand::Pets => "choose or hide the terminal pet",
              SlashCommand::Ps => "list background terminals",
-@@ -331,7 +333,10 @@
+@@ -334,7 +336,10 @@
              SlashCommand::TestApproval => true,
              SlashCommand::Dot => true,
              SlashCommand::Agents | SlashCommand::MultiAgents => true,
@@ -14075,7 +14090,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
          if area.is_empty() {
              return;
          }
-@@ -383,13 +429,62 @@
+@@ -386,13 +432,62 @@
          if let Some(delay) = delay {
              self.row.frame_requester.schedule_frame_in(delay);
          }
@@ -14139,7 +14154,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
      use crate::app_event::AppEvent;
      use crate::app_event_sender::AppEventSender;
      use ratatui::Terminal;
-@@ -397,6 +492,189 @@
+@@ -400,6 +495,189 @@
      use tokio::sync::mpsc::unbounded_channel;
  
      use pretty_assertions::assert_eq;
@@ -14329,7 +14344,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
  
      #[test]
      fn changed_summary_restarts_shimmer_but_repeated_summary_keeps_phase() {
-@@ -478,27 +756,49 @@
+@@ -485,27 +763,49 @@
          // Render into a fixed-size test terminal and snapshot the backend.
          let mut terminal = Terminal::new(TestBackend::new(80, 2)).expect("terminal");
          terminal
@@ -14387,7 +14402,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
              .expect("draw");
          insta::assert_snapshot!(terminal.backend());
      }
-@@ -528,7 +828,14 @@
+@@ -535,7 +835,14 @@
          // short of fitting the whole phrase (27 cols), forcing exactly one wrap without ellipsis.
          let mut terminal = Terminal::new(TestBackend::new(30, 3)).expect("terminal");
          terminal
@@ -14403,7 +14418,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
              .expect("draw");
          insta::assert_snapshot!(terminal.backend());
      }
-@@ -548,14 +855,21 @@
+@@ -555,14 +862,21 @@
  
          let mut terminal = Terminal::new(TestBackend::new(80, 1)).expect("terminal");
          terminal
@@ -14427,7 +14442,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
      }
  
      #[test]
-@@ -574,7 +888,14 @@
+@@ -581,7 +895,14 @@
  
          let mut terminal = Terminal::new(TestBackend::new(80, 1)).expect("terminal");
          terminal
@@ -14443,7 +14458,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
              .expect("draw");
          insta::assert_snapshot!(terminal.backend());
      }
-@@ -605,7 +926,7 @@
+@@ -612,7 +933,7 @@
              ),
          ] {
              w.update_inline_message(background.map(str::to_string));
@@ -14452,7 +14467,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
              if let Some(background) = background {
                  expected.push_str(&format!(" · {background}"));
              }
-@@ -613,12 +934,28 @@
+@@ -620,12 +941,28 @@
              let fit_width = display_width(&expected) as u16;
              let mut frames = Vec::new();
              for width in [fit_width, fit_width - 1, 24, fit_width] {
@@ -14484,7 +14499,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
                      .expect("draw");
                  frames.push(format!("{width} columns:\n{}", terminal.backend()));
              }
-@@ -627,7 +964,7 @@
+@@ -634,7 +971,7 @@
      }
  
      #[test]
@@ -14493,7 +14508,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
          let (tx_raw, _rx) = unbounded_channel::<AppEvent>();
          let tx = AppEventSender::new(tx_raw);
          let mut w = StatusIndicatorWidget::new(
-@@ -643,32 +980,13 @@
+@@ -650,32 +987,13 @@
          );
  
          let lines = w.wrapped_details_lines(/*width*/ 6);
@@ -14533,7 +14548,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
          let (tx_raw, _rx) = unbounded_channel::<AppEvent>();
          let tx = AppEventSender::new(tx_raw);
          let mut w = StatusIndicatorWidget::new(
-@@ -689,14 +1007,129 @@
+@@ -696,14 +1014,129 @@
          );
  
          let lines = w.wrapped_details_lines(/*width*/ 24);
@@ -14993,7 +15008,7 @@ diff --git a/codex-rs/tui/src/terminal_capabilities/terminal_probe/windows_tests
 diff --git a/codex-rs/tui/src/terminal_palette.rs b/codex-rs/tui/src/terminal_palette.rs
 --- a/codex-rs/tui/src/terminal_palette.rs
 +++ b/codex-rs/tui/src/terminal_palette.rs
-@@ -83,8 +83,8 @@
+@@ -82,8 +82,8 @@
  }
  
  #[cfg(any(windows, test))]
@@ -15004,7 +15019,7 @@ diff --git a/codex-rs/tui/src/terminal_palette.rs b/codex-rs/tui/src/terminal_pa
          Self {
              fg: Some(colors.fg),
              bg: colors.bg,
-@@ -105,13 +105,21 @@
+@@ -107,13 +107,21 @@
          return colors;
      }
  
@@ -15027,7 +15042,7 @@ diff --git a/codex-rs/tui/src/terminal_palette.rs b/codex-rs/tui/src/terminal_pa
      render: impl FnOnce() -> T,
  ) -> T {
      with_test_palette(colors.into().map(DefaultColors::from), render)
-@@ -131,6 +139,25 @@
+@@ -145,6 +153,25 @@
      default_colors().and_then(|c| c.fg)
  }
  
@@ -15053,7 +15068,7 @@ diff --git a/codex-rs/tui/src/terminal_palette.rs b/codex-rs/tui/src/terminal_pa
  pub fn default_bg() -> Option<(u8, u8, u8)> {
      default_colors().map(|c| c.bg)
  }
-@@ -195,9 +222,11 @@
+@@ -209,9 +236,11 @@
      /// collapses I/O errors and missing responses into the same fallback path used for terminals
      /// that simply do not support OSC 10/11 queries.
      fn query_default_colors() -> Option<DefaultColors> {
@@ -15079,7 +15094,7 @@ diff --git a/codex-rs/tui/src/thread_transcript.rs b/codex-rs/tui/src/thread_tra
  mod computer_groups;
  mod exploration_groups;
  mod other_items;
-@@ -177,6 +178,7 @@
+@@ -175,6 +176,7 @@
      let mut cells: TranscriptCells = Vec::new();
      let mut pending = None;
      for item in items {
@@ -15087,17 +15102,13 @@ diff --git a/codex-rs/tui/src/thread_transcript.rs b/codex-rs/tui/src/thread_tra
          if matches!(item, ThreadItemPayload::Reasoning { .. })
              && let Some(group) = &mut pending
          {
-@@ -244,12 +246,19 @@
+@@ -237,7 +239,15 @@
                  }
              }
              item => {
--                let projected = item_to_cells(
-+                let mut projected = item_to_cells(
-                     item,
-                     cwd,
-                     raw_reasoning_visibility,
-                     inline_visualization_context.clone(),
-                 );
+-                let projected = item_to_cells(item, cwd, raw_reasoning_visibility, &visualizations);
++                let mut projected =
++                    item_to_cells(item, cwd, raw_reasoning_visibility, &visualizations);
 +                for cell in &mut projected {
 +                    if let Some(markdown) = Arc::get_mut(cell)
 +                        .and_then(|cell| cell.as_any_mut().downcast_mut::<AgentMarkdownCell>())
@@ -15108,7 +15119,7 @@ diff --git a/codex-rs/tui/src/thread_transcript.rs b/codex-rs/tui/src/thread_tra
                  if !projected.is_empty() {
                      PendingActivity::flush(&mut pending, &mut cells);
                      cells.extend(projected);
-@@ -318,8 +327,8 @@
+@@ -306,8 +316,8 @@
          ThreadItemPayload::AgentMessage {
              id,
              text,
@@ -15118,19 +15129,19 @@ diff --git a/codex-rs/tui/src/thread_transcript.rs b/codex-rs/tui/src/thread_tra
              ..
          } => {
              let parsed = parse_assistant_markdown(&text, cwd);
-@@ -330,9 +339,17 @@
+@@ -321,9 +331,17 @@
                          cwd,
                          inline_visualization_context,
                      )
 -                    .with_completed_item(Some(id))
 -                    .with_phase(phase)
--                    .with_questions(questions.as_deref().unwrap_or_default()),
+-                    .with_questions(questions),
 +                    .with_completed_item(Some(id.clone()))
 +                    .with_phase(phase.clone())
-+                    .with_questions(questions.as_deref().unwrap_or_default())
++                    .with_questions(questions)
 +                    .with_mycodx_id(Some(format!("mycodx-message:{id}")))
 +                    .with_mycodx_final_answer(
-+                        questions.as_ref().is_none_or(|q| q.is_empty())
++                        questions.is_empty()
 +                            && matches!(
 +                                phase,
 +                                Some(codex_protocol::models::MessagePhase::FinalAnswer) | None
@@ -15139,7 +15150,7 @@ diff --git a/codex-rs/tui/src/thread_transcript.rs b/codex-rs/tui/src/thread_tra
                  ));
              }
          }
-@@ -342,7 +359,9 @@
+@@ -333,7 +351,9 @@
              output,
              ..
          } => {
@@ -15150,7 +15161,7 @@ diff --git a/codex-rs/tui/src/thread_transcript.rs b/codex-rs/tui/src/thread_tra
                  crate::dynamic_tools::parse_delegated_tool_output(
                      &name,
                      namespace.as_deref(),
-@@ -355,9 +374,12 @@
+@@ -346,9 +366,12 @@
                  )));
              }
          }
@@ -15746,7 +15757,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
  mod prompt_header;
  mod search;
  mod select_mode;
-@@ -125,10 +127,19 @@
+@@ -125,11 +127,20 @@
      live_separated: Option<Arc<TextLayout>>,
      live_key: Option<(u16, ActiveCellTranscriptKey)>,
      live_continuation: bool,
@@ -15759,6 +15770,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
 +    mycodx_ui: crate::mycodx_ui::Settings,
 +    mermaid_revision: u64,
      area: Rect,
+     content: RenderContent,
      last_rendered_width: u16,
      prompt_header_target: Option<(Rect, EntryKey)>,
      suppressed_prompt_header: Option<prompt_header::SuppressedHeader>,
@@ -15766,7 +15778,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
      visible: Vec<VisibleRow>,
      selection: Option<Selection>,
      select_mode: Option<SelectMode>,
-@@ -177,10 +188,19 @@
+@@ -178,11 +189,20 @@
              live_separated: None,
              live_key: None,
              live_continuation: false,
@@ -15779,6 +15791,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
 +            mycodx_ui: crate::mycodx_ui::current(),
 +            mermaid_revision: crate::codux_mermaid::revision(),
              area: Rect::default(),
+             content: RenderContent::Transcript,
              last_rendered_width: 0,
              prompt_header_target: None,
              suppressed_prompt_header: None,
@@ -15786,7 +15799,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
              visible: Vec::new(),
              selection: None,
              select_mode: None,
-@@ -238,8 +258,22 @@
+@@ -265,8 +285,22 @@
      }
  
      fn begin_frame(&mut self, area: Rect, cells: &[Arc<dyn HistoryCell>]) -> u16 {
@@ -15811,7 +15824,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
          self.composer_tip = None;
          self.prompt_header_target = None;
          self.cache.begin_frame(area.height, self.cell_size);
-@@ -345,6 +379,25 @@
+@@ -374,6 +408,25 @@
          };
          let initial_start = render_start(self);
          let initial_position = self.position;
@@ -15837,7 +15850,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
          let mut start = initial_start;
          let mut body = area;
          let header_position = prompt_header::SuppressedHeader {
-@@ -352,28 +405,47 @@
+@@ -381,28 +434,47 @@
              key: self.entry_key(cells, start.0),
              row: start.1,
          };
@@ -15897,7 +15910,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
                  self.prompt_header_target = Some((header_area, key));
              } else {
                  body = area;
-@@ -385,6 +457,7 @@
+@@ -414,6 +486,7 @@
                  self.suppressed_prompt_header = Some(header_position);
              }
          }
@@ -15905,7 +15918,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
          let area = body;
          let (mut index, mut row) = start;
          let mut entry_activity_ids: Option<(usize, Arc<[String]>)> = None;
-@@ -414,11 +487,15 @@
+@@ -443,11 +516,15 @@
                  }
              };
              let row_area = Rect::new(area.x, y, area.width, /*height*/ 1);
@@ -15923,7 +15936,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
              if self.highlight == Some(index) && self.selection.is_none() && !self.search.is_active()
              {
                  layout.highlight(0..layout.text().len(), row_area, buf, row);
-@@ -638,6 +715,34 @@
+@@ -687,6 +764,34 @@
          })
      }
  
@@ -15958,7 +15971,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
      pub(crate) fn sync_live_activity_tail(
          &mut self,
          width: u16,
-@@ -650,10 +755,57 @@
+@@ -699,10 +804,57 @@
              .keymap
              .primary_hint(crate::keymap::KeymapContext::Global, "open_transcript");
          let bidi_layout = self.bidi_layout;
@@ -16020,7 +16033,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
      }
  
      pub(crate) fn sync_live_layout(
-@@ -662,6 +814,15 @@
+@@ -711,6 +863,15 @@
          key: Option<ActiveCellTranscriptKey>,
          layout: impl FnOnce(u16) -> Option<TextLayout>,
      ) -> bool {
@@ -16036,7 +16049,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
          let next = key.map(|key| (width, key));
          if key.is_some_and(|key| key.cacheable) && self.live_key == next {
              return false;
-@@ -672,6 +833,16 @@
+@@ -721,6 +882,16 @@
          self.live_separated = None;
          self.live_continuation = key.is_some_and(|key| key.is_stream_continuation);
          let live = layout(width).map(Arc::new);
@@ -16053,7 +16066,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
          if self.live.as_ref().map(|layout| layout.activity_content())
              != live.as_ref().map(|layout| layout.activity_content())
          {
-@@ -683,6 +854,20 @@
+@@ -732,6 +903,20 @@
          let changed = self.live.is_some() || live.is_some();
          self.live = live;
          changed
@@ -16074,7 +16087,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
      }
  
      /// Drop pinned cells and layouts without moving the reading position.
-@@ -700,6 +885,7 @@
+@@ -749,6 +934,7 @@
          self.discard_retained_selection();
          self.cache.clear();
          self.suppressed_prompt_header = None;
@@ -16082,7 +16095,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
          self.live_key = None;
          // Keep search's origin independent of either presentation's saved position.
          if self.detailed != detailed && !self.search.is_active() {
-@@ -761,6 +947,7 @@
+@@ -810,6 +996,7 @@
      pub(crate) fn jump_to_latest(&mut self) {
          self.disclosure.resume_after_approval = None;
          self.dot_focus = None;
@@ -16090,7 +16103,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
          self.cancel_search();
          self.cancel_beginning();
          self.position = Position::Latest;
-@@ -776,6 +963,10 @@
+@@ -825,6 +1012,10 @@
              self.cancel_beginning();
          }
          if self.area.is_empty() {
@@ -16101,7 +16114,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
              return;
          }
          let current_cells = cells;
-@@ -844,15 +1035,19 @@
+@@ -893,15 +1084,19 @@
      }
  
      pub(crate) fn jump_to_entry(&mut self, cells: &[Arc<dyn HistoryCell>], index: usize) {
@@ -16122,7 +16135,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
          });
      }
  
-@@ -928,6 +1123,14 @@
+@@ -982,6 +1177,14 @@
      }
  
      fn bottom_start(&mut self, cells: &[Arc<dyn HistoryCell>]) -> (usize, usize) {
@@ -16137,7 +16150,7 @@ diff --git a/codex-rs/tui/src/transcript_view.rs b/codex-rs/tui/src/transcript_v
          let snapshot = self.snapshot_cells();
          let cells = snapshot.as_deref().unwrap_or(cells);
          let has_live = self.snapshot().map_or(self.live.is_some(), |snapshot| {
-@@ -941,19 +1144,14 @@
+@@ -995,19 +1198,14 @@
              .layout(cells, last)
              .map_or(/*default*/ 0, |l| l.row_count());
          let recap_gap = usize::from(
@@ -16534,7 +16547,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
      pub(super) focused: Option<(EntryKey, Vec<String>)>,
      pub(super) resume_after_approval: Option<(ThreadId, String)>,
      // Resolve against the next layout, once a toggled live row has also been rebuilt.
-     pub(super) anchor_control: Option<EntryKey>,
+     pub(super) anchor_control: Option<(EntryKey, usize)>,
      pub(super) clamp_after_collapse: bool,
 +    pub(super) browsing: bool,
 +    pub(super) navigation_scope: super::search::SearchScope,
@@ -16571,11 +16584,10 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
          }
      }
  }
-@@ -43,6 +59,27 @@
- impl Disclosure {
+@@ -57,6 +73,27 @@
      pub(super) fn is_expanded(&self, ids: &[String]) -> bool {
          ids.iter().any(|id| self.expanded.contains(id))
-+    }
+     }
 +
 +    fn card_expanded(&self, ids: &[String], card: &crate::mycodx_ui::CardStyle) -> bool {
 +        if !card.expandable {
@@ -16596,10 +16608,11 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 +                        })
 +                        .unwrap_or_else(|| card.initially_expanded())
 +                })
-     }
++    }
  }
  
-@@ -55,26 +92,151 @@
+ impl TranscriptView {
+@@ -68,26 +105,151 @@
          }
      }
  
@@ -16757,7 +16770,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
          if self.snapshot().is_none()
              && let Position::Reading(anchor) = self.position
              && anchor.key == EntryKey::Live
-@@ -91,11 +253,14 @@
+@@ -104,11 +266,14 @@
              })
              && let Some(cell) = cells.get(index)
          {
@@ -16773,7 +16786,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
              });
          }
          if self.snapshot().is_none()
-@@ -105,19 +270,59 @@
+@@ -118,14 +283,24 @@
          {
              self.disclosure.focused = None;
          }
@@ -16802,7 +16815,9 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
          cells.get(index).map_or_else(
              || self.disclosure.live_ids.clone(),
              |cell| match self.turn_row(cells, index) {
-                 Some(row) if !self.is_search_expanded(EntryKey::cell(cell)) => row.ids().to_vec(),
+@@ -136,6 +311,36 @@
+                     row.ids().to_vec()
+                 }
                  _ => cell.activity_ids(),
 +            },
 +        )
@@ -16837,7 +16852,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
              },
          )
      }
-@@ -138,46 +343,14 @@
+@@ -156,51 +361,14 @@
              .unwrap_or_else(|| self.activity_ids(cells, index).into())
      }
  
@@ -16849,21 +16864,27 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 -        area: Rect,
 -        buf: &mut Buffer,
 -    ) {
--        let focused = self
--            .disclosure
+-        let Some((_, focused)) = &self.disclosure.focused else {
+-            return;
+-        };
+-        let Some(control) = layout.disclosure_row() else {
+-            return;
+-        };
+-        let first = layout
+-            .first_command
 +    pub(super) fn mycodx_card_is_active(&self, ids: &[String]) -> bool {
 +        if self.detailed || self.mode != HistoryRenderMode::Rich {
 +            return false;
 +        }
 +        self.disclosure
-             .focused
++            .focused
              .as_ref()
--            .is_some_and(|(_, focused)| ids.iter().any(|id| focused.contains(id)));
--        if !focused || !layout.disclosure {
+-            .is_some_and(|(id, _)| focused.contains(id));
+-        if first && row != control + 1 || !first && !ids.iter().any(|id| focused.contains(id)) {
 -            return;
 -        }
--        if layout.disclosure_row() == Some(row) {
--            let columns = layout.disclosure_columns();
+-        if row == control || first {
+-            let columns = layout.disclosure_columns(row);
 -            buf.set_style(
 -                Rect::new(
 -                    area.x + columns.start,
@@ -16890,10 +16911,15 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
      }
  
      pub(crate) fn disclosure_hover_area(&self, point: ratatui::layout::Position) -> Option<Rect> {
-@@ -222,59 +395,233 @@
-         true
-     }
- 
+@@ -251,7 +419,73 @@
+         let Some(index) = self.canonical_activity_index(cells, ids) else {
+             return false;
+         };
+-        self.toggle_activity(cells, index, ids.to_vec());
++        self.toggle_activity_ids(cells, index, ids.to_vec());
++        true
++    }
++
 +    pub(super) fn focus_mycodx_at(
 +        &mut self,
 +        cells: &[Arc<dyn HistoryCell>],
@@ -16957,11 +16983,10 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 +        };
 +        self.toggle_activity(cells, index);
 +        self.last_click = None;
-+        true
-+    }
-+
-     pub(super) fn handle_disclosure_key(
-         &mut self,
+         true
+     }
+ 
+@@ -260,74 +494,162 @@
          key: KeyEvent,
          cells: &[Arc<dyn HistoryCell>],
      ) -> Option<ViewAction> {
@@ -16992,7 +17017,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 -                    .find_map(|row| self.canonical_activity_index(cells, &row.activity_ids));
 -                for index in visible.into_iter().chain((0..=cells.len()).rev()) {
 -                    if !self.activity_ids(cells, index).is_empty()
--                        && self.focus_activity(cells, index)
+-                        && self.focus_activity(cells, index, /*last*/ false)
 -                    {
 -                        break;
 +                self.disclosure.browsing = true;
@@ -17112,6 +17137,27 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 -            self.disclosure.focused = None;
 -            return None;
 -        };
+-        // A group can gain members while focused. Keep command focus only while the
+-        // command has its own control in the displayed layout.
+-        let layout = self.layout(cells, focused);
+-        let first = layout
+-            .as_ref()
+-            .and_then(|layout| layout.first_command.as_ref());
+-        let (_, ids) = self.disclosure.focused.as_ref()?;
+-        let ids = if let Some((id, _)) = first
+-            && ids.contains(id)
+-        {
+-            vec![id.clone()]
+-        } else {
+-            self.activity_ids(cells, focused)
+-        };
+-        if matches!(action, ListAction::MoveUp | ListAction::MoveDown)
+-            && let Some((id, _)) = first
+-            && (action == ListAction::MoveUp) == ids.contains(id)
+-        {
+-            self.focus_activity(cells, focused, action == ListAction::MoveDown);
+-            return Some(ViewAction::Changed);
+-        }
 +            .and_then(|(_, ids)| self.canonical_activity_index(cells, ids))
 +    }
 +
@@ -17142,21 +17188,21 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 +    ) {
          match action {
              ListAction::Cancel => self.disclosure.focused = None,
-             ListAction::Accept => self.toggle_activity(cells, focused),
+-            ListAction::Accept => self.toggle_activity(cells, focused, ids),
 -            ListAction::MoveLeft | ListAction::MoveRight => {
--                let ids = self.activity_ids(cells, focused);
 -                let expanded = self.disclosure.is_expanded(&ids)
 -                    || self.is_search_expanded(self.entry_key(cells, focused));
 -                if expanded != (action == ListAction::MoveRight) {
--                    self.toggle_activity(cells, focused);
+-                    self.toggle_activity(cells, focused, ids);
 -                }
 -            }
++            ListAction::Accept => self.toggle_activity(cells, focused),
 +            // Tab selects card types; horizontal keys no longer switch alignment lanes.
 +            ListAction::MoveLeft | ListAction::MoveRight => {}
              ListAction::MoveUp
              | ListAction::MoveDown
              | ListAction::PageUp
-@@ -293,23 +640,40 @@
+@@ -346,26 +668,43 @@
                      | ListAction::Accept
                      | ListAction::Cancel => unreachable!(),
                  };
@@ -17192,8 +17238,12 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
                      let Some(index) = candidate else { break };
                      next = index;
                  }
+                 if next == focused && matches!(action, ListAction::MoveUp | ListAction::MoveDown) {
+-                    return Some(ViewAction::Changed);
++                    return;
+                 }
                  loop {
--                    if self.focus_activity(cells, next) {
+-                    if self.focus_activity(cells, next, action == ListAction::MoveUp) {
 +                    if self.codux_navigation_matches(cells, next)
 +                        && (next == focused
 +                            || !self
@@ -17205,7 +17255,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
                          break;
                      }
                      let candidate = if backwards {
-@@ -322,7 +686,6 @@
+@@ -378,7 +717,6 @@
                  }
              }
          }
@@ -17213,7 +17263,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
      }
  
      pub(super) fn canonical_activity_index(
-@@ -332,6 +695,23 @@
+@@ -388,6 +726,23 @@
      ) -> Option<usize> {
          if ids.is_empty() {
              return None;
@@ -17235,19 +17285,28 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 +                }
 +            }
          }
-         // A visible immutable cell resolves directly; replaced groups fall back to member IDs.
-         if let Some(row) = self.visible.iter().find(|row| {
-@@ -352,37 +732,142 @@
-         })
+         let matches = |index| {
+             self.turn_row(cells, index)
+@@ -414,46 +769,152 @@
+         (0..=cells.len()).find(|index| matches(*index))
      }
  
--    fn focus_activity(&mut self, cells: &[Arc<dyn HistoryCell>], index: usize) -> bool {
+-    fn focus_activity(&mut self, cells: &[Arc<dyn HistoryCell>], index: usize, last: bool) -> bool {
 -        let Some(layout) = self.layout(cells, index) else {
 -            return false;
 -        };
 -        let Some(control) = layout.disclosure_row() else {
 -            return false;
 -        };
+-        let mut ids = self.activity_ids(cells, index);
+-        let row = if last && let Some((id, _)) = &layout.first_command {
+-            ids = vec![id.clone()];
+-            control + 1
+-        } else if matches!(
+-            self.turn_row(cells, index),
+-            Some(turn_details::TurnRow::Prompt { .. })
+-        ) {
+-            control
 +    pub(super) fn focus_activity(&mut self, cells: &[Arc<dyn HistoryCell>], index: usize) -> bool {
 +        if self
 +            .current_layout(cells, index)
@@ -17255,12 +17314,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 +        {
 +            return false;
 +        }
-         let ids = self.activity_ids(cells, index);
--        let row = if matches!(
--            self.turn_row(cells, index),
--            Some(turn_details::TurnRow::Prompt { .. })
--        ) {
--            control
++        let ids = self.activity_ids(cells, index);
 +        if ids.is_empty() {
 +            return false;
 +        }
@@ -17338,10 +17392,11 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
          } else {
 -            usize::from(layout.separated)
 -        };
--        let visible = self.visible.iter().any(|visible| {
--            visible.row == row && visible.activity_ids.iter().any(|id| ids.contains(id))
--        });
--        self.disclosure.focused = Some((self.entry_key(cells, index), ids));
+-        let visible = self
+-            .visible
+-            .iter()
+-            .any(|visible| visible.row == row && visible.key == self.entry_key(cells, index));
+-        self.disclosure.focus(self.entry_key(cells, index), ids);
 -        if !visible {
 -            self.jump_to_entry(cells, index);
 -            if let Position::Reading(anchor) = &mut self.position {
@@ -17350,6 +17405,9 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 -            }
 -        }
 -        true
+-    }
+-
+-    fn toggle_activity(
 +            self.align_codux_card_bottom(cells, index);
 +        }
 +    }
@@ -17394,19 +17452,29 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 +                header: header.map(|(layout, key)| (Arc::new(layout), key)),
 +            });
 +        }
-     }
- 
-     fn toggle_activity(&mut self, cells: &[Arc<dyn HistoryCell>], index: usize) {
++    }
++
++    fn toggle_activity(&mut self, cells: &[Arc<dyn HistoryCell>], index: usize) {
++        let ids = self.activity_ids(cells, index);
++        self.toggle_activity_ids(cells, index, ids);
++    }
++
++    fn toggle_activity_ids(
+         &mut self,
+         cells: &[Arc<dyn HistoryCell>],
+         index: usize,
+         mut ids: Vec<String>,
+     ) {
 +        if self
 +            .current_layout(cells, index)
-+            .is_none_or(|l| !l.disclosure)
++            .is_none_or(|layout| !layout.disclosure)
 +        {
 +            return;
 +        }
-         let ids = self.activity_ids(cells, index);
          if ids.is_empty() {
              return;
-@@ -422,15 +907,13 @@
+         }
+@@ -504,18 +965,16 @@
          }
          // Source offsets only survive an unchanged cell. Regrouped/retired live entries resolve
          // through their member IDs and anchor at their header, never a stale positional index.
@@ -17415,6 +17483,9 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
              .and_then(|(key, top_ids, offset, row_bias)| {
                  let unchanged = cells.iter().position(|cell| EntryKey::cell(cell) == key);
                  let top = unchanged.or_else(|| self.canonical_activity_index(cells, &top_ids))?;
+                 if !first && matches!(self.turn_row(cells, top), Some(turn_details::TurnRow::Member { distance, .. }) if top - distance == index) {
+                     return None;
+                 }
 -                let prompt = matches!(
 -                    self.turn_row(cells, top),
 -                    Some(turn_details::TurnRow::Prompt { .. })
@@ -17426,7 +17497,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
                  Some(Anchor {
                      key: cells.get(top).map_or(EntryKey::Live, EntryKey::cell),
                      index: top,
-@@ -444,58 +927,65 @@
+@@ -529,58 +988,69 @@
                  offset: 0,
                  row_bias: 0,
              });
@@ -17440,8 +17511,13 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
              self.disclosure.expanded.extend(ids.iter().cloned());
          }
          self.disclosure.clamp_after_collapse = collapsing;
-         self.disclosure.focused = Some((key, ids));
+-        self.disclosure.focus(key, ids);
 -        self.position = Position::Reading(anchor);
++        if first {
++            self.disclosure.focus(key, ids);
++        } else {
++            self.disclosure.focused = Some((key, ids));
++        }
          self.cache.clear();
          self.live_key = None;
          self.live_separated = None;
@@ -17610,7 +17686,7 @@ diff --git a/codex-rs/tui/src/transcript_view/follow_control_tests.rs b/codex-rs
 diff --git a/codex-rs/tui/src/transcript_view/footer.rs b/codex-rs/tui/src/transcript_view/footer.rs
 --- a/codex-rs/tui/src/transcript_view/footer.rs
 +++ b/codex-rs/tui/src/transcript_view/footer.rs
-@@ -158,8 +158,20 @@
+@@ -202,8 +202,20 @@
                  is_interactive: false,
              });
          }
@@ -17633,7 +17709,7 @@ diff --git a/codex-rs/tui/src/transcript_view/footer.rs b/codex-rs/tui/src/trans
          }
          // Selection can pause following without hiding the current final row.
          let can_return =
-@@ -327,6 +339,7 @@
+@@ -375,6 +387,7 @@
              " find",
              " swap",
              " previous",
@@ -17698,7 +17774,7 @@ diff --git a/codex-rs/tui/src/transcript_view/footer_tests.rs b/codex-rs/tui/src
 +                .find_map(|(row, visible)| {
 +                    (visible.layout.disclosure_row() == Some(visible.row)).then(|| {
 +                        (
-+                            view.area.x + visible.layout.disclosure_columns().start,
++                            view.area.x + visible.layout.disclosure_columns(visible.row).start,
 +                            view.area.y + row as u16,
 +                        )
 +                    })
@@ -17967,7 +18043,7 @@ diff --git a/codex-rs/tui/src/transcript_view/footer_tests.rs b/codex-rs/tui/src
 diff --git a/codex-rs/tui/src/transcript_view/input.rs b/codex-rs/tui/src/transcript_view/input.rs
 --- a/codex-rs/tui/src/transcript_view/input.rs
 +++ b/codex-rs/tui/src/transcript_view/input.rs
-@@ -277,6 +277,35 @@
+@@ -281,6 +281,35 @@
                      ))
                  || (modifiers == KeyModifiers::NONE
                      && matches!(code, KeyCode::PageUp | KeyCode::PageDown));
@@ -18003,7 +18079,7 @@ diff --git a/codex-rs/tui/src/transcript_view/input.rs b/codex-rs/tui/src/transc
          }
          self.search.is_active()
              && (code == KeyCode::Esc
-@@ -450,11 +479,19 @@
+@@ -462,11 +491,19 @@
                  .map(ViewAction::from);
          }
          let inside = self.area.contains(point);
@@ -18024,7 +18100,7 @@ diff --git a/codex-rs/tui/src/transcript_view/input.rs b/codex-rs/tui/src/transc
              return None;
          }
          // Wheel navigation supersedes the last drag position. A real drag event can resume it.
-@@ -467,6 +504,7 @@
+@@ -475,6 +512,7 @@
          }
          match event.kind {
              MouseEventKind::ScrollUp | MouseEventKind::ScrollDown => {
@@ -18032,7 +18108,7 @@ diff --git a/codex-rs/tui/src/transcript_view/input.rs b/codex-rs/tui/src/transc
                  let direction = if event.kind == MouseEventKind::ScrollUp {
                      -1.0
                  } else {
-@@ -497,7 +535,8 @@
+@@ -505,7 +543,8 @@
                  return self.pointer_down(event, cells, mode);
              }
              MouseEventKind::Drag(MouseButton::Left) if dragging => {
@@ -18042,7 +18118,7 @@ diff --git a/codex-rs/tui/src/transcript_view/input.rs b/codex-rs/tui/src/transc
                  self.last_click = None;
                  self.extend_selection(event.column, event.row);
              }
-@@ -631,22 +670,21 @@
+@@ -639,22 +678,21 @@
              if was_following && let MouseMode::Selection(Some((thread_id, id))) = mode {
                  self.disclosure.resume_after_approval = Some((thread_id, id.to_owned()));
              }
@@ -18068,7 +18144,7 @@ diff --git a/codex-rs/tui/src/transcript_view/input.rs b/codex-rs/tui/src/transc
              self.last_click = None;
              self.extend_selection(event.column, event.row);
              if let Some(selection) = &mut self.selection {
-@@ -657,6 +695,17 @@
+@@ -665,6 +703,17 @@
          }
          let clicks =
              crate::text_selection::click_count(&mut self.last_click, event.column, event.row);
@@ -18086,7 +18162,7 @@ diff --git a/codex-rs/tui/src/transcript_view/input.rs b/codex-rs/tui/src/transc
          if clicks >= 2 {
              let column = event.column.saturating_sub(self.area.x);
              let layout = &visible.layout;
-@@ -673,6 +722,9 @@
+@@ -681,6 +730,9 @@
          let link = (mode == MouseMode::Interactive && clicks == 1 && event.modifiers.is_empty())
              .then(|| self.reader_link_at(event.column, event.row))
              .flatten();
@@ -18148,7 +18224,7 @@ diff --git a/codex-rs/tui/src/transcript_view/layout.rs b/codex-rs/tui/src/trans
          let Some(cell) = cells.get(index) else {
              if index != cells.len() {
                  return None;
-@@ -346,9 +352,80 @@
+@@ -352,9 +358,80 @@
              return Some(Arc::new(TextLayout::new(Vec::new(), width)));
          }
          let mode = self.mode;
@@ -18231,7 +18307,7 @@ diff --git a/codex-rs/tui/src/transcript_view/layout.rs b/codex-rs/tui/src/trans
              let ids = row.ids();
              presentation.expanded = self.disclosure.is_expanded(ids);
              presentation.summarized = true;
-@@ -373,7 +450,8 @@
+@@ -389,7 +466,8 @@
              .keymap
              .primary_hint(KeymapContext::Global, "open_transcript");
          let dot_cell_size = self.cache.cell_size();
@@ -18241,7 +18317,7 @@ diff --git a/codex-rs/tui/src/transcript_view/layout.rs b/codex-rs/tui/src/trans
              && (0..index)
                  .rev()
                  .find(|&previous_index| {
-@@ -409,6 +487,23 @@
+@@ -425,6 +503,23 @@
          presentation.shares_prompt_background = shares_prompt_background;
          presentation.turn_tip_space = self.turn_tip_key == Some(EntryKey::cell(cell));
          Some(self.cache.get(cell, width, presentation, || {
@@ -18265,7 +18341,7 @@ diff --git a/codex-rs/tui/src/transcript_view/layout.rs b/codex-rs/tui/src/trans
              let mut layout =
                  cell_content_layout(cell, width, mode, presentation, shortcut, dot_cell_size);
              if shares_prompt_background {
-@@ -449,8 +544,10 @@
+@@ -465,8 +560,10 @@
          self.trim_to_viewport();
          self.frame = self.frame.wrapping_add(/*rhs*/ 1);
          let state = RenderState {
@@ -21645,7 +21721,7 @@ new file mode 100644
 +        assert!(!layout.mycodx_background_at(row, 59)); // outside fitted card
 +        assert!(layout.mycodx_background_at(row, 0)); // left padding
 +        let control = layout.disclosure_row().unwrap();
-+        assert!(!layout.mycodx_background_at(control, layout.disclosure_columns().start));
++        assert!(!layout.mycodx_background_at(control, layout.disclosure_columns(control).start));
 +        let settings = crate::mycodx_ui::current()
 +            .change_card(Section::Tools, |c| c.background = Background::None);
 +        crate::mycodx_ui::set(settings);
@@ -23340,7 +23416,7 @@ diff --git a/codex-rs/tui/src/transcript_view/search.rs b/codex-rs/tui/src/trans
              editor: TextArea::new(),
              folded_query: String::new(),
              saved_position: Position::default(),
-@@ -192,6 +197,14 @@
+@@ -193,6 +198,14 @@
          }
          let (code, modifiers) = crate::key_hint::normalize_key_parts(key.code, key.modifiers);
          match (code, modifiers) {
@@ -23355,7 +23431,7 @@ diff --git a/codex-rs/tui/src/transcript_view/search.rs b/codex-rs/tui/src/trans
              (KeyCode::Esc, _) if self.search.is_reading() => self.jump_to_latest(),
              (KeyCode::Esc, _) | (KeyCode::Char('c'), KeyModifiers::CONTROL) => {
                  self.cancel_search();
-@@ -628,6 +641,10 @@
+@@ -629,6 +642,10 @@
                  return false;
              };
              cursor.anchor.index = self.resolve(cells, cursor.anchor);
@@ -23366,7 +23442,7 @@ diff --git a/codex-rs/tui/src/transcript_view/search.rs b/codex-rs/tui/src/trans
              let Some(layout) = self.search_layout(cells, cursor.anchor) else {
                  self.advance_search_cursor(cells, cursor, 0..0, /*text_len*/ 0);
                  return false;
-@@ -674,6 +691,7 @@
+@@ -675,6 +692,7 @@
          inserted_images: Option<Range<usize>>,
      ) {
          self.invalidate_turn_details_from(/*index*/ 0);
@@ -23760,7 +23836,7 @@ new file mode 100644
 diff --git a/codex-rs/tui/src/transcript_view/search_tests.rs b/codex-rs/tui/src/transcript_view/search_tests.rs
 --- a/codex-rs/tui/src/transcript_view/search_tests.rs
 +++ b/codex-rs/tui/src/transcript_view/search_tests.rs
-@@ -310,84 +310,90 @@
+@@ -363,84 +363,90 @@
      assert_eq!(narrow.text(), text);
  }
  #[test]
@@ -23925,7 +24001,7 @@ diff --git a/codex-rs/tui/src/transcript_view/search_tests.rs b/codex-rs/tui/src
  }
  
  #[test]
-@@ -983,7 +989,7 @@
+@@ -1036,7 +1042,7 @@
          ),
          (EntryKey::cell(&middle), true),
      );
@@ -23934,7 +24010,7 @@ diff --git a/codex-rs/tui/src/transcript_view/search_tests.rs b/codex-rs/tui/src
  
      let oldest = cell("needle oldest");
      cells.insert(/*index*/ 0, Arc::clone(&oldest));
-@@ -1075,7 +1081,7 @@
+@@ -1128,7 +1134,7 @@
      view.begin_search();
      view.paste_search("LONG T0000 USER");
      view.handle_search_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE), &cells);
@@ -23943,7 +24019,7 @@ diff --git a/codex-rs/tui/src/transcript_view/search_tests.rs b/codex-rs/tui/src
      assert!(view.advance_search(&cells));
      let Progress::Scanning(before) = view.search.progress else {
          panic!("initial scan should still have unread text");
-@@ -1112,7 +1118,7 @@
+@@ -1165,7 +1171,7 @@
      ));
      finish_scan(&mut view, &cells);
      assert!(view.search.needs_history(view.history));
@@ -23952,7 +24028,7 @@ diff --git a/codex-rs/tui/src/transcript_view/search_tests.rs b/codex-rs/tui/src
  
      for page in ["middle page without a hit", "LONG T0000 USER"] {
          view.handle_search_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE), &cells);
-@@ -1315,7 +1321,7 @@
+@@ -1368,7 +1374,7 @@
              true, true, true, true, true, true, false, false, false, false
          ]
      );
@@ -23961,7 +24037,7 @@ diff --git a/codex-rs/tui/src/transcript_view/search_tests.rs b/codex-rs/tui/src
      view.handle_search_key(KeyEvent::new(KeyCode::Left, KeyModifiers::NONE), &cells);
      assert!(matches!(view.search.progress, Progress::Found));
      view.handle_key(KeyCode::Esc.into(), &cells);
-@@ -1371,138 +1377,93 @@
+@@ -1424,138 +1430,93 @@
  
  #[test]
  fn find_expands_only_the_match_and_preserves_manual_disclosures() {
@@ -24184,7 +24260,7 @@ diff --git a/codex-rs/tui/src/transcript_view/search_tests.rs b/codex-rs/tui/src
  }
  
  #[test]
-@@ -2098,7 +2059,7 @@
+@@ -2151,7 +2112,7 @@
          (view.search.editor.text(), view.search.query_truncated),
          (full.as_str(), true)
      );
@@ -24196,7 +24272,7 @@ diff --git a/codex-rs/tui/src/transcript_view/search_tests.rs b/codex-rs/tui/src
 diff --git a/codex-rs/tui/src/transcript_view/select_mode.rs b/codex-rs/tui/src/transcript_view/select_mode.rs
 --- a/codex-rs/tui/src/transcript_view/select_mode.rs
 +++ b/codex-rs/tui/src/transcript_view/select_mode.rs
-@@ -475,11 +475,17 @@
+@@ -554,11 +554,17 @@
                  .saturating_add_signed(cursor.row_bias.saturating_neg())
          });
          let start = self.start(cells);
@@ -24217,7 +24293,7 @@ diff --git a/codex-rs/tui/src/transcript_view/select_mode.rs b/codex-rs/tui/src/
          let painted_start = self
              .visible
              .first()
-@@ -490,7 +496,7 @@
+@@ -569,7 +575,7 @@
              .filter(|_| painted_start)
              .map(|last| (last.index, last.row))
              .unwrap_or_else(|| {
@@ -24226,7 +24302,7 @@ diff --git a/codex-rs/tui/src/transcript_view/select_mode.rs b/codex-rs/tui/src/
                  self.move_rows(cells, start.0, start.1, last_row)
              });
          if (index, row) < start
-@@ -498,15 +504,16 @@
+@@ -577,15 +583,16 @@
                  && matches!(self.position, Position::Latest)
                  && !painted_start
                  && self.prompt_header_target.is_none()
@@ -24509,7 +24585,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
  
  use ratatui::buffer::Buffer;
  use ratatui::layout::Alignment;
-@@ -26,14 +31,12 @@
+@@ -26,7 +31,6 @@
  use ratatui::style::Modifier;
  use ratatui::style::Style;
  use ratatui::style::Stylize;
@@ -24517,24 +24593,25 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
  use ratatui::widgets::Widget;
  use unicode_segmentation::UnicodeSegmentation;
  
- use crate::line_truncation::line_width;
+@@ -34,7 +38,6 @@
  use crate::line_truncation::truncate_line_to_width;
+ use crate::line_truncation::truncate_line_with_ellipsis_if_overflow;
  use crate::markdown_copy::table::TableLine;
 -use crate::render::line_utils::line_to_borrowed;
  use crate::terminal_hyperlinks::HyperlinkLine;
  use crate::terminal_hyperlinks::HyperlinkParagraph;
  use crate::terminal_hyperlinks::LineWrapPolicy;
-@@ -73,6 +76,7 @@
-     pub(super) disclosure: bool,
+@@ -76,6 +79,7 @@
+     pub(super) first_command: Option<(String, String)>,
      leading_blank_hidden: bool,
      disclosure_control: Option<DisclosureControl>,
 +    common_card: Option<CommonCard>,
  }
  
  #[derive(Clone, Copy, PartialEq)]
-@@ -89,11 +93,14 @@
- 
+@@ -93,11 +97,14 @@
  struct TextRow {
+     markdown_reply: Option<crate::style::ReplyColors>,
      visual: Option<Box<bidi::VisualRow>>,
 +    mermaid_pending: bool,
 +    image: Option<crate::codux_mermaid::ImageRow>,
@@ -24547,7 +24624,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
      first_column: usize,
      prefix_columns: usize,
      marker_only: bool,
-@@ -247,17 +254,22 @@
+@@ -251,18 +258,23 @@
      }
  
      fn reflow(&self, width: u16, images: Vec<images::InlineImage>) -> Self {
@@ -24572,6 +24649,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
 +        };
          layout.has_markdown_images = self.has_markdown_images;
          images::place(&mut layout, images);
+         layout.first_command.clone_from(&self.first_command);
 -        if let Some(control) = &self.disclosure_control {
 +        if self.common_card.is_none()
 +            && let Some(control) = &self.disclosure_control
@@ -24579,7 +24657,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
              layout = layout.with_control(control.label.clone(), control.anchor);
          }
          layout.image = self.image.clone();
-@@ -291,6 +303,47 @@
+@@ -296,6 +308,48 @@
              .is_some_and(|offset| *offset <= range.end)
      }
  
@@ -24609,6 +24687,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
 +
 +    fn mycodx_row(line: Line<'static>, offset: usize, width: u16) -> TextRow {
 +        TextRow {
++            markdown_reply: None,
 +            visual: None,
 +            image: None,
 +            mermaid_pending: false,
@@ -24627,7 +24706,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
      /// Append a clipped interaction row outside the copied and searched source text.
      pub(super) fn with_disclosure_control(self, label: String) -> Self {
          let source_offset = self.text.len();
-@@ -304,12 +357,6 @@
+@@ -309,12 +363,6 @@
  
      pub(super) fn with_turn_disclosure(self, label: String) -> Self {
          self.with_control(label, DisclosureAnchor::Turn)
@@ -24640,7 +24719,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
      }
  
      fn with_control(mut self, label: String, anchor: DisclosureAnchor) -> Self {
-@@ -397,6 +444,7 @@
+@@ -409,6 +457,7 @@
              if let Some(control) = &mut self.disclosure_control {
                  control.row += 1;
              }
@@ -24648,9 +24727,9 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
          }
          self
      }
-@@ -412,6 +460,9 @@
-             index,
+@@ -425,6 +474,9 @@
              TextRow {
+                 markdown_reply: None,
                  visual: None,
 +                image: None,
 +                mermaid_pending: false,
@@ -24658,9 +24737,9 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
                  line: HyperlinkLine::from(line),
                  source: offset..offset,
                  line_end: None,
-@@ -750,6 +801,9 @@
-                     let edge = if i < before_len { 0 } else { self.text.len() };
+@@ -764,6 +816,9 @@
                      TextRow {
+                         markdown_reply: None,
                          visual: None,
 +                        image: None,
 +                        mermaid_pending: false,
@@ -24668,7 +24747,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
                          line,
                          source: edge..edge,
                          line_end: None,
-@@ -806,33 +860,80 @@
+@@ -820,52 +875,100 @@
          self.disclosure_control.as_ref().map(|control| control.row)
      }
  
@@ -24683,19 +24762,18 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
 +        }
 +    }
 +
-     pub(super) fn disclosure_columns(&self) -> Range<u16> {
-         let Some(row) = self.disclosure_row().and_then(|row| self.rows.get(row)) else {
+     pub(super) fn disclosure_columns(&self, index: usize) -> Range<u16> {
+         let Some(row) = self.rows.get(index) else {
              return 0..0;
          };
--        row.first_column as u16..line_width(&row.line.line).min(usize::from(self.width)) as u16
--    }
--
+-        let end = line_width(&row.line.line).min(usize::from(self.width)) as u16;
++        let end = (usize::from(row.render_offset) + line_width(&row.line.line))
++            .min(usize::from(self.width)) as u16;
+         let start = row.first_column as u16;
+         start.min(end)..end
+     }
+ 
 -    /// Paint visible rows, including inherited styles on empty rows and trailing columns.
-+        row.first_column as u16
-+            ..(usize::from(row.render_offset) + line_width(&row.line.line))
-+                .min(usize::from(self.width)) as u16
-+    }
-+
 +    /// Paint frame geometry separately from body text, including when scrolled mid-card.
      pub(crate) fn render(&self, area: Rect, buf: &mut Buffer, start_row: usize) {
 +        self.render_active(area, buf, start_row, false);
@@ -24710,10 +24788,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
          for (screen_row, row) in self.visible_rows(area, start_row) {
 -            let mut row_area =
 -                Rect::new(area.x, area.y + screen_row, area.width, /*height*/ 1);
--            buf.set_style(row_area, row.line.line.style);
--            row_area.width = row.content_width;
--            // The layout has already wrapped each row. Only links need the paragraph's
--            // projection into terminal columns.
+-            // Selection and Find can keep this layout across palette changes.
 +            self.render_common_row(
 +                area,
 +                buf,
@@ -24734,17 +24809,42 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
 +                row_area
 +            };
 +            buf.set_style(style_area, row.line.line.style);
-             let line = row.painted_line();
++            let line = row.painted_line();
++            // Preserve upstream reply colors across held layouts and palette changes.
+             let colors = row
+                 .markdown_reply
+                 .as_ref()
+                 .filter(|_| crate::style::ReplyColors::enabled());
+-            let line = row.painted_line();
+             let visual = row.visual.as_deref();
+             let source = || &self.text[row.source.clone()];
+-            // The layout has already wrapped each row. Only links need the paragraph's
+-            // projection into terminal columns.
 -            if line.hyperlinks.is_empty() {
--                Paragraph::new(line_to_borrowed(&line.line)).render(row_area, buf);
 +            if row.mermaid_pending {
 +                let style = crate::codux_mermaid::pending_style();
 +                buf.set_style(row_area, style);
 +                HyperlinkParagraph::new(std::slice::from_ref(line), style).render(row_area, buf);
 +            } else if let Some(image) = &row.image {
 +                image.render(row_area, buf);
++            } else if line.hyperlinks.is_empty() {
+                 let mut text = line_to_borrowed(&line.line);
+                 if let Some(colors) = colors {
+                     colors.apply(&mut text, visual, source());
+                 }
+-                buf.set_style(row_area, text.style);
+-                row_area.width = row.content_width;
++                buf.set_style(style_area, text.style);
+                 Paragraph::new(text).render(row_area, buf);
              } else {
-                 HyperlinkParagraph::new(std::slice::from_ref(line), row.line.line.style)
+                 let mut line = Cow::Borrowed(line);
+                 if let Some(colors) = colors {
+                     colors.apply(&mut line.to_mut().line, visual, source());
+                 }
+-                buf.set_style(row_area, line.line.style);
+-                row_area.width = row.content_width;
++                buf.set_style(style_area, line.line.style);
+                 HyperlinkParagraph::new(std::slice::from_ref(line.as_ref()), line.line.style)
                      .render(row_area, buf);
              }
 -        }
@@ -24765,7 +24865,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
      pub(super) fn position_at(&self, row: usize, column: u16) -> usize {
          if let Some(end) = images::label_end_at(self, row, column) {
              return end;
-@@ -992,6 +1093,15 @@
+@@ -1025,6 +1128,15 @@
          if self.visible_image().is_some() && offset >= self.text.len() {
              return self.row_count().saturating_sub(1);
          }
@@ -24781,10 +24881,10 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
          let before_control = if let Some(control_row) = self.disclosure_row() {
              let after_control = &self.rows[control_row + 1..];
              let matching_rows = after_control.partition_point(|row| row.source.start <= offset);
-@@ -1044,10 +1154,13 @@
-         start_row: usize,
-     ) {
-         for (screen_row, row) in self.visible_rows(area, start_row) {
+@@ -1083,10 +1195,13 @@
+             if row.markdown_reply.is_some() && crate::style::ReplyColors::enabled() {
+                 highlight = highlight.not_underlined();
+             }
 +            // Columns include card alignment and padding; content_width is body-local.
 +            let right = (usize::from(row.render_offset) + usize::from(row.content_width))
 +                .min(usize::from(area.width));
@@ -24796,7 +24896,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
                          && row.source.start + bytes.start < range.end
                          && row.source.start + bytes.end > range.start
                      {
-@@ -1064,9 +1177,7 @@
+@@ -1102,9 +1217,7 @@
                  let start = row.source.start + offset;
                  let width = row.tabs.grapheme_width(offset, grapheme);
                  if start < range.end && start + grapheme.len() > range.start {
@@ -24805,9 +24905,9 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
 -                    {
 +                    for selected_column in column..(column + width).min(right) {
                          buf[(area.x + selected_column as u16, area.y + screen_row)]
-                             .set_style(Style::default().add_modifier(Modifier::REVERSED));
+                             .set_style(highlight);
                      }
-@@ -1169,6 +1280,12 @@
+@@ -1207,6 +1320,12 @@
          stops
      }
  
@@ -24820,7 +24920,7 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
      /// Resolve an OSC-8 destination or a document target when the workspace enables previews.
      #[cfg(test)]
      pub(super) fn reader_link_at(
-@@ -1226,7 +1343,7 @@
+@@ -1264,7 +1383,7 @@
                  row.line_end = Some(text.len());
              }
          }
@@ -24829,8 +24929,8 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
              blocks: Default::default(),
              image: None,
              tool_image: None,
-@@ -1249,7 +1366,10 @@
-             disclosure: false,
+@@ -1288,7 +1407,10 @@
+             first_command: None,
              leading_blank_hidden: false,
              disclosure_control: None,
 -        }
@@ -24841,9 +24941,9 @@ diff --git a/codex-rs/tui/src/transcript_view/text.rs b/codex-rs/tui/src/transcr
      }
  }
  
-@@ -1339,10 +1459,13 @@
-             });
-             TextRow {
+@@ -1383,10 +1505,13 @@
+                     prefix_bytes,
+                 ),
                  visual: visual.map(Box::new),
 +                image: None,
 +                mermaid_pending: false,
