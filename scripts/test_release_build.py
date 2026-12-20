@@ -1,10 +1,13 @@
 """Offline regressions for lean packages and verified PR artifact promotion."""
 import copy
 import base64
+import hashlib
+import io
 import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 from types import SimpleNamespace
 import tempfile
 import unittest
@@ -14,6 +17,147 @@ import candidate_provenance as provenance
 import manage
 import native_package
 import release_workflow as workflow
+import v8_inputs
+
+
+class V8Inputs(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.source = self.root / "source"
+        self.cache = self.root / "cache"
+        (self.source / "codex-rs").mkdir(parents=True)
+        (self.source / "codex-rs/Cargo.lock").write_text(
+            '[[package]]\nname = "v8"\nversion = "152.2.0"\n', encoding="utf-8")
+        self.pins = self.source / "third_party/v8/rusty_v8_152_2_0_release_manifests.sha256"
+        self.pins.parent.mkdir(parents=True)
+        self.target = "x86_64-pc-windows-msvc"
+
+    def fixture(self, target=None, manifest=None):
+        self.target = target or self.target
+        profile = "ptrcomp_sandbox_release"
+        self.archive = (f"rusty_v8_{profile}_{self.target}.lib.gz" if "windows" in self.target
+                        else f"librusty_v8_{profile}_{self.target}.a.gz")
+        self.binding = f"src_binding_{profile}_{self.target}.rs"
+        self.manifest = f"rusty_v8_{profile}_{self.target}.sha256"
+        self.assets = {self.archive: b"compressed archive", self.binding: b"matching binding"}
+        if manifest is None:
+            # Preserve raw CRLF bytes when authenticating Windows release manifests.
+            manifest = "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\r\n"
+                               for name, data in self.assets.items()).encode()
+        self.assets[self.manifest] = manifest
+        self.pins.write_text(f"{hashlib.sha256(manifest).hexdigest()}  {self.manifest}\n", encoding="utf-8")
+        return self.cache / f"rusty-v8-152.2.0-{self.target}"
+
+    def download(self, url, *, timeout):
+        self.assertEqual(timeout, 120)
+        self.assertTrue(url.startswith("https://github.com/openai/codex/releases/download/rusty-v8-v152.2.0/"))
+        name = url.rsplit("/", 1)[1].split("?", 1)[0]
+        return io.BytesIO(self.assets[name])
+
+    def resolve(self, environ=None):
+        return v8_inputs.cargo_env(self.source, self.target, self.cache, environ or {})
+
+    def test_verified_pairs_are_cached_for_native_targets(self):
+        for target in ("x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu", "aarch64-apple-darwin"):
+            with self.subTest(target=target):
+                directory = self.fixture(target)
+                with patch.object(v8_inputs, "urlopen", side_effect=self.download) as download:
+                    env = self.resolve()
+                self.assertEqual(download.call_count, 3)
+                self.assertEqual(env, {"RUSTY_V8_ARCHIVE": str(directory / self.archive),
+                                       "RUSTY_V8_SRC_BINDING_PATH": str(directory / self.binding)})
+                with patch.object(v8_inputs, "urlopen", side_effect=AssertionError("Cached inputs must work offline")):
+                    self.assertEqual(self.resolve(), env)
+
+    def test_corrupt_cached_binding_and_manifest_are_refetched(self):
+        directory = self.fixture()
+        with patch.object(v8_inputs, "urlopen", side_effect=self.download):
+            self.resolve()
+        for name in (self.binding, self.manifest):
+            with self.subTest(name=name):
+                (directory / name).write_bytes(b"corrupt")
+                with patch.object(v8_inputs, "urlopen", side_effect=self.download) as download:
+                    self.resolve()
+                self.assertEqual(download.call_count, 1)
+                self.assertEqual((directory / name).read_bytes(), self.assets[name])
+
+    def test_untrusted_download_does_not_replace_cache_or_fetch_artifacts(self):
+        directory = self.fixture()
+        directory.mkdir(parents=True)
+        (directory / self.manifest).write_bytes(b"old invalid manifest")
+        with patch.object(v8_inputs, "urlopen", return_value=io.BytesIO(b"untrusted manifest")) as download:
+            with self.assertRaisesRegex(RuntimeError, "checksum mismatch"):
+                self.resolve()
+        self.assertEqual(download.call_count, 1)
+        self.assertEqual((directory / self.manifest).read_bytes(), b"old invalid manifest")
+        self.assertFalse(list(directory.glob("*.partial")))
+        self.assertFalse((directory / self.archive).exists())
+
+    def test_manifest_must_describe_exactly_one_matching_pair(self):
+        malformed = [b"", b"not a checksum\n", ("0" * 64 + "  wrong.lib.gz\n").encode(),
+                     (("0" * 64 + "  duplicate.rs\n") * 2).encode()]
+        for manifest in malformed:
+            with self.subTest(manifest=manifest):
+                self.fixture(manifest=manifest)
+                with patch.object(v8_inputs, "urlopen", side_effect=self.download) as download:
+                    with self.assertRaises(RuntimeError):
+                        self.resolve()
+                self.assertEqual(download.call_count, 1)
+
+    def test_incomplete_or_skipped_v8_inputs_stop_before_network(self):
+        self.fixture()
+        invalid = [{"RUSTY_V8_ARCHIVE": "archive"}, {"RUSTY_V8_SRC_BINDING_PATH": "binding"},
+                   {"RUSTY_V8_SKIP_DOWNLOAD": "1"}]
+        with patch.object(v8_inputs, "urlopen") as download:
+            for environ in invalid:
+                with self.subTest(environ=environ), self.assertRaises(RuntimeError):
+                    self.resolve(environ)
+            for environ in ({"V8_FROM_SOURCE": "1"},
+                            {"RUSTY_V8_ARCHIVE": "archive", "RUSTY_V8_SRC_BINDING_PATH": "binding"}):
+                self.assertEqual(self.resolve(environ), {})
+        download.assert_not_called()
+
+    def test_missing_pin_or_ambiguous_version_stops_before_network(self):
+        self.fixture()
+        self.pins.write_bytes(b"")
+        with patch.object(v8_inputs, "urlopen") as download:
+            with self.assertRaisesRegex(RuntimeError, "No pinned"):
+                self.resolve()
+            with (self.source / "codex-rs/Cargo.lock").open("a", encoding="utf-8") as stream:
+                stream.write('[[package]]\nname = "v8"\nversion = "153.0.0"\n')
+            with self.assertRaisesRegex(RuntimeError, "exactly one"):
+                self.resolve()
+        download.assert_not_called()
+
+    def test_build_environment_uses_verified_pair_and_restores_process_state(self):
+        self.fixture()
+        package = SimpleNamespace()
+        targets = SimpleNamespace(TARGET_SPECS={self.target: object()})
+        before_path = sys.path[:]
+        initial = {"CODEX_REPO_ROOT": "previous source", "GIT_CONFIG_COUNT": "1",
+                   "GIT_CONFIG_KEY_0": "existing.key", "GIT_CONFIG_VALUE_0": "existing value"}
+        with patch.dict(os.environ, initial, clear=True), \
+                patch.dict(sys.modules, {"codex_package": package, "codex_package.targets": targets}), \
+                patch.object(manage, "SOURCE", self.source), patch.object(manage, "BUILD", self.root), \
+                patch.object(manage, "run", return_value=f"host: {self.target}"), \
+                patch.object(v8_inputs, "urlopen", side_effect=self.download):
+            rust, env, target = manage.build_environment({"rust_toolchain": "1.99.1"})
+            self.assertEqual(dict(os.environ), initial)
+            self.assertEqual(sys.path, before_path)
+            self.assertEqual(rust, self.source / "codex-rs")
+            self.assertEqual(target, self.target)
+            self.assertEqual(env["RUSTUP_TOOLCHAIN"], "1.99.1")
+            self.assertEqual(env["GIT_CONFIG_COUNT"], "2")
+            self.assertEqual(env["GIT_CONFIG_KEY_1"], "safe.directory")
+            self.assertEqual(Path(env["RUSTY_V8_ARCHIVE"]).read_bytes(), self.assets[self.archive])
+            self.assertEqual(Path(env["RUSTY_V8_SRC_BINDING_PATH"]).read_bytes(), self.assets[self.binding])
+            targets.TARGET_SPECS = {}
+            with self.assertRaisesRegex(RuntimeError, "Unsupported package target"):
+                manage.build_environment({"rust_toolchain": "1.99.1"})
+            self.assertEqual(dict(os.environ), initial)
+            self.assertEqual(sys.path, before_path)
 
 
 class RegressionGate(unittest.TestCase):

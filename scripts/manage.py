@@ -14,6 +14,7 @@ import traceback
 
 import migration_inputs
 import release_info
+import v8_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / ".build"
@@ -212,18 +213,16 @@ def build_environment(lock: dict) -> tuple[Path, dict, str]:
         raise RuntimeError("Cannot determine the native Rust target")
     # TUI checks need the same pinned V8 archive and bindings as the package build.
     previous_repo = os.environ.get("CODEX_REPO_ROOT")
+    previous_path = sys.path[:]
     os.environ["CODEX_REPO_ROOT"] = str(SOURCE)
     sys.path.insert(0, str(SOURCE / "scripts"))
     try:
         from codex_package.targets import TARGET_SPECS
-        from codex_package.v8 import resolve_codex_v8_cargo_env
         if target not in TARGET_SPECS:
             raise RuntimeError(f"Unsupported package target: {target}")
-        env.update(resolve_codex_v8_cargo_env(
-            TARGET_SPECS[target], environ=env, cache_root=BUILD / "v8-cache",
-        ))
+        env.update(v8_inputs.cargo_env(SOURCE, target, BUILD / "v8-cache", env))
     finally:
-        sys.path.pop(0)
+        sys.path[:] = previous_path
         if previous_repo is None:
             os.environ.pop("CODEX_REPO_ROOT", None)
         else:
