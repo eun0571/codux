@@ -1,5 +1,5 @@
 name: 5. Promote verified Codex update
-run-name: "Promote update | verified run ${{ inputs.candidate_run }} | Codux 0.1.18 | Codex 0.177.4 | patch 69"
+run-name: "Promote update | verified run ${{ inputs.candidate_run }} | Codux 0.1.19 | Codex 0.179.0 | patch 70"
 
 on:
   workflow_dispatch:

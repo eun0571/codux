@@ -1,5 +1,5 @@
 name: 3. Browser playground
-run-name: "${{ github.event_name == 'pull_request' && format('Playground check PR #{0}', github.event.pull_request.number) || github.ref_name == github.event.repository.default_branch && 'Playground deploy' || 'Playground check' }} | Codux 0.1.18 | Codex 0.177.4 | patch 69"
+run-name: "${{ github.event_name == 'pull_request' && format('Playground check PR #{0}', github.event.pull_request.number) || github.ref_name == github.event.repository.default_branch && 'Playground deploy' || 'Playground check' }} | Codux 0.1.19 | Codex 0.179.0 | patch 70"
 
 on:
   push:

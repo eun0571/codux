@@ -12,7 +12,7 @@ SOURCE_FILES = [
     ".github/workflows/complete-update.yml",
     "README.md", "LICENSE", "NOTICE", "release.json", "upstream.lock.json", ".gitignore", ".gitattributes",
     "patches/codux-ui.patch", "docs/DEVELOPMENT.md", "docs/RELEASE.md", "docs/MERMAID.md", "docs/COMPATIBILITY.md",
-    "scripts/build.ps1", "scripts/manage.py", "scripts/migration_inputs.py", "scripts/release_info.py",
+    "scripts/build.ps1", "scripts/manage.py", "scripts/v8_inputs.py", "scripts/migration_inputs.py", "scripts/release_info.py",
     "scripts/mermaid_runtime.py", "scripts/public_source.py", "scripts/audit_public.py",
     "scripts/setup-windows.ps1", "scripts/setup-runtime.ps1",
     "renderers/mermaid-product/package.json", "renderers/mermaid-product/package-lock.json",
