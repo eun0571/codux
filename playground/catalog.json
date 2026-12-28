@@ -1,10 +1,10 @@
 {
-  "upstream_commit": "50c90d2e9294930c2a5ee77eb106498f1e2a096e",
+  "upstream_commit": "cc8ab2ea5654c15673ca3095fee461c88429a0c3",
   "native_sha256": {
-    "codex-rs/tui/src/mycodx_ui.rs": "08d8300bde8b81266967733942cf0b6ee7a8557fe3206c0eb7aa4d705163d21f",
+    "codex-rs/tui/src/mycodx_ui.rs": "152213e0dbb40f0f9d261e84f9f6da625afd59a63f3574e0a1189a3dc72873db",
     "codex-rs/tui/src/mycodx_style.rs": "4b1c5363b6bb512a6a3d21e27077c848a71f7cc3a874701ec0f705db437f2dcf",
     "codex-rs/tui/src/mycodx_theme.rs": "8d6a5975a6e1383b533413e1aa0c9d38ed2644a0b18ca7c1a46803ae4fd3a8f6",
-    "codex-rs/tui/src/mycodx_status.rs": "997f60ed8d767aa4b878f9a45120614727809356d8bb8866b7fb1cdcaeb35eb1"
+    "codex-rs/tui/src/mycodx_status.rs": "6e52c8269f33867cade71dbdf4a7224da249f9f4a953e167df4676478c735151"
   },
   "catalog_sha256": "2c96a7e684997f8900005e3447f56ce56cc3715dd79cc139222788f58948ccd8"
 }

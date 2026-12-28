@@ -15,6 +15,12 @@ checkout alone does not apply to them. No administrator terminal is required.
 
 `upstream.lock.json` pins Codex, Rust, the patch, and file checksums. `release.json` defines the independent Codux version and npm package name. The build checks the patch, runs embedded Rust regression tests, assembles native helpers, and verifies database migration checksums. Only a successful package updates `.build/current.json`. Existing packages are never overwritten.
 
+Cargo builds reuse the official Codex V8 archive and matching Rust bindings,
+as upstream's `setup-rusty-v8` CI action does. The exact V8 version comes from
+`Cargo.lock`; the pinned Codex checkout authenticates the release manifest,
+which authenticates both downloads. Verified files are reused under
+`.build/v8-cache`. No Bazel or V8 source build is required by default.
+
 Use a new patch revision for changed code. See [Packaging](RELEASE.md) to prepare npm archives. Locally built executables are updated by rebuilding; npm installations use `codux update`.
 
 Use the [Windows compatibility acceptance checks](COMPATIBILITY.md#verification-and-release-acceptance)

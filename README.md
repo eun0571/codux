@@ -32,7 +32,7 @@ Codux checks for updates in the background at startup. Checks are cached for 20 
 codux update
 ```
 
-You can also run `npm install -g @neulkeukeu/codux@latest`. On Windows, close other Codux sessions and its background server before updating.
+You can also run `npm install -g @neulkeukeu/codux@latest`. On Windows, close other Codux sessions before updating. Use `/daemon` to manage the shared Codex background server separately.
 
 ## Build from source
 
@@ -49,13 +49,13 @@ The builder fetches the pinned upstream commit, verifies and applies the patch, 
 
 ## Customize and navigate
 
-Use `/custom` to adjust the conversation UI. Preferences persist across sessions. Its header identifies default or customized settings. **Reset to defaults** previews this version's first-install UI; Enter saves and Esc restores your previous settings. New installations use Base16 Ocean Dark card colors with no final-answer background. Tools are hidden by default. Reopening a session expands all final answers and folds intermediate answers.
+Use `/custom` to adjust the conversation UI, including while a task is running. Preferences persist across sessions. Its header identifies default or customized settings. **Reset to defaults** previews this version's first-install UI; Enter saves and Esc restores your previous settings. New installations use Base16 Ocean Dark card colors with no final-answer background. Tools are hidden by default. Reopening a session expands all final answers and folds intermediate answers.
 
 Edit styles by card. Within an element, **Apply to** targets the current card, selected cards, or all five card types. Only that element changes; Enter saves and Esc restores the preview.
 
-The bottom-right footer groups the running versions: `Codux 0.1.17(0.172.0) · Daemon 0.172.0`. The version in parentheses is the pinned Codex source; the daemon version comes from the connected local background server and is omitted when unavailable. Other status items remain configurable with `/statusline`.
+The bottom-right footer groups the running versions, for example `Codux 0.1.19(0.180.0) · Daemon 0.180.0`. The version in parentheses is the pinned Codex source; the daemon version comes from the connected local background server and is omitted when unavailable. Other status items remain configurable with `/statusline`.
 
-In `/statusline`, **weekly-limit-with-reset** shows remaining usage as a ten-cell bar and percentage, followed by the automatic reset date in your local time zone. **usage-limit-resets** shows the number of manual reset credits available to redeem, including zero when known. These are separate: the automatic reset date does not consume a reset credit. Existing `weekly-reset` selections migrate to the combined item; **five-hour-reset** remains available. Missing server values are omitted.
+In `/statusline`, **weekly-limit-with-reset** shows remaining usage as a ten-cell bar and percentage, followed by the automatic reset date in your local time zone. **usage-limit-resets** shows the number of manual reset credits available to redeem, including zero when known. These are separate: the automatic reset date does not consume a reset credit. Existing `weekly-reset` selections migrate to the combined item; **five-hour-reset** remains available. Missing server values are omitted. Saving `/statusline` stores Codux reset items and their positions in `codux-ui.json` while preserving the shared Codex version selection.
 
 | Control | Action |
 | --- | --- |
@@ -70,6 +70,8 @@ In `/statusline`, **weekly-limit-with-reset** shows remaining usage as a ten-cel
 | Shift+F4 | Choose visible cards |
 | Ctrl+End | Return to the latest message |
 | Ctrl+E in F4 | Confirm rewinding to and editing an original question |
+
+In an expanded group of tools, click a command to show its output. In F4 browsing, Right selects the next command, Enter toggles it, and Left returns to the group. F3 searches folded output too. When tools are hidden, Working can show one line of live MCP progress.
 
 Shift+F4 opens a checklist for **Tools**, **Intermediate answers**, and **Clarification Q&A**. Space, Enter, or a click toggles a row and saves immediately; Esc closes the menu. Original questions, final answers, notices, and unanswered input forms stay visible. By default, tools are hidden and the other two categories are shown. The same checklist is available under `/custom → Card display`. Explicit custom keybindings are preserved; `tui.keymap.global.open_transcript` opens this menu.
 

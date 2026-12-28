@@ -86,5 +86,6 @@
 !/scripts/test_release_build.py
 !/scripts/test_repair_upstream.py
 !/scripts/track_upstream.py
+!/scripts/v8_inputs.py
 !/scripts/workflow_labels.py
 !/upstream.lock.json

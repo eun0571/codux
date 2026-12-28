@@ -11,6 +11,10 @@ it is not covered by the Windows package.
 
 ## First launch and saved settings
 
+Codux respects the fullscreen or scrollback preference saved with `/tui`. Fullscreen
+is the default and enables card navigation and filtering. If you use native
+scrollback, switch back to Fullscreen and restart to use the card controls.
+
 New installations use Base16 Ocean Dark card colors, with the final-answer
 background set to None. This palette is independent of the current syntax theme.
 Named palettes, adaptive Auto backgrounds, and custom colors remain available
@@ -19,7 +23,7 @@ focus remains indicated by bold text.
 
 These defaults are written once to `codux-ui.json` in `CODEX_HOME` (normally
 `~/.codex`). Existing choices are preserved. Use `/custom` > Theme > Default to
-apply the Mocha colors with no final-answer background to existing settings;
+apply the Base16 Ocean Dark colors with no final-answer background to existing settings;
 this changes colors only. Auto remains adaptive when moving between terminals.
 
 The `/custom` header shows **Default** or **Customized**. Choose **Reset to defaults**
