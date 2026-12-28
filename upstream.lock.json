@@ -8,9 +8,11 @@
   "package_version": "0.180.0-codux.71",
   "windows_sql_newlines": "crlf",
   "patch": "patches/codux-ui.patch",
-  "patch_sha256": "cff4f9ecf26835ac0149dbad31fc3831d7487d8407676249ba4c6858909fa72d",
+  "patch_sha256": "a374c9b752daf2d514b372873667f8fddf3a6797fa6d9a54eceec9bb17968828",
   "source_sha256": {
     "codex-rs/Cargo.lock": "169a68a2814a9c7a7c19991fc332e6d9aecb7bcaf1ebfe19eb201b1506940c62",
+    "codex-rs/app-server-daemon/src/backend/pid_start.rs": "0c128482ee98b25e6abcea405b22ae9c95f8629b5792cae2b506e3582a450210",
+    "codex-rs/app-server-daemon/src/backend/windows.rs": "31b39755da0dee5237d2ffc10134d0987d173cd0506efb2ad419408729c8a024",
     "codex-rs/app-server-daemon/src/manual_update.rs": "657e18100bfb6cbf1f6cad54ebc59981a13e0ed9f96467110d8427a77fbfca09",
     "codex-rs/app-server-daemon/src/update_loop.rs": "ff75e9d332d58bb9710a959d00317e0b6980f64a656b9c0bb3e18e3739edfd9f",
     "codex-rs/app-server-daemon/src/update_loop_tests.rs": "4f9dc901f15b67658b76c7111fe455a7079a8c3c7e76ee1410e7d1b65a977147",
@@ -160,7 +162,9 @@
   },
   "patched_sha256": {
     "codex-rs/Cargo.lock": "7c5ca6be121cd2e6001b89aa8dcdd4d49ff589f340ac97823bbf0f8e33a8eb60",
-    "codex-rs/app-server-daemon/src/manual_update.rs": "d000ab0246592a6f4bd317bfcf61c7fc0b409761c4196b53feed122f858d5821",
+    "codex-rs/app-server-daemon/src/backend/pid_start.rs": "d137efd794e347a40426886ef15fc89f150024acea86d2feea9254fca5c98a30",
+    "codex-rs/app-server-daemon/src/backend/windows.rs": "27a0aea8e2c75637d56b46c0a605be599bc843821f67d6f675aa6a9c0f18e930",
+    "codex-rs/app-server-daemon/src/manual_update.rs": "c15e193f6783ee31e197b768b4ea59b3b695a5abced4bc21b9527fd93d40d357",
     "codex-rs/app-server-daemon/src/update_loop.rs": "4600896dc01df8a3b7280f2d85f032fb2015809051462ac6a318875a7a60bd47",
     "codex-rs/app-server-daemon/src/update_loop_tests.rs": "439bbb14f89d4b95b84b2b25023dbfe2b240ccde4e60b9263d5dc4463bd4feed",
     "codex-rs/app-server/src/lib.rs": "ed4385399f8b415ed740e3e8c8969251f41a55bb7c697e25f250e84dd3484081",
