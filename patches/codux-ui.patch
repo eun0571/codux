@@ -2314,7 +2314,7 @@ new file mode 100644
 +        );
 +        assert_eq!(
 +            prompt.remote_image_urls,
-+            vec!["https://example.com/image.png"]
++            vec![Arc::<str>::from("https://example.com/image.png")]
 +        );
 +        app.chat_widget
 +            .apply_external_edit("keep this draft".into());
@@ -15210,7 +15210,7 @@ diff --git a/codex-rs/tui/src/thread_transcript/codux_history.rs b/codex-rs/tui/
 new file mode 100644
 --- /dev/null
 +++ b/codex-rs/tui/src/thread_transcript/codux_history.rs
-@@ -0,0 +1,557 @@
+@@ -0,0 +1,559 @@
 +//! Local, read-only history enrichment. Never changes the rollout or the server protocol.
 +use codex_app_server_protocol::{Thread, ThreadItem, ThreadItemPayload, Turn};
 +use codex_protocol::ThreadId;
@@ -15398,6 +15398,8 @@ new file mode 100644
 +                            id: id.into(),
 +                            name: "request_user_input".into(),
 +                            namespace: Some(NAMESPACE.into()),
++                            kind: None,
++                            is_steer: false,
 +                            output: FunctionCallOutputBody::Text(body.to_string()),
 +                        },
 +                    ));
@@ -19600,7 +19602,7 @@ diff --git a/codex-rs/tui/src/transcript_view/mycodx_tests.rs b/codex-rs/tui/src
 new file mode 100644
 --- /dev/null
 +++ b/codex-rs/tui/src/transcript_view/mycodx_tests.rs
-@@ -0,0 +1,3270 @@
+@@ -0,0 +1,3271 @@
 +use super::*;
 +use crate::history_cell::PlainHistoryCell;
 +use crate::mycodx_ui::{Background, Section, Settings};
@@ -20895,6 +20897,7 @@ new file mode 100644
 +                id: "question-form".into(),
 +                text: "Continue with this change?".into(),
 +                phase,
++                file_environment: None,
 +                memory_citation: None,
 +                delivery: None,
 +                moderation: None,
