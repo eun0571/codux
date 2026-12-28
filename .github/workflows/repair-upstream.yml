@@ -1,5 +1,5 @@
 name: 4. Repair Codex update with API
-run-name: "API repair | target ${{ inputs.target_tag }} | Codux 0.1.19 | Codex 0.179.0 | patch 70"
+run-name: "API repair | target ${{ inputs.target_tag }} | Codux 0.1.19 | Codex 0.180.0 | patch 71"
 
 on:
   workflow_dispatch:
