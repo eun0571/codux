@@ -107,4 +107,4 @@ Optional API-based conflict repair and verified automatic merging are described 
 [Automatic upstream repair](AUTOMATION.md). They are disabled until explicitly
 configured. Existing npm publication settings are reused.
 
-Users install with `npm install -g @neulkeukeu/codux` and update with `codux update` or `npm install -g @neulkeukeu/codux@latest`. Startup checks use npm metadata. Accepting an update closes the native process before the launcher invokes npm. On Windows, close other Codux sessions and its background server before upgrading. Local or custom-prefix installs must use their original npm prefix.
+Users install with `npm install -g @neulkeukeu/codux` and update with `codux update` or `npm install -g @neulkeukeu/codux@latest`. Startup checks use npm metadata. Accepting an update closes the native process before the launcher invokes npm. On Windows, close other Codux sessions before upgrading. The shared Codex daemon has its own update command, `/daemon`. Local or custom-prefix installs must use their original npm prefix.

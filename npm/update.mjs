@@ -83,7 +83,7 @@ export function update(root, launcherDirectory) {
   console.log(`Updating Codux ${value.version} to ${latest} through npm. Close other Codux sessions first.`);
   const result = spawnSync(process.execPath, [cli, 'install', '-g', `${value.package}@${latest}`], {cwd: os.tmpdir(), stdio: 'inherit'});
   if (result.error) throw result.error;
-  if (result.status !== 0) throw new Error(`npm update failed. Close Codux sessions and its background server, then retry npm install -g ${value.package}@${value.tag}.`);
+  if (result.status !== 0) throw new Error(`npm update failed. Close other Codux sessions, then retry npm install -g ${value.package}@${value.tag}.`);
   return 0;
 }
 

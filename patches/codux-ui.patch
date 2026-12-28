@@ -1616,178 +1616,6 @@ diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
  dependencies = [
   "anyhow",
   "assert_cmd",
-diff --git a/codex-rs/app-server-daemon/src/manual_update.rs b/codex-rs/app-server-daemon/src/manual_update.rs
---- a/codex-rs/app-server-daemon/src/manual_update.rs
-+++ b/codex-rs/app-server-daemon/src/manual_update.rs
-@@ -28,6 +28,8 @@
- pub(crate) async fn request(daemon: &Daemon) -> Result<UpdateOutput> {
-     let socket_path = daemon.manual_update_socket_path();
-     let mut replacement_deadline = None;
-+    #[cfg(windows)]
-+    let mut retried_windows_tar = false;
-     'request: loop {
-         let mut connection = if let Some(deadline) = replacement_deadline {
-             loop {
-@@ -130,6 +132,21 @@
-         transport?;
-         let outcome: std::result::Result<UpdateOutput, String> =
-             serde_json::from_slice(&response).context("invalid response from daemon updater")?;
-+        #[cfg(windows)]
-+        if let Err(message) = &outcome
-+            && !retried_windows_tar
-+            && codux_windows_tar_path_error(message)
-+            && supported(daemon)?
-+        {
-+            let _operation_lock = daemon.acquire_operation_lock().await?;
-+            let settings = daemon.load_settings().await?;
-+            crate::backend::pid_update_loop_backend(daemon.backend_paths(&settings))
-+                .stop()
-+                .await?;
-+            retried_windows_tar = true;
-+            replacement_deadline = None;
-+            continue 'request;
-+        }
-         let outcome = outcome.map_err(anyhow::Error::msg)?;
-         if outcome.status == UpdateStatus::Unsupported && supported(daemon)? {
-             // A scheduled or older updater cannot authorize restoring a pin.
-@@ -144,6 +161,25 @@
-         }
-         return Ok(outcome);
-     }
-+}
-+
-+#[cfg(any(windows, test))]
-+fn codux_windows_tar_path_error(message: &str) -> bool {
-+    message.contains("standalone Codex updater exited")
-+        && message.contains("tar (child): Cannot connect to ")
-+        && message.contains(": resolve failed")
-+}
-+
-+#[test]
-+fn codux_windows_tar_recovery_is_specific() {
-+    assert!(codux_windows_tar_path_error(
-+        "standalone Codex updater exited with status exit code: 1: tar (child): Cannot connect to C: resolve failed"
-+    ));
-+    assert!(!codux_windows_tar_path_error("download failed"));
-+    assert!(!codux_windows_tar_path_error("tar: corrupt archive"));
-+    assert!(!codux_windows_tar_path_error(
-+        "Cannot connect to C: resolve failed"
-+    ));
- }
- 
- pub(super) fn supported(daemon: &Daemon) -> Result<bool> {
-diff --git a/codex-rs/app-server-daemon/src/update_loop.rs b/codex-rs/app-server-daemon/src/update_loop.rs
---- a/codex-rs/app-server-daemon/src/update_loop.rs
-+++ b/codex-rs/app-server-daemon/src/update_loop.rs
-@@ -785,6 +785,18 @@
-     Migration,
- }
- 
-+#[cfg(windows)]
-+const CODUX_WINDOWS_INSTALLER_COMMAND: &str = r#"[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-+try {
-+    $systemDirectory = [Environment]::GetFolderPath('System')
-+    $windowsTar = Join-Path $systemDirectory 'tar.exe'
-+    if (-not (Test-Path -LiteralPath $windowsTar -PathType Leaf)) {
-+        throw 'Windows tar.exe is required to update the background server.'
-+    }
-+    $env:PATH = $systemDirectory + [IO.Path]::PathSeparator + $env:PATH
-+    Invoke-Expression ([Console]::In.ReadToEnd())
-+} catch { Write-Error $_; exit 1 }"#;
-+
- async fn run_installer_script(
-     script: &[u8],
-     mode: InstallerMode<'_>,
-@@ -808,7 +820,16 @@
-         let mut command =
-             Command::new(system_root.join(r"System32\WindowsPowerShell\v1.0\powershell.exe"));
-         command.creation_flags(windows_sys::Win32::System::Threading::CREATE_NO_WINDOW);
--        command.args(["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); try { Invoke-Expression ([Console]::In.ReadToEnd()) } catch { Write-Error $_; exit 1 }"])
-+        command
-+            .args([
-+                "-NoLogo",
-+                "-NoProfile",
-+                "-NonInteractive",
-+                "-ExecutionPolicy",
-+                "Bypass",
-+                "-Command",
-+                CODUX_WINDOWS_INSTALLER_COMMAND,
-+            ])
-             .kill_on_drop(true);
-         command
-     };
-diff --git a/codex-rs/app-server-daemon/src/update_loop_tests.rs b/codex-rs/app-server-daemon/src/update_loop_tests.rs
---- a/codex-rs/app-server-daemon/src/update_loop_tests.rs
-+++ b/codex-rs/app-server-daemon/src/update_loop_tests.rs
-@@ -10,6 +10,68 @@
- use super::InstallerHttp;
- use super::InstallerResponse;
- use super::fetch_installer_script;
-+
-+#[cfg(windows)]
-+#[tokio::test]
-+async fn codux_windows_installer_uses_system_tar_with_git_bash_path() {
-+    use tokio::io::AsyncWriteExt;
-+    use tokio::process::Command;
-+    let directory = tempfile::tempdir().expect("temporary installer directory");
-+    let shadow = directory.path().join("git usr bin");
-+    std::fs::create_dir(&shadow).unwrap();
-+    std::fs::write(
-+        shadow.join("tar.cmd"),
-+        "@echo WRONG TAR >&2\r\n@exit /b 99\r\n",
-+    )
-+    .unwrap();
-+    let inherited = std::env::var_os("PATH").unwrap_or_default();
-+    let path =
-+        std::env::join_paths(std::iter::once(shadow).chain(std::env::split_paths(&inherited)))
-+            .unwrap();
-+    let mut child = Command::new("powershell.exe")
-+        .args([
-+            "-NoLogo",
-+            "-NoProfile",
-+            "-NonInteractive",
-+            "-Command",
-+            super::CODUX_WINDOWS_INSTALLER_COMMAND,
-+        ])
-+        .env("PATH", path)
-+        .current_dir(directory.path())
-+        .stdin(std::process::Stdio::piped())
-+        .stdout(std::process::Stdio::piped())
-+        .stderr(std::process::Stdio::piped())
-+        .spawn()
-+        .unwrap();
-+    child
-+        .stdin
-+        .take()
-+        .unwrap()
-+        .write_all(
-+            br#"
-+$ErrorActionPreference = 'Stop'
-+$expected = Join-Path ([Environment]::GetFolderPath('System')) 'tar.exe'
-+if ((Get-Command tar).Source -ne $expected) { throw 'Wrong tar selected' }
-+Set-Content -LiteralPath 'payload.txt' -Value 'archive round trip'
-+$archive = Join-Path (Get-Location).Path 'archive with spaces.tgz'
-+tar -czf $archive payload.txt
-+if ($LASTEXITCODE -ne 0) { throw 'Archive creation failed' }
-+New-Item -ItemType Directory -Path 'unpacked' | Out-Null
-+tar -xzf $archive -C 'unpacked'
-+if ($LASTEXITCODE -ne 0) { throw 'Archive extraction failed' }
-+if ((Get-Content 'unpacked/payload.txt') -ne 'archive round trip') { throw 'Payload mismatch' }
-+"#,
-+        )
-+        .await
-+        .unwrap();
-+    let output = child.wait_with_output().await.unwrap();
-+    assert!(
-+        output.status.success(),
-+        "{}",
-+        String::from_utf8_lossy(&output.stderr)
-+    );
-+    assert_eq!(std::env::var_os("PATH").unwrap_or_default(), inherited);
-+}
- #[cfg(unix)]
- use super::manual_update::run as manual_update_once;
- #[cfg(unix)]
 diff --git a/codex-rs/app-server/src/lib.rs b/codex-rs/app-server/src/lib.rs
 --- a/codex-rs/app-server/src/lib.rs
 +++ b/codex-rs/app-server/src/lib.rs
@@ -1883,18 +1711,6 @@ diff --git a/codex-rs/cli/src/main.rs b/codex-rs/cli/src/main.rs
      if let UpdateAction::Daemon(source) = action {
          let executable = cli_executable
              .ok_or_else(|| anyhow::anyhow!("Cannot locate the launching Codex CLI"))?;
-@@ -1164,6 +1190,11 @@
-         mut interactive,
-         subcommand,
-     } = cli;
-+    // Native launch gets the same card UI as the development wrappers. Later
-+    // explicit CLI flags still win, and no user config file is rewritten.
-+    root_config_overrides
-+        .raw_overrides
-+        .insert(0, "tui.fullscreen_transcript=true".into());
-     // Retain the launch target through TUI exit, even if a launcher changes selection.
-     let daemon_cli_executable = arg0_paths
-         .codex_self_exe
 diff --git a/codex-rs/tui/src/app.rs b/codex-rs/tui/src/app.rs
 --- a/codex-rs/tui/src/app.rs
 +++ b/codex-rs/tui/src/app.rs
@@ -2648,7 +2464,49 @@ diff --git a/codex-rs/tui/src/app/event_dispatch.rs b/codex-rs/tui/src/app/event
                          }
                          RateLimitRefreshOrigin::UsageMenu { request_id } => {
                              self.chat_widget.finish_usage_menu_rate_limit_refresh(
-@@ -4602,6 +4616,45 @@
+@@ -4454,14 +4468,24 @@
+                 items,
+                 use_theme_colors,
+             } => {
++                let home = &self.local_settings.codex_home;
++                let (items, slots) = crate::mycodx_ui::status_items::split(
++                    items, self.local_settings.tui.status_line.as_deref(),
++                );
+                 let ids = items.iter().map(ToString::to_string).collect::<Vec<_>>();
+-                let items_edit = crate::legacy_core::config::edit::status_line_items_edit(&ids);
+-                let colors_edit =
+-                    crate::legacy_core::config::edit::status_line_use_colors_edit(use_theme_colors);
+-                let apply_result = ConfigEditsBuilder::for_config_path(self.local_settings.user_config_path.as_path())
+-                    .with_edits([items_edit, colors_edit])
+-                    .apply()
+-                    .await;
++                let apply_result = async {
++                    let pending = crate::mycodx_ui::status_items::prepare(home, slots)
++                        .map_err(|err| err.to_string())?;
++                    let items_edit = crate::legacy_core::config::edit::status_line_items_edit(&ids);
++                    let colors_edit =
++                        crate::legacy_core::config::edit::status_line_use_colors_edit(use_theme_colors);
++                    ConfigEditsBuilder::for_config_path(self.local_settings.user_config_path.as_path())
++                        .with_edits([items_edit, colors_edit])
++                        .apply()
++                        .await
++                        .map_err(|err| format_config_error(&err))?;
++                    pending.commit(home).map_err(|err| format!("Shared settings saved, but Codux status items could not be saved: {err}"))
++                }.await;
+                 match apply_result {
+                     Ok(()) => {
+                         self.local_settings.tui.status_line = Some(ids.clone());
+@@ -4469,8 +4493,7 @@
+                         self.chat_widget.setup_status_line(items, use_theme_colors);
+                         self.chat_widget.refresh_config_panel(/*notice*/ None);
+                     }
+-                    Err(err) => {
+-                        let error = format_config_error(&err);
++                    Err(error) => {
+                         tracing::error!(error = %error, "failed to persist status line settings; keeping previous selection");
+                         self.request_follow_transcript();
+                         let message = format!("Failed to save status line settings: {error}");
+@@ -4602,6 +4625,47 @@
                          self.chat_widget.report_config_save_error(message);
                      }
                  }
@@ -2666,6 +2524,7 @@ diff --git a/codex-rs/tui/src/app/event_dispatch.rs b/codex-rs/tui/src/app/event
 +                        false
 +                    }
 +                };
++                self.chat_widget.refresh_codux_stream_width();
 +                self.transcript_view.refresh_mycodx_ui();
 +                if saved { self.chat_widget.open_custom_page(return_to); }
 +                tui.frame_requester().schedule_frame();
@@ -2689,6 +2548,7 @@ diff --git a/codex-rs/tui/src/app/event_dispatch.rs b/codex-rs/tui/src/app/event
 +                tui.frame_requester().schedule_frame();
 +            }
 +            AppEvent::MycodxUiPreviewed => {
++                self.chat_widget.refresh_codux_stream_width();
 +                self.transcript_view.refresh_mycodx_ui();
 +                tui.frame_requester().schedule_frame();
              }
@@ -5449,7 +5309,7 @@ diff --git a/codex-rs/tui/src/bottom_pane/status_line_setup.rs b/codex-rs/tui/sr
 +                "Primary usage limit reset in local time (omitted when unavailable)"
 +            }
 +            StatusLineItem::WeeklyLimitWithReset => {
-+                "Remaining weekly usage bar and automatic reset date in local time"
++                "Weekly bar and local reset date. Replaces the plain weekly limit."
 +            }
 +            StatusLineItem::UsageLimitResets => {
 +                "Number of manual usage resets available to redeem (omitted when unknown)"
@@ -5713,10 +5573,12 @@ diff --git a/codex-rs/tui/src/chatwidget.rs b/codex-rs/tui/src/chatwidget.rs
 diff --git a/codex-rs/tui/src/chatwidget/activity_presentation.rs b/codex-rs/tui/src/chatwidget/activity_presentation.rs
 --- a/codex-rs/tui/src/chatwidget/activity_presentation.rs
 +++ b/codex-rs/tui/src/chatwidget/activity_presentation.rs
-@@ -9,19 +9,165 @@
+@@ -7,6 +7,135 @@
+ impl ChatWidget {
+     pub(crate) fn active_activity_cell(&self) -> Option<&dyn HistoryCell> {
          self.transcript.active_cell.as_deref()
-     }
- 
++    }
++
 +    pub(crate) fn set_mycodx_stream_cards(&mut self, enabled: bool) {
 +        if self.transcript.mycodx_stream_cards != enabled {
 +            self.transcript.mycodx_stream_cards = enabled;
@@ -5726,6 +5588,38 @@ diff --git a/codex-rs/tui/src/chatwidget/activity_presentation.rs b/codex-rs/tui
 +            if let Some(width) = self.last_rendered_width.get() {
 +                self.on_terminal_resize(width);
 +            }
++        }
++        if let Some(row) = self.bottom_pane.status_widget_mut() {
++            row.codux_mcp_progress = if enabled
++                && self.turn_lifecycle.agent_turn_running
++                && !crate::mycodx_ui::tools_visible()
++            {
++                self.transcript
++                    .active_cell
++                    .as_deref()
++                    .and_then(|cell| {
++                        cell.as_any()
++                            .downcast_ref::<crate::history_cell::ActiveMcpCalls>()
++                    })
++                    .or_else(|| {
++                        self.transcript
++                            .mcp_calls
++                            .values()
++                            .find_map(|call| call.group.as_ref())
++                    })
++                    .and_then(crate::history_cell::ActiveMcpCalls::codux_progress)
++            } else {
++                None
++            };
++        }
++    }
++
++    pub(crate) fn refresh_codux_stream_width(&mut self) {
++        if self.transcript.mycodx_stream_cards
++            && (self.stream_controller.is_some() || self.plan_stream_controller.is_some())
++            && let Some(width) = self.last_rendered_width.get()
++        {
++            self.on_terminal_resize(width);
 +        }
 +    }
 +
@@ -5812,11 +5706,10 @@ diff --git a/codex-rs/tui/src/chatwidget/activity_presentation.rs b/codex-rs/tui
 +                cell.as_any().is::<history_cell::StreamingAgentTailCell>()
 +                    || cell.as_any().is::<history_cell::AgentMessageCell>()
 +            })
-+    }
-+
+     }
+ 
      /// Render only the chosen activity presentation, before any auxiliary live text.
-     pub(crate) fn active_cell_owned_transcript_lines(
-         &self,
+@@ -15,13 +144,62 @@
          width: u16,
          expanded: bool,
      ) -> Option<ActivityTranscriptLines> {
@@ -6046,7 +5939,7 @@ diff --git a/codex-rs/tui/src/chatwidget/status_surfaces.rs b/codex-rs/tui/src/c
          if self.refresh_provider_footer() {
              return;
          }
-@@ -478,7 +484,17 @@
+@@ -478,11 +484,22 @@
          if self.read_only_history {
              return Default::default();
          }
@@ -6065,7 +5958,23 @@ diff --git a/codex-rs/tui/src/chatwidget/status_surfaces.rs b/codex-rs/tui/src/c
      }
  
      pub(super) fn configured_status_line_items(&self) -> Vec<String> {
-@@ -916,6 +932,58 @@
+-        self.local_settings
++        let items = self
++            .local_settings
+             .tui
+             .status_line
+             .clone()
+@@ -491,7 +508,8 @@
+                     .iter()
+                     .map(ToString::to_string)
+                     .collect()
+-            })
++            });
++        crate::mycodx_ui::status_items::configured(&self.local_settings.codex_home, items)
+     }
+ 
+     /// Parses configured terminal-title ids into known items and collects unknown ids.
+@@ -916,6 +934,55 @@
                  self.status_line_limit_display(Some(window), &label)
              }
              StatusLineItem::CodexVersion => Some(CODEX_CLI_VERSION.to_string()),
@@ -6101,10 +6010,7 @@ diff --git a/codex-rs/tui/src/chatwidget/status_surfaces.rs b/codex-rs/tui/src/c
 +                .map(|count| format!("Resets {count}")),
 +            StatusLineItem::FiveHourReset => {
 +                let snapshot = self.rate_limit_snapshots_by_limit_id.get("codex")?;
-+                let (window, is_secondary) = match item {
-+                    StatusLineItem::FiveHourReset => five_hour_status_window(snapshot),
-+                    _ => weekly_status_window(snapshot),
-+                }?;
++                let (window, is_secondary) = five_hour_status_window(snapshot)?;
 +                let reset = chrono::DateTime::from_timestamp(window.resets_at_unix?, 0)?
 +                    .with_timezone(&chrono::Local);
 +                let label = limit_label_for_window(window.window_minutes, is_secondary);
@@ -6124,7 +6030,7 @@ diff --git a/codex-rs/tui/src/chatwidget/status_surfaces.rs b/codex-rs/tui/src/c
              StatusLineItem::ContextWindowSize => self
                  .status_line_context_window_size()
                  .map(|cws| format!("{} window", format_tokens_compact(cws))),
-@@ -993,7 +1061,11 @@
+@@ -993,7 +1060,11 @@
              StatusSurfacePreviewItem::ContextUsed => StatusLineItem::ContextUsed,
              StatusSurfacePreviewItem::FiveHourLimit => StatusLineItem::FiveHourLimit,
              StatusSurfacePreviewItem::WeeklyLimit => StatusLineItem::WeeklyLimit,
@@ -6451,6 +6357,45 @@ diff --git a/codex-rs/tui/src/chatwidget/tests/slash_commands.rs b/codex-rs/tui/
      chat.thread_id = Some(ThreadId::new());
      chat.on_task_started();
      chat.on_agent_message_delta("Final answer line\n".to_string());
+@@ -3071,20 +3076,30 @@
+ 
+     chat.dispatch_command_with_args(SlashCommand::Keymap, "debug".to_string(), Vec::new());
+ 
+-    for (key, expected_action) in [
+-        ('t', "global.open_transcript (Open Transcript)"),
+-        ('l', "global.clear_terminal (Clear Terminal)"),
+-        ('g', "global.open_external_editor (Open External Editor)"),
++    for (code, modifiers, expected_action) in [
++        (
++            KeyCode::F(4),
++            KeyModifiers::SHIFT,
++            "global.open_transcript (Choose Visible Cards)",
++        ),
++        (
++            KeyCode::Char('l'),
++            KeyModifiers::CONTROL,
++            "global.clear_terminal (Clear Terminal)",
++        ),
++        (
++            KeyCode::Char('g'),
++            KeyModifiers::CONTROL,
++            "global.open_external_editor (Open External Editor)",
++        ),
+     ] {
+-        chat.handle_key_event(KeyEvent::new(KeyCode::Char(key), KeyModifiers::CONTROL));
+-
++        chat.handle_key_event(KeyEvent::new(code, modifiers));
+         let popup = render_bottom_popup(&chat, /*width*/ 100);
+         assert!(
+             popup.contains(expected_action),
+-            "expected {expected_action:?} in debug popup for ctrl-{key}, got {popup:?}"
++            "expected {expected_action:?} in debug popup for {code:?}, got {popup:?}"
+         );
+     }
+-
+     assert!(
+         drain_insert_history(&mut rx).is_empty(),
+         "debug inspector should not run app shortcut side effects"
 diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
 --- a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
@@ -8596,6 +8541,182 @@ new file mode 100644
 +        assert!(style.validate().is_err());
 +    }
 +}
+diff --git a/codex-rs/tui/src/codux_status_items.rs b/codex-rs/tui/src/codux_status_items.rs
+new file mode 100644
+--- /dev/null
++++ b/codex-rs/tui/src/codux_status_items.rs
+@@ -0,0 +1,171 @@
++//! Only store Codux-specific status items in codux-ui.json. Native items and
++//! the theme-color toggle continue to follow the shared Codex configuration.
++use crate::bottom_pane::StatusLineItem;
++use std::path::{Path, PathBuf};
++use std::sync::RwLock;
++
++pub(super) type Slots = Vec<(usize, String)>;
++static CURRENT: RwLock<Option<(PathBuf, Slots)>> = RwLock::new(None);
++
++pub(super) fn install(home: &Path, slots: Slots) {
++    *CURRENT.write().unwrap_or_else(|e| e.into_inner()) = Some((home.to_owned(), slots));
++}
++
++fn custom(item: StatusLineItem) -> bool {
++    matches!(
++        item,
++        StatusLineItem::WeeklyLimitWithReset
++            | StatusLineItem::FiveHourReset
++            | StatusLineItem::UsageLimitResets
++    )
++}
++
++pub(crate) fn split(
++    mut items: Vec<StatusLineItem>,
++    previous: Option<&[String]>,
++) -> (Vec<StatusLineItem>, Slots) {
++    // Positions exclude CodexVersion, which is rendered separately in the right footer.
++    items.retain(|i| {
++        !matches!(
++            i,
++            StatusLineItem::DaemonVersion | StatusLineItem::CodexVersion
++        )
++    });
++    let slots = items
++        .iter()
++        .enumerate()
++        .filter(|(_, i)| custom(**i))
++        .map(|(index, item)| (index, item.to_string()))
++        .collect();
++    items.retain(|item| !custom(*item));
++    let mut position = 0;
++    for id in previous.unwrap_or_default() {
++        if let Ok(item) = id.parse::<StatusLineItem>() {
++            if item == StatusLineItem::CodexVersion {
++                items.insert(position.min(items.len()), item);
++                break;
++            }
++            if !custom(item) && item != StatusLineItem::DaemonVersion {
++                position += 1;
++            }
++        }
++    }
++    (items, slots)
++}
++
++fn merge(mut items: Vec<String>, slots: &Slots) -> Vec<String> {
++    for (position, id) in slots {
++        let Ok(item) = id.parse::<StatusLineItem>() else {
++            continue;
++        };
++        // Read older config.toml entries, including weekly-reset, until the next save.
++        if !custom(item)
++            || items
++                .iter()
++                .any(|v| v.parse::<StatusLineItem>().ok() == Some(item))
++        {
++            continue;
++        }
++        let index = items
++            .iter()
++            .enumerate()
++            .filter(|(_, v)| !matches!(v.as_str(), "codex-version" | "daemon-version"))
++            .nth(*position)
++            .map_or(items.len(), |(index, _)| index);
++        items.insert(index, item.to_string());
++    }
++    items
++}
++
++pub(crate) fn configured(home: &Path, items: Vec<String>) -> Vec<String> {
++    let current = CURRENT.read().unwrap_or_else(|e| e.into_inner());
++    match current.as_ref() {
++        Some((path, slots)) if path == home => merge(items, slots),
++        _ => items,
++    }
++}
++
++// Prepare the local edit first. If saving the shared config fails, dropping
++// this file leaves both the current selection and the saved UI intact.
++pub(crate) struct Pending {
++    temporary: Option<tempfile::NamedTempFile>,
++    slots: Slots,
++}
++pub(crate) fn prepare(home: &Path, slots: Slots) -> anyhow::Result<Pending> {
++    let mut file = super::read(home)?;
++    let temporary = if file.status_line == slots {
++        None
++    } else {
++        file.status_line.clone_from(&slots);
++        Some(super::stage_settings(home, &file)?)
++    };
++    Ok(Pending { temporary, slots })
++}
++impl Pending {
++    pub(crate) fn commit(self, home: &Path) -> anyhow::Result<()> {
++        if let Some(temporary) = self.temporary {
++            temporary.persist(home.join("codux-ui.json"))?;
++        }
++        install(home, self.slots);
++        Ok(())
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use StatusLineItem::*;
++
++    #[test]
++    fn codux_status_line_round_trip_preserves_hidden_version_and_legacy_alias() {
++        let previous =
++            ["model-name", "weekly-reset", "codex-version", "git-branch"].map(str::to_string);
++        let (native, extras) = split(
++            vec![
++                ModelName,
++                WeeklyLimitWithReset,
++                UsageLimitResets,
++                GitBranch,
++                FiveHourReset,
++            ],
++            Some(&previous),
++        );
++        assert_eq!(native, vec![ModelName, CodexVersion, GitBranch]);
++        let ids = native.iter().map(ToString::to_string).collect();
++        assert_eq!(
++            merge(ids, &extras),
++            [
++                "model",
++                "codex-version",
++                "weekly-limit-with-reset",
++                "usage-limit-resets",
++                "git-branch",
++                "five-hour-reset"
++            ]
++        );
++        assert_eq!(
++            merge(
++                vec!["weekly-reset".into()],
++                &vec![(0, "weekly-limit-with-reset".into())]
++            ),
++            ["weekly-reset"]
++        );
++        assert_eq!(split(vec![GitBranch], None), (vec![GitBranch], Vec::new()));
++    }
++    #[test]
++    fn codux_status_line_staging_preserves_cards_and_cancellation() {
++        let dir = tempfile::tempdir().unwrap();
++        let home = dir.path();
++        let extras = vec![(0, "five-hour-reset".to_string())];
++        drop(prepare(home, extras.clone()).unwrap());
++        assert!(!home.join("codux-ui.json").exists());
++        prepare(home, extras.clone()).unwrap().commit(home).unwrap();
++        let mut file = super::super::read(home).unwrap();
++        assert_eq!(file.status_line, extras);
++        file.active.show_tools = true;
++        super::super::write_settings(home, &file).unwrap();
++        prepare(home, Vec::new()).unwrap().commit(home).unwrap();
++        let file = super::super::read(home).unwrap();
++        assert!(file.active.show_tools && file.status_line.is_empty());
++    }
++}
 diff --git a/codex-rs/tui/src/custom_terminal.rs b/codex-rs/tui/src/custom_terminal.rs
 --- a/codex-rs/tui/src/custom_terminal.rs
 +++ b/codex-rs/tui/src/custom_terminal.rs
@@ -8800,6 +8921,52 @@ diff --git a/codex-rs/tui/src/history_cell/async_replies.rs b/codex-rs/tui/src/h
              row.style(style).resolve_span_styles()
          }));
          let text = sanitize_user_text(reply.answer.as_str().into());
+diff --git a/codex-rs/tui/src/history_cell/mcp_active.rs b/codex-rs/tui/src/history_cell/mcp_active.rs
+--- a/codex-rs/tui/src/history_cell/mcp_active.rs
++++ b/codex-rs/tui/src/history_cell/mcp_active.rs
+@@ -28,6 +28,18 @@
+ 
+     pub(crate) fn start(&self, call: McpToolCallCell) {
+         self.calls_mut().push(call);
++    }
++
++    /// Use only the terminal-safe, length-limited preview from the active call.
++    pub(crate) fn codux_progress(&self) -> Option<String> {
++        self.calls()
++            .iter()
++            .rev()
++            .filter(|call| !call.frozen && call.result.is_none())
++            .filter_map(|call| call.progress.as_deref())
++            .map(str::trim)
++            .find(|message| !message.is_empty())
++            .map(str::to_owned)
+     }
+ 
+     pub(crate) fn update_progress(&self, id: &str, message: String) -> bool {
+@@ -150,3 +162,23 @@
+             .max()
+     }
+ }
++
++#[test]
++fn codux_mcp_preview_clears_on_terminal_event() {
++    let group = ActiveMcpCalls::default();
++    group.start(new_active_mcp_tool_call(
++        "job".into(),
++        McpInvocation {
++            environment_id: None,
++            server: "search".into(),
++            tool: "lookup".into(),
++            arguments: None,
++        },
++        false,
++    ));
++    assert_eq!(group.codux_progress(), None);
++    assert!(group.update_progress("job", "Stage 2\nof 4".into()));
++    assert_eq!(group.codux_progress().as_deref(), Some("Stage 2 of 4"));
++    group.mark_failed("job");
++    assert_eq!(group.codux_progress(), None);
++}
 diff --git a/codex-rs/tui/src/history_cell/messages.rs b/codex-rs/tui/src/history_cell/messages.rs
 --- a/codex-rs/tui/src/history_cell/messages.rs
 +++ b/codex-rs/tui/src/history_cell/messages.rs
@@ -9581,6 +9748,36 @@ diff --git a/codex-rs/tui/src/keymap/voice_tests.rs b/codex-rs/tui/src/keymap/vo
          assert!(
              RuntimeKeymap::from_config(&config)
                  .expect_err("voice shortcuts must not intercept typing")
+diff --git a/codex-rs/tui/src/keymap_setup/actions.rs b/codex-rs/tui/src/keymap_setup/actions.rs
+--- a/codex-rs/tui/src/keymap_setup/actions.rs
++++ b/codex-rs/tui/src/keymap_setup/actions.rs
+@@ -136,11 +136,11 @@
+         move_divider_right [Workspace] => "Move the divider right when the side pane has focus.",
+         toggle_pane_zoom [Workspace] => "Zoom or restore the focused pane.",
+         open_agents => "Open and focus Command Center. A matching Agents binding takes priority there.",
+-        open_transcript => "Open the transcript overlay.",
++        open_transcript => "Choose which cards are visible in the transcript.",
+         find_transcript => "Find text in the full transcript.",
+         // Keep the new warnings action out of shared-config writes until older strict readers
+         // accept it. Its built-in shortcuts remain available.
+-        focus_activity => "Focus transcript activity groups to expand or collapse their details.",
++        focus_activity => "Browse cards, filter by type, and toggle details.",
+         open_external_editor => "Open the current draft in an external editor.",
+         copy => "Copy the last agent response to the clipboard.",
+         clear_terminal => "Clear the terminal UI.",
+@@ -332,6 +332,12 @@
+ /// parsed back into an action name, because underscores and casing are part of
+ /// the stable config contract.
+ pub(crate) fn action_label(action: &str) -> String {
++    if action == "open_transcript" {
++        return "Choose Visible Cards".to_string();
++    }
++    if action == "focus_activity" {
++        return "Browse Cards".to_string();
++    }
+     if action == "change_host" {
+         return "Change Where to Run".to_string();
+     }
 diff --git a/codex-rs/tui/src/lib.rs b/codex-rs/tui/src/lib.rs
 --- a/codex-rs/tui/src/lib.rs
 +++ b/codex-rs/tui/src/lib.rs
@@ -13252,7 +13449,7 @@ diff --git a/codex-rs/tui/src/mycodx_ui.rs b/codex-rs/tui/src/mycodx_ui.rs
 new file mode 100644
 --- /dev/null
 +++ b/codex-rs/tui/src/mycodx_ui.rs
-@@ -0,0 +1,563 @@
+@@ -0,0 +1,572 @@
 +//! Runtime transcript settings, independent of syntax highlighting themes.
 +#[path = "mycodx_input.rs"]
 +mod input;
@@ -13263,6 +13460,8 @@ new file mode 100644
 +mod menu;
 +#[path = "mycodx_status.rs"]
 +pub(crate) mod status;
++#[path = "codux_status_items.rs"]
++pub(crate) mod status_items;
 +#[path = "mycodx_theme.rs"]
 +mod theme;
 +pub(crate) use menu::*;
@@ -13568,6 +13767,8 @@ new file mode 100644
 +#[serde(default, deny_unknown_fields)]
 +struct FileSettings {
 +    active: Settings,
++    #[serde(skip_serializing_if = "Vec::is_empty")]
++    status_line: status_items::Slots,
 +    // Preserve old snapshots on disk without exposing or applying them.
 +    #[serde(skip_serializing_if = "Option::is_none")]
 +    presets: Option<serde_json::Value>,
@@ -13646,6 +13847,7 @@ new file mode 100644
 +        }
 +        write_settings(home, &file)?;
 +    }
++    status_items::install(home, file.status_line);
 +    set(file.active);
 +    Ok(())
 +}
@@ -13660,12 +13862,16 @@ new file mode 100644
 +    Ok(())
 +}
 +
-+fn write_settings(home: &Path, file: &FileSettings) -> anyhow::Result<()> {
++fn stage_settings(home: &Path, file: &FileSettings) -> anyhow::Result<tempfile::NamedTempFile> {
 +    std::fs::create_dir_all(home)?;
 +    let mut temporary = tempfile::NamedTempFile::new_in(home)?;
 +    temporary.write_all(&serde_json::to_vec_pretty(&file)?)?;
 +    temporary.write_all(b"\n")?;
-+    temporary.persist(home.join("codux-ui.json"))?;
++    Ok(temporary)
++}
++
++fn write_settings(home: &Path, file: &FileSettings) -> anyhow::Result<()> {
++    stage_settings(home, file)?.persist(home.join("codux-ui.json"))?;
 +    Ok(())
 +}
 +
@@ -13851,10 +14057,18 @@ diff --git a/codex-rs/tui/src/slash_command.rs b/codex-rs/tui/src/slash_command.
              SlashCommand::Dot => true,
              SlashCommand::Agents | SlashCommand::MultiAgents => true,
              SlashCommand::Config | SlashCommand::Theme | SlashCommand::Pets => true,
-+            SlashCommand::Custom => false,
++            SlashCommand::Custom => true,
          }
      }
  
+@@ -383,6 +386,7 @@
+     #[test]
+     fn certain_commands_are_available_during_task() {
+         assert!(SlashCommand::Goal.available_during_task());
++        assert!(SlashCommand::Custom.available_during_task());
+         assert!(SlashCommand::Ide.available_during_task());
+         assert!(SlashCommand::Title.available_during_task());
+         assert!(SlashCommand::Statusline.available_during_task());
 diff --git a/codex-rs/tui/src/snapshots/codex_tui__status_indicator_widget__tests__hook_status_reflows_with_background_activity.snap b/codex-rs/tui/src/snapshots/codex_tui__status_indicator_widget__tests__hook_status_reflows_with_background_activity.snap
 --- a/codex-rs/tui/src/snapshots/codex_tui__status_indicator_widget__tests__hook_status_reflows_with_background_activity.snap
 +++ b/codex-rs/tui/src/snapshots/codex_tui__status_indicator_widget__tests__hook_status_reflows_with_background_activity.snap
@@ -14003,20 +14217,24 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
  #[derive(Clone, Debug)]
  pub(crate) struct StatusIndicatorWidget {
      /// Animated header text (defaults to "Working").
-@@ -72,7 +72,6 @@
+@@ -72,9 +72,9 @@
      prepared_at: Option<Instant>,
      sample: Option<HeaderSample>,
      details: Option<String>,
 -    details_max_lines: usize,
      /// Optional suffix rendered after the elapsed/interrupt segment.
      inline_message: Option<String>,
++    pub(crate) codux_mcp_progress: Option<String>,
      /// Hook activity may move below the status row when it cannot fit in full.
-@@ -116,11 +115,10 @@
+     hook_status_message: Option<String>,
+     show_interrupt_hint: bool,
+@@ -116,11 +116,11 @@
              prepared_at: None,
              sample: None,
              details: None,
 -            details_max_lines: STATUS_DETAILS_DEFAULT_MAX_LINES,
              inline_message: None,
++            codux_mcp_progress: None,
              hook_status_message: None,
              show_interrupt_hint: true,
 -            interrupt_binding: Some(key_hint::plain(KeyCode::Esc).into()),
@@ -14024,7 +14242,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
              app_event_tx,
              frame_requester,
              animations_enabled,
-@@ -199,14 +197,14 @@
+@@ -199,14 +199,14 @@
          }
      }
  
@@ -14042,7 +14260,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
          self.details = details
              .filter(|details| !details.is_empty())
              .map(|details| {
-@@ -220,9 +218,8 @@
+@@ -220,9 +220,8 @@
  
      /// Update the inline suffix text shown after the elapsed/interrupt hint.
      ///
@@ -14054,7 +14272,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
      pub(crate) fn update_inline_message(&mut self, message: Option<String>) {
          self.inline_message = message
              .map(|message| message.trim().to_string())
-@@ -250,40 +247,38 @@
+@@ -250,40 +249,38 @@
          self.interrupt_binding = binding;
      }
  
@@ -14120,7 +14338,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
  }
  
  pub(crate) struct StatusIndicator<'a> {
-@@ -292,15 +287,56 @@
+@@ -292,15 +289,56 @@
      timer: &'a StatusTimer,
  }
  
@@ -14177,23 +14395,15 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
          let row = self.row;
          let now = row.prepared_at.unwrap_or_else(Instant::now);
          let elapsed_duration = self.timer.display_elapsed_at(now);
-@@ -346,18 +382,22 @@
+@@ -346,18 +384,30 @@
              {
                  header.spans.extend([" · ".dim(), message.clone().dim()]);
              } else {
 -                hook_overflow = Some(truncate_line_with_ellipsis_if_overflow(
 -                    Line::from(vec![DETAILS_PREFIX.dim(), message.clone().dim()]),
--                    usize::from(width),
--                ));
 +                hook_overflow = Some(message);
-             }
-         }
--        let mut lines = Vec::new();
--        lines.push(truncate_line_with_ellipsis_if_overflow(
--            header,
--            usize::from(width),
--        ));
--        lines.extend(hook_overflow);
++            }
++        }
 +        let mut lines = if line_width(&header) <= usize::from(width)
 +            && !header.spans.iter().any(|span| span.content.contains('\n'))
 +        {
@@ -14207,10 +14417,27 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
 +        if let Some(message) = hook_overflow {
 +            lines.extend(wrap_status_details(message, width));
 +        }
++        if let Some(message) = &row.codux_mcp_progress {
++            lines.push(
++                crate::line_truncation::truncate_line_with_ellipsis_if_overflow(
++                    Line::from(format!("MCP · {message}")).dim(),
+                     usize::from(width),
+-                ));
+-            }
+-        }
+-        let mut lines = Vec::new();
+-        lines.push(truncate_line_with_ellipsis_if_overflow(
+-            header,
+-            usize::from(width),
+-        ));
+-        lines.extend(hook_overflow);
++                ),
++            );
++        }
          lines.extend(row.wrapped_details_lines(width));
          lines
      }
-@@ -365,10 +405,16 @@
+@@ -365,10 +415,16 @@
  
  impl Renderable for StatusIndicator<'_> {
      fn desired_height(&self, width: u16) -> u16 {
@@ -14228,7 +14455,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
          if area.is_empty() {
              return;
          }
-@@ -386,13 +432,62 @@
+@@ -386,13 +442,62 @@
          if let Some(delay) = delay {
              self.row.frame_requester.schedule_frame_in(delay);
          }
@@ -14292,7 +14519,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
      use crate::app_event::AppEvent;
      use crate::app_event_sender::AppEventSender;
      use ratatui::Terminal;
-@@ -400,6 +495,189 @@
+@@ -400,6 +505,189 @@
      use tokio::sync::mpsc::unbounded_channel;
  
      use pretty_assertions::assert_eq;
@@ -14482,7 +14709,40 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
  
      #[test]
      fn changed_summary_restarts_shimmer_but_repeated_summary_keeps_phase() {
-@@ -485,27 +763,49 @@
+@@ -471,6 +759,32 @@
+     }
+ 
+     #[test]
++    fn codux_mcp_progress_adds_at_most_one_row() {
++        let (tx_raw, _rx) = unbounded_channel::<AppEvent>();
++        let timer = StatusTimer::default();
++        let mut w = StatusIndicatorWidget::new(
++            AppEventSender::new(tx_raw),
++            crate::tui::FrameRequester::test_dummy(),
++            false,
++            Default::default(),
++        );
++        let lines = |widget: &StatusIndicatorWidget| {
++            StatusIndicator {
++                show_interrupt_hint: false,
++                row: widget,
++                timer: &timer,
++            }
++            .lines(24)
++        };
++        let before = lines(&w);
++        w.codux_mcp_progress = Some("Indexing ".repeat(40));
++        let after = lines(&w);
++        assert_eq!(after.len(), before.len() + 1);
++        assert!(after.last().unwrap().to_string().starts_with("MCP"));
++        assert!(after.last().unwrap().width() <= 24);
++    }
++
++    #[test]
+     fn renders_with_working_header() {
+         let (tx_raw, _rx) = unbounded_channel::<AppEvent>();
+         let tx = AppEventSender::new(tx_raw);
+@@ -485,27 +799,49 @@
          // Render into a fixed-size test terminal and snapshot the backend.
          let mut terminal = Terminal::new(TestBackend::new(80, 2)).expect("terminal");
          terminal
@@ -14540,7 +14800,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
              .expect("draw");
          insta::assert_snapshot!(terminal.backend());
      }
-@@ -535,7 +835,14 @@
+@@ -535,7 +871,14 @@
          // short of fitting the whole phrase (27 cols), forcing exactly one wrap without ellipsis.
          let mut terminal = Terminal::new(TestBackend::new(30, 3)).expect("terminal");
          terminal
@@ -14556,7 +14816,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
              .expect("draw");
          insta::assert_snapshot!(terminal.backend());
      }
-@@ -555,14 +862,21 @@
+@@ -555,14 +898,21 @@
  
          let mut terminal = Terminal::new(TestBackend::new(80, 1)).expect("terminal");
          terminal
@@ -14580,7 +14840,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
      }
  
      #[test]
-@@ -581,7 +895,14 @@
+@@ -581,7 +931,14 @@
  
          let mut terminal = Terminal::new(TestBackend::new(80, 1)).expect("terminal");
          terminal
@@ -14596,7 +14856,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
              .expect("draw");
          insta::assert_snapshot!(terminal.backend());
      }
-@@ -612,7 +933,7 @@
+@@ -612,7 +969,7 @@
              ),
          ] {
              w.update_inline_message(background.map(str::to_string));
@@ -14605,7 +14865,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
              if let Some(background) = background {
                  expected.push_str(&format!(" · {background}"));
              }
-@@ -620,12 +941,28 @@
+@@ -620,12 +977,28 @@
              let fit_width = display_width(&expected) as u16;
              let mut frames = Vec::new();
              for width in [fit_width, fit_width - 1, 24, fit_width] {
@@ -14637,7 +14897,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
                      .expect("draw");
                  frames.push(format!("{width} columns:\n{}", terminal.backend()));
              }
-@@ -634,7 +971,7 @@
+@@ -634,7 +1007,7 @@
      }
  
      #[test]
@@ -14646,7 +14906,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
          let (tx_raw, _rx) = unbounded_channel::<AppEvent>();
          let tx = AppEventSender::new(tx_raw);
          let mut w = StatusIndicatorWidget::new(
-@@ -650,32 +987,13 @@
+@@ -650,32 +1023,13 @@
          );
  
          let lines = w.wrapped_details_lines(/*width*/ 6);
@@ -14686,7 +14946,7 @@ diff --git a/codex-rs/tui/src/status_indicator_widget.rs b/codex-rs/tui/src/stat
          let (tx_raw, _rx) = unbounded_channel::<AppEvent>();
          let tx = AppEventSender::new(tx_raw);
          let mut w = StatusIndicatorWidget::new(
-@@ -696,14 +1014,129 @@
+@@ -696,14 +1050,129 @@
          );
  
          let lines = w.wrapped_details_lines(/*width*/ 24);
@@ -16685,7 +16945,7 @@ diff --git a/codex-rs/tui/src/transcript_view/diff_source_tests.rs b/codex-rs/tu
 diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/transcript_view/disclosure.rs
 --- a/codex-rs/tui/src/transcript_view/disclosure.rs
 +++ b/codex-rs/tui/src/transcript_view/disclosure.rs
-@@ -1,39 +1,55 @@
+@@ -1,39 +1,59 @@
  //! Local activity disclosure keyed by retained tool identities, independent of text selection.
  //! Controls appear only while activity is focused; copied text and full-transcript search remain source based.
  
@@ -16707,6 +16967,8 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
  
  pub(super) struct Disclosure {
      pub(super) expanded: HashSet<String>,
++    pub(super) open_commands: HashSet<String>,
++    pub(super) command_cursor: Option<(EntryKey, String)>,
 +    pub(super) collapsed: HashSet<String>,
      pub(super) focused: Option<(EntryKey, Vec<String>)>,
      pub(super) resume_after_approval: Option<(ThreadId, String)>,
@@ -16731,6 +16993,8 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
      fn default() -> Self {
          Self {
              expanded: HashSet::new(),
++            open_commands: HashSet::new(),
++            command_cursor: None,
 +            collapsed: HashSet::new(),
              focused: None,
              resume_after_approval: None,
@@ -16746,7 +17010,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
          }
      }
  }
-@@ -55,6 +71,27 @@
+@@ -55,6 +75,27 @@
      pub(super) fn is_expanded(&self, ids: &[String]) -> bool {
          ids.iter().any(|id| self.expanded.contains(id))
      }
@@ -16774,7 +17038,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
  }
  
  impl TranscriptView {
-@@ -66,26 +103,151 @@
+@@ -66,26 +107,152 @@
          }
      }
  
@@ -16850,6 +17114,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
      }
  
      pub(crate) fn clear_activity_focus(&mut self) {
++        self.disclosure.command_cursor = None;
          self.disclosure.focused = None;
 +        self.disclosure.browsing = false;
 +        self.disclosure.navigation_scope = super::search::SearchScope::All;
@@ -16932,7 +17197,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
          if self.snapshot().is_none()
              && let Position::Reading(anchor) = self.position
              && anchor.key == EntryKey::Live
-@@ -102,11 +264,14 @@
+@@ -102,11 +269,14 @@
              })
              && let Some(cell) = cells.get(index)
          {
@@ -16948,7 +17213,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
              });
          }
          if self.snapshot().is_none()
-@@ -116,14 +281,24 @@
+@@ -116,14 +286,24 @@
          {
              self.disclosure.focused = None;
          }
@@ -16977,7 +17242,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
          cells.get(index).map_or_else(
              || self.disclosure.live_ids.clone(),
              |cell| match self.turn_row(cells, index) {
-@@ -134,6 +309,36 @@
+@@ -134,6 +314,36 @@
                      row.ids().to_vec()
                  }
                  _ => cell.activity_ids(),
@@ -17014,7 +17279,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
              },
          )
      }
-@@ -154,51 +359,14 @@
+@@ -154,51 +364,14 @@
              .unwrap_or_else(|| self.activity_ids(cells, index).into())
      }
  
@@ -17073,7 +17338,29 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
      }
  
      pub(crate) fn disclosure_hover_area(&self, point: ratatui::layout::Position) -> Option<Rect> {
-@@ -249,7 +417,73 @@
+@@ -216,6 +389,7 @@
+         let visible = self.visible_row(point.y)?;
+         let control = visible.layout.disclosure_row()?;
+         if visible.row != control
++            && visible.layout.command_at(visible.row).is_none()
+             && !(visible.row == control + 1 && visible.layout.first_command.is_some())
+         {
+             return None;
+@@ -239,6 +413,13 @@
+         let Some((visible, _)) = self.disclosure_at((column, row).into()) else {
+             return false;
+         };
++        if let Some(id) = visible.layout.command_at(visible.row) {
++            let id = id.to_owned();
++            let Some(index) = self.canonical_activity_index(cells, &visible.activity_ids) else {
++                return false;
++            };
++            return self.toggle_tool_command(cells, index, &id);
++        }
+         let ids = if visible.layout.disclosure_row() == Some(visible.row) {
+             &visible.activity_ids[..]
+         } else if let Some((id, _)) = &visible.layout.first_command {
+@@ -249,7 +430,75 @@
          let Some(index) = self.canonical_activity_index(cells, ids) else {
              return false;
          };
@@ -17091,6 +17378,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 +        if self.detailed || self.mode != HistoryRenderMode::Rich {
 +            return;
 +        }
++        self.disclosure.command_cursor = None;
 +        let Some(visible) = row
 +            .checked_sub(self.rows_area.y)
 +            .and_then(|row| self.visible.get(usize::from(row)))
@@ -17125,6 +17413,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 +        if self.detailed || self.mode != HistoryRenderMode::Rich {
 +            return false;
 +        }
++        self.disclosure.command_cursor = None;
 +        let Some(visible) = row
 +            .checked_sub(self.rows_area.y)
 +            .and_then(|row| self.visible.get(usize::from(row)))
@@ -17148,7 +17437,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
          true
      }
  
-@@ -258,74 +492,162 @@
+@@ -258,74 +507,177 @@
          key: KeyEvent,
          cells: &[Arc<dyn HistoryCell>],
      ) -> Option<ViewAction> {
@@ -17180,8 +17469,6 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 -                for index in visible.into_iter().chain((0..=cells.len()).rev()) {
 -                    if !self.activity_ids(cells, index).is_empty()
 -                        && self.focus_activity(cells, index, /*last*/ false)
--                    {
--                        break;
 +                self.disclosure.browsing = true;
 +                self.focus_codux_visible(cells);
 +            }
@@ -17219,8 +17506,18 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 +                KeyCode::End => self.jump_to_latest(),
 +                // Preserve the composer's Left behavior (including "for agents") while
 +                // retaining the selected card for when the user returns to the transcript.
++                KeyCode::Left if self.disclosure.command_cursor.take().is_some() => {
++                    self.release_live_reading();
++                }
 +                KeyCode::Left => return None,
-+                KeyCode::Right => {}
++                KeyCode::Right => {
++                    if key.kind != KeyEventKind::Repeat
++                        && let Some(index) = self.codux_focused_index(cells)
+                     {
+-                        break;
++                        self.next_tool_command(cells, index);
+                     }
+                 }
 +                KeyCode::Enter => {
 +                    if key.kind != KeyEventKind::Repeat {
 +                        if self.disclosure.focused.is_none() {
@@ -17229,10 +17526,16 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 +                        if let Some(index) = self.codux_focused_index(cells)
 +                            && self.reveal_codux_focus(cells, index)
 +                        {
++                            if let Some((key, id)) = self.disclosure.command_cursor.clone()
++                                && self.entry_key(cells, index) == key
++                                && self.toggle_tool_command(cells, index, &id)
++                            {
++                                return Some(ViewAction::Changed);
++                            }
 +                            self.toggle_activity(cells, index);
 +                        }
-                     }
-                 }
++                    }
++                }
 +                _ => {
 +                    self.clear_activity_focus();
 +                    return None;
@@ -17364,7 +17667,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
              ListAction::MoveUp
              | ListAction::MoveDown
              | ListAction::PageUp
-@@ -344,26 +666,43 @@
+@@ -344,26 +696,43 @@
                      | ListAction::Accept
                      | ListAction::Cancel => unreachable!(),
                  };
@@ -17417,7 +17720,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
                          break;
                      }
                      let candidate = if backwards {
-@@ -376,7 +715,6 @@
+@@ -376,7 +745,6 @@
                  }
              }
          }
@@ -17425,7 +17728,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
      }
  
      pub(super) fn canonical_activity_index(
-@@ -386,6 +724,23 @@
+@@ -386,6 +754,23 @@
      ) -> Option<usize> {
          if ids.is_empty() {
              return None;
@@ -17449,7 +17752,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
          }
          let matches = |index| {
              self.turn_row(cells, index)
-@@ -412,46 +767,152 @@
+@@ -412,50 +797,227 @@
          (0..=cells.len()).find(|index| matches(*index))
      }
  
@@ -17480,6 +17783,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 +        if ids.is_empty() {
 +            return false;
 +        }
++        self.disclosure.command_cursor = None;
 +        self.disclosure.focused = Some((self.entry_key(cells, index), ids));
 +        self.reveal_codux_card_nearest(cells, index);
 +        true
@@ -17555,21 +17859,6 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 -            usize::from(layout.separated)
 -        };
 -        let visible = self
--            .visible
--            .iter()
--            .any(|visible| visible.row == row && visible.key == self.entry_key(cells, index));
--        self.disclosure.focus(self.entry_key(cells, index), ids);
--        if !visible {
--            self.jump_to_entry(cells, index);
--            if let Position::Reading(anchor) = &mut self.position {
--                anchor.offset = layout.position_at(row, /*column*/ 0);
--                anchor.row_bias = layout.row_for_offset(anchor.offset) as isize - row as isize;
--            }
--        }
--        true
--    }
--
--    fn toggle_activity(
 +            self.align_codux_card_bottom(cells, index);
 +        }
 +    }
@@ -17616,6 +17905,84 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
 +        }
 +    }
 +
++    fn next_tool_command(&mut self, cells: &[Arc<dyn HistoryCell>], index: usize) {
++        let Some(layout) = self.current_layout(cells, index) else {
++            return;
++        };
++        let key = self.entry_key(cells, index);
++        let mut controls = layout.command_controls();
++        if let Some((parent, current)) = &self.disclosure.command_cursor
++            && *parent == key
++        {
++            let _ = controls.find(|(_, id)| *id == current.as_str());
++        }
++        let Some((row, id)) = controls.next() else {
++            self.disclosure.command_cursor = None;
++            self.release_live_reading();
++            return;
++        };
++        self.disclosure.command_cursor = Some((key, id.to_owned()));
++        self.release_live_reading();
++        if !self.visible.iter().any(|v| v.key == key && v.row == row) {
++            self.read_from_row(cells, index, row, &layout);
++        }
++    }
++
++    fn toggle_tool_command(
++        &mut self,
++        cells: &[Arc<dyn HistoryCell>],
++        index: usize,
++        id: &str,
++    ) -> bool {
++        let key = self.entry_key(cells, index);
++        if self.is_search_expanded(key) {
++            return false;
++        }
++        let Some(layout) = self.current_layout(cells, index) else {
++            return false;
++        };
++        let Some((row, _)) = layout
++            .command_controls()
++            .find(|(_, candidate)| *candidate == id)
++        else {
++            return false;
++        };
++        // Keep the clicked command stationary. Source offsets after the inserted
++        // output may change, so restore the first visible row against the new layout.
++        let top = self
+             .visible
+-            .iter()
+-            .any(|visible| visible.row == row && visible.key == self.entry_key(cells, index));
+-        self.disclosure.focus(self.entry_key(cells, index), ids);
+-        if !visible {
+-            self.jump_to_entry(cells, index);
+-            if let Position::Reading(anchor) = &mut self.position {
+-                anchor.offset = layout.position_at(row, /*column*/ 0);
+-                anchor.row_bias = layout.row_for_offset(anchor.offset) as isize - row as isize;
++            .first()
++            .map(|v| (v.index, v.row, Arc::clone(&v.layout)));
++        self.end_selection(cells);
++        self.release_live_reading();
++        self.disclosure.command_cursor = Some((key, id.to_owned()));
++        self.disclosure.focused = Some((key, self.activity_ids(cells, index)));
++        self.disclosure.browsing = true;
++        let closing = self.disclosure.open_commands.remove(id);
++        if !closing {
++            self.disclosure.open_commands.insert(id.to_owned());
++        }
++        self.clamp_after_layout = closing;
++        self.cache.clear();
++        if let Some(new) = self.current_layout(cells, index) {
++            match top {
++                Some((i, r, _)) if i == index && r <= row => self.read_from_row(cells, i, r, &new),
++                Some((i, r, previous)) if i < index => self.read_from_row(cells, i, r, &previous),
++                _ => self.read_from_row(cells, index, row, &new),
+             }
+         }
+         true
+     }
+ 
+-    fn toggle_activity(
 +    fn toggle_activity(&mut self, cells: &[Arc<dyn HistoryCell>], index: usize) {
 +        let ids = self.activity_ids(cells, index);
 +        self.toggle_activity_ids(cells, index, ids);
@@ -17636,7 +18003,12 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
          if ids.is_empty() {
              return;
          }
-@@ -502,18 +963,16 @@
+         let key = cells.get(index).map_or(EntryKey::Live, EntryKey::cell);
++        self.disclosure.command_cursor = None;
+         let matched = self.is_search_expanded(key);
+         let summary = self.turn_row(cells, index);
+         let first = summary
+@@ -502,18 +1064,16 @@
          }
          // Source offsets only survive an unchanged cell. Regrouped/retired live entries resolve
          // through their member IDs and anchor at their header, never a stale positional index.
@@ -17659,7 +18031,7 @@ diff --git a/codex-rs/tui/src/transcript_view/disclosure.rs b/codex-rs/tui/src/t
                  Some(Anchor {
                      key: cells.get(top).map_or(EntryKey::Live, EntryKey::cell),
                      index: top,
-@@ -527,58 +986,69 @@
+@@ -527,58 +1087,69 @@
                  offset: 0,
                  row_bias: 0,
              });
@@ -18398,7 +18770,7 @@ diff --git a/codex-rs/tui/src/transcript_view/layout.rs b/codex-rs/tui/src/trans
          let Some(cell) = cells.get(index) else {
              if index != cells.len() {
                  return None;
-@@ -352,9 +358,80 @@
+@@ -352,9 +358,97 @@
              return Some(Arc::new(TextLayout::new(Vec::new(), width)));
          }
          let mode = self.mode;
@@ -18439,6 +18811,19 @@ diff --git a/codex-rs/tui/src/transcript_view/layout.rs b/codex-rs/tui/src/trans
 +            .map(|_| super::mycodx::message_members(cells, index));
 +        let live_join = self.mycodx_live_join == Some(EntryKey::cell(cell));
 +        let separated = index > 0 && !cell.is_stream_continuation();
++        let command_cursor = self
++            .disclosure
++            .command_cursor
++            .as_ref()
++            .filter(|(key, _)| {
++                *key == EntryKey::cell(cell)
++                    && self
++                        .disclosure
++                        .focused
++                        .as_ref()
++                        .is_some_and(|(active, _)| active == key)
++            })
++            .map(|(_, id)| id.as_str());
 +        let mut presentation = CellPresentation {
 +            bidi_layout: self.bidi_layout,
 +            summarized: false,
@@ -18467,7 +18852,11 @@ diff --git a/codex-rs/tui/src/transcript_view/layout.rs b/codex-rs/tui/src/trans
 +                        .unwrap_or(cells.len());
 +                }
 +                let revision = super::mycodx::group_revision(&cells[index..end], self.cache.frame);
++                let selected = command_cursor
++                    .and_then(|id| ids.iter().position(|item| item == id))
++                    .map_or(0, |i| i as u64 + 1);
 +                revision
++                    ^ selected.rotate_left(24)
 +                    ^ ((section.map_or(0, |s| s as u64 + 1)) << 56)
 +                    ^ (u64::from(live_join) << 55)
 +            },
@@ -18481,7 +18870,7 @@ diff --git a/codex-rs/tui/src/transcript_view/layout.rs b/codex-rs/tui/src/trans
              let ids = row.ids();
              presentation.expanded = self.disclosure.is_expanded(ids);
              presentation.summarized = true;
-@@ -389,7 +466,8 @@
+@@ -389,7 +483,8 @@
              .keymap
              .primary_hint(KeymapContext::Global, "open_transcript");
          let dot_cell_size = self.cache.cell_size();
@@ -18491,7 +18880,7 @@ diff --git a/codex-rs/tui/src/transcript_view/layout.rs b/codex-rs/tui/src/trans
              && (0..index)
                  .rev()
                  .find(|&previous_index| {
-@@ -425,6 +503,23 @@
+@@ -425,6 +520,26 @@
          presentation.shares_prompt_background = shares_prompt_background;
          presentation.turn_tip_space = self.turn_tip_key == Some(EntryKey::cell(cell));
          Some(self.cache.get(cell, width, presentation, || {
@@ -18500,11 +18889,14 @@ diff --git a/codex-rs/tui/src/transcript_view/layout.rs b/codex-rs/tui/src/trans
 +            }
 +            if let Some(end) = tool_end {
 +                // LayoutCache attaches upstream's asynchronous image request after rendering.
-+                return super::mycodx::tool_layout(
++                return super::mycodx::tool_group(
 +                    &cells[index..end],
 +                    width,
 +                    action_count,
 +                    expanded,
++                    full_content,
++                    &self.disclosure.open_commands,
++                    command_cursor,
 +                );
 +            }
 +            if let (Some(section), Some(members)) = (section, &members) {
@@ -18515,7 +18907,7 @@ diff --git a/codex-rs/tui/src/transcript_view/layout.rs b/codex-rs/tui/src/trans
              let mut layout =
                  cell_content_layout(cell, width, mode, presentation, shortcut, dot_cell_size);
              if shares_prompt_background {
-@@ -465,8 +560,10 @@
+@@ -465,8 +580,10 @@
          self.trim_to_viewport();
          self.frame = self.frame.wrapping_add(/*rhs*/ 1);
          let state = RenderState {
@@ -18566,7 +18958,7 @@ diff --git a/codex-rs/tui/src/transcript_view/mycodx.rs b/codex-rs/tui/src/trans
 new file mode 100644
 --- /dev/null
 +++ b/codex-rs/tui/src/transcript_view/mycodx.rs
-@@ -0,0 +1,505 @@
+@@ -0,0 +1,554 @@
 +//! Presentation-only cards. Canonical history, tool execution and persisted source stay upstream.
 +
 +use super::*;
@@ -18891,6 +19283,55 @@ new file mode 100644
 +        }
 +    }
 +    hash.finish()
++}
++
++pub(super) fn tool_group(
++    cells: &[Arc<dyn HistoryCell>],
++    width: u16,
++    count: usize,
++    expanded: bool,
++    full_content: bool,
++    opened: &std::collections::HashSet<String>,
++    cursor: Option<&str>,
++) -> TextLayout {
++    let style = crate::mycodx_ui::current_card(crate::mycodx_ui::Section::Tools);
++    // A single call already has its own control. Search must always see all output.
++    if !expanded
++        || full_content
++        || !style.expandable
++        || count < 2
++        || !cells
++            .iter()
++            .any(|cell| super::turn_details::is_command(cell.as_ref()))
++    {
++        return tool_layout(cells, width, count, expanded);
++    }
++    use ratatui::style::Stylize;
++    use ratatui::text::Line;
++    let inner = style.content_width(width);
++    let entries = cells.iter().map(|cell| {
++        if super::turn_details::is_command(cell.as_ref())
++            && let Some(id) = cell.activity_ids().into_iter().next()
++            && let Some(call) = cell.tool_call_labels().into_iter().next()
++        {
++            let open = opened.contains(&id);
++            let arrow = if open { "▾" } else { "▸" };
++            let label = Line::from(format!("{arrow} {}", call.replace(char::is_control, " ")));
++            let label = if cursor == Some(id.as_str()) {
++                label.reversed()
++            } else {
++                label
++            };
++            let lines = if open {
++                cell.expanded_hyperlink_lines(inner)
++            } else {
++                Vec::new()
++            };
++            return (Some((id, label)), lines);
++        }
++        (None, cell.expanded_hyperlink_lines(inner))
++    });
++    TextLayout::grouped_tools(width, style, format!("{count} actions"), entries)
 +}
 +
 +pub(super) fn tool_layout(
@@ -19708,7 +20149,7 @@ diff --git a/codex-rs/tui/src/transcript_view/mycodx_tests.rs b/codex-rs/tui/src
 new file mode 100644
 --- /dev/null
 +++ b/codex-rs/tui/src/transcript_view/mycodx_tests.rs
-@@ -0,0 +1,3271 @@
+@@ -0,0 +1,3347 @@
 +use super::*;
 +use crate::history_cell::PlainHistoryCell;
 +use crate::mycodx_ui::{Background, Section, Settings};
@@ -22980,6 +23421,82 @@ new file mode 100644
 +        assert_eq!(view.layout(&cells, 0).unwrap().row_count(), 0);
 +    });
 +}
++
++#[test]
++fn codux_command_controls_preserve_source_and_independent_state() {
++    use crate::exec_cell::{CommandOutput, ExecCall, ExecCell};
++    let cells: Vec<Arc<dyn HistoryCell>> = ["first", "second", "third"]
++        .into_iter()
++        .map(|name| {
++            Arc::new(ExecCell::new(
++                ExecCall {
++                    call_id: name.into(),
++                    command: vec!["echo".into(), name.into()],
++                    parsed: Vec::new(),
++                    output: Some(CommandOutput::new(0, format!("payload-{name}"))),
++                    source: codex_app_server_protocol::CommandExecutionSource::Agent,
++                    start_time: None,
++                    duration: Some(std::time::Duration::ZERO),
++                    interaction_input: None,
++                },
++                false,
++            )) as Arc<dyn HistoryCell>
++        })
++        .collect();
++    let mut view = TranscriptView::default();
++    let area = Rect::new(2, 1, 60, 22);
++    view.area = area;
++    let mut buf = Buffer::empty(Rect::new(0, 0, 70, 26));
++    view.render(area, &mut buf, &cells);
++    let press = |view: &mut TranscriptView, code| {
++        let _ = view.handle_disclosure_key(KeyEvent::new(code, KeyModifiers::NONE), &cells);
++    };
++    assert!(view.focus_activity(&cells, 0));
++    press(&mut view, KeyCode::Enter);
++    let group = view.current_layout(&cells, 0).unwrap();
++    assert_eq!(group.command_controls().count(), 3);
++    assert!(!group.text().contains("payload-"));
++    assert!(painted(&group, 60).contains("Ran echo"));
++    press(&mut view, KeyCode::Right);
++    press(&mut view, KeyCode::Right);
++    press(&mut view, KeyCode::Enter);
++    let selected = view.current_layout(&cells, 0).unwrap();
++    assert!(selected.text().contains("payload-second"));
++    assert!(!selected.text().contains("payload-first"));
++    assert!(!selected.text().contains("payload-third"));
++    assert!(!selected.text().contains('▾'));
++    let narrow = selected.rewrap(11);
++    let last = narrow.command_controls().last().unwrap();
++    assert_eq!(narrow.command_at(last.0), Some("exec:third"));
++    assert_eq!(narrow.text(), selected.text());
++    let searchable = view.entry_layout(&cells, 0, true).unwrap();
++    assert!(searchable.text().contains("payload-first"));
++    assert!(searchable.text().contains("payload-third"));
++    view.render(area, &mut buf, &cells);
++    let (offset, row) = view
++        .visible
++        .iter()
++        .enumerate()
++        .find(|(_, visible)| visible.layout.command_at(visible.row) == Some("exec:first"))
++        .unwrap();
++    let x = area.x + row.layout.disclosure_columns(row.row).start;
++    let y = view.rows_area.y + offset as u16;
++    assert!(view.toggle_disclosure_at(&cells, x, y));
++    let both = view.current_layout(&cells, 0).unwrap();
++    assert!(both.text().contains("payload-first") && both.text().contains("payload-second"));
++    assert!(!both.text().contains("payload-third"));
++    press(&mut view, KeyCode::Left);
++    press(&mut view, KeyCode::Enter);
++    assert_eq!(
++        view.current_layout(&cells, 0)
++            .unwrap()
++            .command_controls()
++            .count(),
++        0
++    );
++    press(&mut view, KeyCode::Enter);
++    assert_eq!(view.current_layout(&cells, 0).unwrap().text(), both.text());
++}
 diff --git a/codex-rs/tui/src/transcript_view/prompt_header.rs b/codex-rs/tui/src/transcript_view/prompt_header.rs
 --- a/codex-rs/tui/src/transcript_view/prompt_header.rs
 +++ b/codex-rs/tui/src/transcript_view/prompt_header.rs
@@ -25617,14 +26134,25 @@ diff --git a/codex-rs/tui/src/transcript_view/text_mycodx.rs b/codex-rs/tui/src/
 new file mode 100644
 --- /dev/null
 +++ b/codex-rs/tui/src/transcript_view/text_mycodx.rs
-@@ -0,0 +1,715 @@
+@@ -0,0 +1,831 @@
 +//! Shared geometry for all three card kinds. All decoration has empty source ranges.
 +use super::*;
 +use crate::mycodx_ui::style::{Paint, color};
 +use crate::mycodx_ui::{Align, CardStyle};
 +
++// Anchored to a logical line, never a terminal row. The label is presentation
++// only so it cannot become a duplicate in selections, copies or Find results.
++#[derive(Clone)]
++struct CommandControl {
++    id: String,
++    label: Line<'static>,
++    line: usize,
++    row: usize,
++}
++
 +#[derive(Clone)]
 +pub(super) struct CommonCard {
++    commands: Vec<CommandControl>,
 +    style: CardStyle,
 +    summary: Option<String>,
 +    message: bool,
@@ -25652,7 +26180,15 @@ new file mode 100644
 +        footer: bool,
 +    ) -> Self {
 +        self.with_card(
-+            width, style, summary, expanded, heading, footer, false, false,
++            width,
++            style,
++            summary,
++            expanded,
++            heading,
++            footer,
++            false,
++            false,
++            Vec::new(),
 +        )
 +    }
 +
@@ -25664,7 +26200,17 @@ new file mode 100644
 +        heading: bool,
 +        footer: bool,
 +    ) -> Self {
-+        self.with_card(width, style, None, expanded, heading, footer, true, false)
++        self.with_card(
++            width,
++            style,
++            None,
++            expanded,
++            heading,
++            footer,
++            true,
++            false,
++            Vec::new(),
++        )
 +    }
 +
 +    pub(in crate::transcript_view) fn with_plan_label(self) -> Self {
@@ -25673,6 +26219,62 @@ new file mode 100644
 +        };
 +        card.plan = true;
 +        self.rewrap_common(self.width, &card)
++    }
++
++    pub(in crate::transcript_view) fn grouped_tools(
++        width: u16,
++        style: CardStyle,
++        summary: String,
++        entries: impl Iterator<Item = (Option<(String, Line<'static>)>, Vec<HyperlinkLine>)>,
++    ) -> Self {
++        let mut logical = Vec::new();
++        let mut commands = Vec::new();
++        for (command, lines) in entries {
++            if let Some((id, label)) = command {
++                commands.push(CommandControl {
++                    id,
++                    label,
++                    line: logical.len(),
++                    row: 0,
++                });
++            }
++            logical.extend(logical_lines(&lines));
++        }
++        Self::from_logical(logical, style.content_width(width)).with_card(
++            width,
++            style,
++            Some(summary),
++            true,
++            true,
++            true,
++            false,
++            false,
++            commands,
++        )
++    }
++
++    pub(in crate::transcript_view) fn command_controls(
++        &self,
++    ) -> impl Iterator<Item = (usize, &str)> {
++        self.common_card.iter().flat_map(|card| {
++            let start =
++                card.rows.start + usize::from(card.top_rows) + usize::from(card.summary.is_some());
++            card.commands
++                .iter()
++                .map(move |cmd| (start + cmd.row, cmd.id.as_str()))
++        })
++    }
++
++    pub(in crate::transcript_view) fn command_at(&self, row: usize) -> Option<&str> {
++        let card = self.common_card.as_ref()?;
++        let offset = row.checked_sub(
++            card.rows.start + usize::from(card.top_rows) + usize::from(card.summary.is_some()),
++        )?;
++        let i = card
++            .commands
++            .binary_search_by_key(&offset, |cmd| cmd.row)
++            .ok()?;
++        Some(&card.commands[i].id)
 +    }
 +
 +    fn with_card(
@@ -25685,6 +26287,7 @@ new file mode 100644
 +        footer: bool,
 +        message: bool,
 +        plan: bool,
++        mut commands: Vec<CommandControl>,
 +    ) -> Self {
 +        let max = style.maximum(width);
 +        let inset = style.inset(max);
@@ -25719,6 +26322,13 @@ new file mode 100644
 +                    .as_ref()
 +                    .map_or(0, |v| unicode_width::UnicodeWidthStr::width(v.as_str())),
 +            );
++        let content = content.max(
++            commands
++                .iter()
++                .map(|cmd| cmd.label.width())
++                .max()
++                .unwrap_or(0),
++        );
 +        let outer = if !footer {
 +            max
 +        } else {
@@ -25756,6 +26366,27 @@ new file mode 100644
 +        let reserved = style.half_rows().div_ceil(2);
 +        let top_rows = if heading { reserved } else { 0 };
 +        let bottom_rows = if footer { reserved } else { 0 };
++        if !commands.is_empty() {
++            let mut original = std::mem::take(&mut self.rows).into_iter().peekable();
++            let mut completed_lines = 0;
++            for cmd in &mut commands {
++                while completed_lines < cmd.line {
++                    let Some(row) = original.next() else { break };
++                    completed_lines += usize::from(row.line_end.is_some());
++                    self.rows.push(row);
++                }
++                cmd.row = self.rows.len();
++                let offset = original
++                    .peek()
++                    .map_or(self.text.len(), |row| row.source.start);
++                self.rows.push(Self::mycodx_row(
++                    truncate_line_to_width(cmd.label.clone(), usize::from(inner)),
++                    offset,
++                    inner,
++                ));
++            }
++            self.rows.extend(original);
++        }
 +        let body_lines = self.logical.len();
 +        if let Some(label) = &label {
 +            self.rows.insert(
@@ -25816,6 +26447,7 @@ new file mode 100644
 +            row: title_rows + usize::from(top_rows),
 +        });
 +        self.common_card = Some(CommonCard {
++            commands,
 +            style,
 +            summary,
 +            message,
@@ -25852,6 +26484,7 @@ new file mode 100644
 +            card.footer,
 +            card.message,
 +            card.plan,
++            card.commands.clone(),
 +        )
 +        .append_mycodx_auxiliary(Self::from_logical(
 +            self.logical[card.body_lines..].to_vec(),
